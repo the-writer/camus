@@ -1,6 +1,7 @@
 ---
 title: 西幻人物与阵营档案
 visibility: hidden
+description: "建立西幻人物、冒险队伍、职业逻辑、位阶、种族与阵营档案。"
 ---
 
 # 西幻人物与阵营档案（novel/western-illusion）
@@ -28,8 +29,8 @@ visibility: hidden
 | 故事核 / 一句话梗概 | 人物所处的核心冲突 | 必须有 |
 | 世界设定基线 | magic system、种族、势力版图 | 缺失时先做 `premise-generator.md`，或从正文抽取并标注「推断」 |
 | 已有的人物线索 | 正文出现过的名字、称呼、关系 | 扫描正文抽取 |
-| 队伍形态 | 单人冒险 / 固定队伍 / 临时拼伙 | 未指定时按「固定队伍」假设并说明 |
-| 篇幅 | 决定配角数量与档案深度 | 未指定时按长篇假设并说明 |
+| 队伍形态 | 单人冒险 / 固定队伍 / 临时拼伙 | 不预设队伍形态；按已知剧情设计最低必要的人物关系，其他成员标为候选 |
+| 篇幅 | 决定配角数量与档案深度 | 未指定时采用可扩展档案，不预设篇幅和配角数量 |
 
 ## 执行步骤
 
@@ -164,3 +165,10 @@ visibility: hidden
 - [Wikipedia：Setting (fiction)](https://en.wikipedia.org/wiki/Setting_(fiction)) —— 人物与所处世界的相互塑造
 - [Wikipedia：Worldbuilding](https://en.wikipedia.org/wiki/Worldbuilding) —— 种族与势力设定的一致性要求
 - [Wikipedia：Fantasy genre](https://en.wikipedia.org/wiki/Fantasy_genre) —— 西方奇幻常见的种族与阵营呈现方式
+
+## 持续项目与记忆联动
+
+- 续建人物前读取已有 `characters.md`、`canon.md` 和相关正文，避免重复造人或覆盖关系。
+- 将用户确认的人物事实与助手补充的候选分开；人物档案中的推断不得升级为 Canon。
+- 关系、年龄、称谓、动机或人物弧线发生变化时记录来源与生效节点，并检查 `timeline.md` / `outline.md`。
+- 完成后同步更新人物档案与待处理问题；若只是提出候选，保留在 `ideas.md`。

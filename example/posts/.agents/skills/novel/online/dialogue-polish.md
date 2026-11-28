@@ -1,6 +1,7 @@
 ---
 title: 网文对白与爽点台词打磨
 visibility: hidden
+description: "打磨网文对白、人物声线、潜台词与爽点台词，避免角色同声化。"
 ---
 
 # 网文对白与爽点台词打磨（novel/online）
@@ -165,3 +166,10 @@ visibility: hidden
 - [Wikipedia：爽文](https://zh.wikipedia.org/wiki/爽文) —— 爽点台词与读者即时反馈的通行理解
 - [English Wikipedia：Conflict](https://en.wikipedia.org/wiki/Conflict) —— 对白中冲突强度的判定
 - [ProWritingAid](https://www.prowritingaid.com/) —— 重复用词、句长与可读性的自动检查
+
+## 持续项目与记忆联动
+
+- 改写前对照相关人物档案、关系状态、称谓矩阵与当前场景信息差。
+- 保留每个角色的语速、词汇、回避方式和情绪外露习惯；不能只把句子润顺却抹掉人物差异。
+- 不擅自改变对白所包含的事实、承诺、秘密暴露程度或人物关系状态。
+- 若润色涉及正式设定变化，先作为提案说明；只有用户确认后才更新人物 / Canon 记忆。

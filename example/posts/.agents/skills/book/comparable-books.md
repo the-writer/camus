@@ -1,6 +1,7 @@
 ---
 title: 同类书籍查找与对比
 visibility: hidden
+description: "检索和比较同主题、同方法或互补的书籍，说明推荐理由与差异。"
 ---
 
 # 同类书籍查找与对比（book）
@@ -106,3 +107,10 @@ visibility: hidden
 - [BookBrowse](https://www.bookbrowse.com/) —— 按主题聚类的书单
 - [标准电子书（Standard Ebooks）](https://standardebooks.org/) —— 公共领域经典，可作为「源头书」参考
 - [诺贝尔文学奖](https://www.nobelprize.org/prizes/literature/) —— 经典作品线索
+
+## 持续项目与记忆联动
+
+- 区分书中原意、读者笔记、个人解释和加加喵的归纳；重要观点尽量关联章节或页码。
+- 阅读进度只按用户报告或可见记录更新；计划阅读量不等于实际读完。
+- 书目、版本、作者、译者与出版信息需有来源；不确定时标注待核实。
+- 可复用观点进入读书卡片 / 灵感池，保留书名、章节和引用边界。

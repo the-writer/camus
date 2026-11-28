@@ -1,6 +1,7 @@
 ---
 title: 标题开头与摘要
 visibility: hidden
+description: "为文章设计标题、开头、摘要和导语，兼顾真实承诺与读者预期。"
 ---
 
 # 标题、开头与摘要（blog）
@@ -104,3 +105,10 @@ visibility: hidden
 - [Google 开发者文档风格指南：Voice and tone](https://developers.google.com/style/tone) —— 语气与「避免的话术」
 - [中文文案排版指北](https://github.com/sparanoid/chinese-copywriting-guidelines) —— 中英文混排与标点规范
 - [Ahrefs 内容写作指南](https://ahrefs.com/blog/content-writing/) —— 标题与搜索意图的匹配
+
+## 持续项目与记忆联动
+
+- 选题和新增角度先作为候选灵感记录；不要把未选题材写成已排期内容。
+- 对系列文章维护选题、读者、论点、已发布状态与后续计划；避免重复选题时先查已有内容。
+- 引用数据、研究结论和外部观点时记录来源；写作计划与已发布事实分开。
+- 任务完成后只更新实际完成的稿件 / 发布状态和下一步，不猜测流量或效果。

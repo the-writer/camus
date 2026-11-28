@@ -1,6 +1,7 @@
 ---
 title: 可访问性审查
 visibility: hidden
+description: "检查页面可访问性、语义结构、键盘操作和 WCAG 相关问题。"
 ---
 
 # 可访问性审查（website）
@@ -105,3 +106,10 @@ visibility: hidden
 - [WebAIM 的 WCAG 2 检查表](https://webaim.org/standards/wcag/wcag22) —— 面向实现的精简清单
 - [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) —— 自定义组件的键盘与 ARIA 模式
 - [MDN：ARIA](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA) —— ARIA 属性的正确用法
+
+## 持续项目与记忆联动
+
+- 页面目标、目标用户、品牌词汇与信息架构等稳定约束写入项目记忆；临时文案方案先作为候选。
+- 审查结论必须区分已测量数据、工具估算与经验建议；没有实际测量不得伪造性能或 SEO 指标。
+- 涉及 WCAG、搜索引擎规范或浏览器行为时核对当前官方资料，并记录版本 / 日期。
+- 未经授权不直接发布或修改源站文件；任务完成后更新页面台账和后续动作。

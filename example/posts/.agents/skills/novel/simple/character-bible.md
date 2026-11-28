@@ -1,6 +1,7 @@
 ---
 title: 人物档案与生活细节
 visibility: hidden
+description: "建立人物动机、内在需求、关系、生活细节和可辨识的语言特征。"
 ---
 
 # 人物档案与生活细节（novel/simple）
@@ -29,7 +30,7 @@ visibility: hidden
 | 故事核 / 一句话梗概 | 人物所处的冲突 | 必须有；缺失时先做 `premise-generator.md` |
 | 已有正文片段 | 出现过的人物、称呼、关系、细节 | 扫描输入材料抽取，抽取不到的标注「待补」 |
 | 人物功能 | 主角 / 对手 / 盟友 / 镜子 / 门槛 | 从梗概推断并与用户确认 |
-| 时代与地域 | 影响生活细节、职业与制度细节 | 未指定时按「当代现实向」假设并说明 |
+| 时代与地域 | 影响生活细节、职业与制度细节 | 若时代 / 地域会影响职业制度或生活细节，再标注暂定假设；否则先保持开放 |
 | 职业领域 | 需要写实的行业或生活领域 | 向用户确认；未确认时只写通用生活细节，不写具体行业规程 |
 
 ## 执行步骤
@@ -128,3 +129,10 @@ visibility: hidden
 - [Wikipedia：Subtext](https://en.wikipedia.org/wiki/Subtext) —— 潜台词与人物未说出口的部分
 - [Wikipedia：Setting (fiction)](https://en.wikipedia.org/wiki/Setting_(fiction)) —— 环境与生活细节对人物的约束
 - [Wikipedia：人物塑造](https://zh.wikipedia.org/wiki/人物塑造) —— 中文语境下的人物塑造要点
+
+## 持续项目与记忆联动
+
+- 续建人物前读取已有 `characters.md`、`canon.md` 和相关正文，避免重复造人或覆盖关系。
+- 将用户确认的人物事实与助手补充的候选分开；人物档案中的推断不得升级为 Canon。
+- 关系、年龄、称谓、动机或人物弧线发生变化时记录来源与生效节点，并检查 `timeline.md` / `outline.md`。
+- 完成后同步更新人物档案与待处理问题；若只是提出候选，保留在 `ideas.md`。

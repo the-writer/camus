@@ -1,6 +1,7 @@
 ---
 title: 生活细节与时间线审查
 visibility: hidden
+description: "检查现实向小说的时间线、生活细节、职业制度和视角信息边界。"
 ---
 
 # 生活细节与时间线审查（novel/simple）
@@ -31,7 +32,7 @@ visibility: hidden
 | 人物档案 | 已知设定基线 | 缺失时先做 `character-bible.md` |
 | 梗概与主题 | 判断哪些细节属于本故事 | 向用户确认或从正文推断并标注「推断」 |
 | 章节顺序 | 叙事顺序 vs 故事时间顺序 | 从正文抽取；无法确定的标注「待核实」 |
-| 时代与地域 | 生活细节与制度细节的适用范围 | 未指定时按「当代现实向」假设并说明 |
+| 时代与地域 | 生活细节与制度细节的适用范围 | 只在需要核验现实制度或生活细节时确认时代 / 地域；不适用的审查项标「不适用」 |
 
 ## 执行步骤
 
@@ -171,3 +172,10 @@ visibility: hidden
 - [Wikipedia：Exposition (fiction)](https://en.wikipedia.org/wiki/Exposition_(fiction)) —— 设定交代与信息投放的时机
 - [Wikipedia：Point of view (fiction)](https://en.wikipedia.org/wiki/Point_of_view_(fiction)) —— 限知视角与信息边界
 - [ProWritingAid](https://www.prowritingaid.com/) —— 重复、时态与人名拼写一致性的自动检查
+
+## 持续项目与记忆联动
+
+- 审查时对照权威正文、最新 Canon、时间线和人物档案；逐项注明证据位置。
+- 将发现的问题记录到 `continuity.md`，按严重度区分事实矛盾、潜在风险和纯风格差异。
+- 任何修正建议在用户采纳前都只是提案；用户确认修正后再更新 Canon、人物或时间线，并记录旧设定被替代。
+- 缺少前文、资料或明确版本时缩小审查范围，不凭空补章号或设定出处。

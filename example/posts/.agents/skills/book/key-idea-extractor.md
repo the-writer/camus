@@ -1,6 +1,7 @@
 ---
 title: 核心观点与读书卡片
 visibility: hidden
+description: "从用户提供或可访问的书籍材料中提取核心观点和可复用读书卡片。"
 ---
 
 # 核心观点与读书卡片（book）
@@ -65,3 +66,10 @@ visibility: hidden
 - [Zettelkasten.de：介绍](https://zettelkasten.de/introduction/) —— 原子化笔记与来源标注
 - [How to Read a Book（书目说明）](https://archive.org/details/howtoreadabook0000bird) —— 分析阅读的四个层次
 - [开放图书馆（Open Library）](https://openlibrary.org/) —— 核对版本与章节信息
+
+## 持续项目与记忆联动
+
+- 区分书中原意、读者笔记、个人解释和加加喵的归纳；重要观点尽量关联章节或页码。
+- 阅读进度只按用户报告或可见记录更新；计划阅读量不等于实际读完。
+- 书目、版本、作者、译者与出版信息需有来源；不确定时标注待核实。
+- 可复用观点进入读书卡片 / 灵感池，保留书名、章节和引用边界。

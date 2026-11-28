@@ -1,6 +1,7 @@
 ---
 title: 内容盘点与信息架构
 visibility: hidden
+description: "盘点网站内容、页面目的、重叠关系和信息架构。"
 ---
 
 # 内容盘点与信息架构（website）
@@ -113,3 +114,10 @@ visibility: hidden
 - [Divio 文档化指南](https://documentation.divio.com/) —— 经典四象限的原始表述
 - [Nielsen Norman Group：十大可用性启发式](https://www.nngroup.com/articles/ten-usability-heuristics/) —— 信息可见性与一致性
 - [Nielsen Norman Group：How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/) —— 用户在站点内的扫描路径
+
+## 持续项目与记忆联动
+
+- 页面目标、目标用户、品牌词汇与信息架构等稳定约束写入项目记忆；临时文案方案先作为候选。
+- 审查结论必须区分已测量数据、工具估算与经验建议；没有实际测量不得伪造性能或 SEO 指标。
+- 涉及 WCAG、搜索引擎规范或浏览器行为时核对当前官方资料，并记录版本 / 日期。
+- 未经授权不直接发布或修改源站文件；任务完成后更新页面台账和后续动作。

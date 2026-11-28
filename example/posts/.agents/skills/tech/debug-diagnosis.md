@@ -1,6 +1,7 @@
 ---
 title: 故障定位与复盘
 visibility: hidden
+description: "按止血、定位、验证和复盘流程诊断技术故障。"
 ---
 
 # 故障定位与复盘（tech）
@@ -113,3 +114,10 @@ visibility: hidden
 - [Google 工程实践：代码评审](https://google.github.io/eng-practices/review/reviewer/looking-for.html) —— 评审中关注并发与边界
 - [12-Factor App](https://12factor.net/) —— 日志与配置分离，减少环境差异导致的排查困难
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) —— 避免未定义行为引发的偶发崩溃
+
+## 持续项目与记忆联动
+
+- 结论以实际代码、配置、日志、测试输出和官方文档为依据；记忆只作索引，不替代当前版本。
+- 将稳定的架构约束、接口决定、故障根因和测试约定记录到项目决策 / 研究文档；不要把猜测记成已确认原因。
+- Git 评审遵守 `skills/shared/git-review.md` 的只读规则；未经授权不修改源代码或执行提交操作。
+- 记录复现步骤、环境版本和验证结果，工具无法执行时明确说明未验证。

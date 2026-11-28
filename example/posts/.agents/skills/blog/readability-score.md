@@ -1,6 +1,7 @@
 ---
 title: 可读性与质量评分
 visibility: hidden
+description: "诊断中文或英文文章的可读性、结构、节奏与信息密度，给出可执行修改建议。"
 ---
 
 # 可读性与质量评分（blog）
@@ -115,3 +116,10 @@ visibility: hidden
 - [Readability Formulas](https://readabilityformulas.com/) —— 各项公式与在线计算对照
 - [Google 开发者文档风格指南](https://developers.google.com/style) —— 句子长度与段落组织的官方建议
 - [中文文案排版指北](https://github.com/sparanoid/chinese-copywriting-guidelines) —— 中文排版与断句约定
+
+## 持续项目与记忆联动
+
+- 选题和新增角度先作为候选灵感记录；不要把未选题材写成已排期内容。
+- 对系列文章维护选题、读者、论点、已发布状态与后续计划；避免重复选题时先查已有内容。
+- 引用数据、研究结论和外部观点时记录来源；写作计划与已发布事实分开。
+- 任务完成后只更新实际完成的稿件 / 发布状态和下一步，不猜测流量或效果。

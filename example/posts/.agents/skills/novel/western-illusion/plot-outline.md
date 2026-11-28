@@ -1,6 +1,7 @@
 ---
 title: 西幻旅程分卷与章节大纲
 visibility: hidden
+description: "规划西幻旅程、地标与后勤、探索战斗节奏、分卷和章节结构。"
 ---
 
 # 西幻旅程分卷与章节大纲（novel/western-illusion）
@@ -28,7 +29,7 @@ visibility: hidden
 | 一句话梗概 / 故事核 | 旅程要去哪里、解决什么 | 必须有 |
 | 世界设定基线 | 地理、势力版图、magic system 边界 | 缺失时先做 `premise-generator.md`，或从正文抽取并标注「推断」 |
 | 人物档案 | 队伍分工、位阶与弧线节点 | 缺失时先做 `character-bible.md` |
-| 目标篇幅与分卷数 | 决定章数、卷长与节奏密度 | 未指定时按「长篇 30 万字 / 3 卷 / 每卷 20 章」假设并说明 |
+| 目标篇幅与分卷数 | 决定章数、卷长与节奏密度 | 未指定时先给阶段式结构，不锁定总字数、卷数和章数；需要排期时再细化 |
 | 结局形态 | 本卷终点 / 全书终点 / 开放式 | 向用户确认或给 2 个候选 |
 
 ## 执行步骤
@@ -211,3 +212,10 @@ visibility: hidden
 - [Wikipedia：Dungeon crawl](https://en.wikipedia.org/wiki/Dungeon_crawl) —— 地牢 / 遗迹探索的推进方式与遭遇节奏
 - [Wikipedia：Narrative arc](https://en.wikipedia.org/wiki/Narrative_arc) —— 弧线的阶段划分与形态
 - [Wikipedia：Role-playing game](https://en.wikipedia.org/wiki/Role-playing_game) —— 队伍分工、遭遇战与资源消耗的通用机制
+
+## 持续项目与记忆联动
+
+- 先读取当前 `outline.md`、`canon.md`、相关人物 / 世界资料和最近会话交接；大纲计划不等于正文已经发生。
+- 章节、场景、伏笔与人物弧线需使用稳定编号或清晰标题，便于后续追踪。
+- 新增结构方案先标 `PROPOSED`；用户采纳后写入正式大纲，并记录会影响旧计划的决策。
+- 更新当前单元、里程碑、待决策项和下一步，不虚报已经完成的章节或字数。

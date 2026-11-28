@@ -1,6 +1,7 @@
 ---
 title: 网文人物档案与金手指档案
 visibility: hidden
+description: "建立网文人物、功能位、等级台阶、金手指能力与代价档案。"
 ---
 
 # 网文人物档案与金手指档案（novel/online）
@@ -149,3 +150,10 @@ visibility: hidden
 - [English Wikipedia：Hero's journey](https://en.wikipedia.org/wiki/Hero's_journey) —— 成长路线与阶段跃迁的经典框架
 - [English Wikipedia：Iceberg theory](https://en.wikipedia.org/wiki/Iceberg_theory) —— 配角未说出口的诉求如何形成「水下」动机
 - [ProWritingAid](https://www.prowritingaid.com/) —— 人物名与称呼的一致性自动检查
+
+## 持续项目与记忆联动
+
+- 续建人物前读取已有 `characters.md`、`canon.md` 和相关正文，避免重复造人或覆盖关系。
+- 将用户确认的人物事实与助手补充的候选分开；人物档案中的推断不得升级为 Canon。
+- 关系、年龄、称谓、动机或人物弧线发生变化时记录来源与生效节点，并检查 `timeline.md` / `outline.md`。
+- 完成后同步更新人物档案与待处理问题；若只是提出候选，保留在 `ideas.md`。

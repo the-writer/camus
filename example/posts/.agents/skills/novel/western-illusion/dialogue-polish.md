@@ -1,6 +1,7 @@
 ---
 title: 西幻对白与称谓打磨
 visibility: hidden
+description: "打磨西幻对白中的称谓、阶层语域、种族差异与潜台词。"
 ---
 
 # 西幻对白与称谓打磨（novel/western-illusion）
@@ -192,3 +193,10 @@ visibility: hidden
 - [Wikipedia：Iceberg theory](https://en.wikipedia.org/wiki/Iceberg_theory) —— 潜台词与水下信息的比例原则
 - [Wikipedia：Point of view (fiction)](https://en.wikipedia.org/wiki/Point_of_view_(fiction)) —— 限知视角下对白与叙述的分工
 - [Wikipedia：Conflict](https://en.wikipedia.org/wiki/Conflict) —— 对白中冲突的来源与升级方式
+
+## 持续项目与记忆联动
+
+- 改写前对照相关人物档案、关系状态、称谓矩阵与当前场景信息差。
+- 保留每个角色的语速、词汇、回避方式和情绪外露习惯；不能只把句子润顺却抹掉人物差异。
+- 不擅自改变对白所包含的事实、承诺、秘密暴露程度或人物关系状态。
+- 若润色涉及正式设定变化，先作为提案说明；只有用户确认后才更新人物 / Canon 记忆。

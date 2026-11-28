@@ -1,6 +1,7 @@
 ---
 title: 创作脉络与大纲地图
 visibility: hidden
+description: "复盘普通小说的结构、进度、场景配比、人物弧线与未回收线索。"
 ---
 
 # 创作脉络与大纲地图（novel/simple）
@@ -94,3 +95,10 @@ flowchart LR
 
 - [Wikipedia：Three-act structure](https://en.wikipedia.org/wiki/Three-act_structure) —— 三幕结构与幕功能
 - [Wikipedia：Show, don't tell](https://en.wikipedia.org/wiki/Show,_don%27t_tell) —— 场景化与概述的取舍
+
+## 持续项目与记忆联动
+
+- 本技能的核心目标是恢复现场：对照实际正文、最新大纲、Canon、时间线、伏笔与最近会话日志。
+- 明确区分计划 / 实际发生 / 推断 / 待确认；无法扫描的数据写「未统计」。
+- 更新 `outline.md` 的进度快照、当前停笔位置和下一步；发现设定矛盾时记入 `continuity.md`，不要直接抹平。
+- 若存在 `.workshop/`，按共享契约只读核对；候选资产不能自动升级为正式设定。

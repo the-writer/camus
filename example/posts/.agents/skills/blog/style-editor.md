@@ -1,6 +1,7 @@
 ---
 title: 文风审校与AI味清理
 visibility: hidden
+description: "编辑博客文稿，减少套话与冗余，保留作者声音并提升清晰度。"
 ---
 
 # 文风审校与「AI 味」清理（blog）
@@ -111,3 +112,10 @@ visibility: hidden
 - [中文文案排版指北](https://github.com/sparanoid/chinese-copywriting-guidelines) —— 中英文混排与标点规范
 - [The Chicago Manual of Style](https://www.chicagomanualofstyle.org/) —— 标点、数字、专名的通用规范
 - [AP Stylebook](https://apstylebook.com/) —— 新闻与网络文本的写法惯例
+
+## 持续项目与记忆联动
+
+- 选题和新增角度先作为候选灵感记录；不要把未选题材写成已排期内容。
+- 对系列文章维护选题、读者、论点、已发布状态与后续计划；避免重复选题时先查已有内容。
+- 引用数据、研究结论和外部观点时记录来源；写作计划与已发布事实分开。
+- 任务完成后只更新实际完成的稿件 / 发布状态和下一步，不猜测流量或效果。

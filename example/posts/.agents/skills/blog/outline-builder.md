@@ -1,6 +1,7 @@
 ---
 title: 文章结构大纲
 visibility: hidden
+description: "把文章主题转为清晰论点、章节结构、证据安排与可写作提纲。"
 ---
 
 # 文章结构大纲（blog）
@@ -105,3 +106,10 @@ visibility: hidden
 - [Google 开发者文档风格指南：Procedures](https://developers.google.com/style/procedures) —— 步骤型内容的组织方式
 - [Nielsen Norman Group：How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/) —— 用户扫描式阅读，倒金字塔的依据
 - [Diátaxis 文档框架](https://diataxis.fr/) —— 教程 / 参考 / 说明 / 讨论四类内容的边界
+
+## 持续项目与记忆联动
+
+- 选题和新增角度先作为候选灵感记录；不要把未选题材写成已排期内容。
+- 对系列文章维护选题、读者、论点、已发布状态与后续计划；避免重复选题时先查已有内容。
+- 引用数据、研究结论和外部观点时记录来源；写作计划与已发布事实分开。
+- 任务完成后只更新实际完成的稿件 / 发布状态和下一步，不猜测流量或效果。

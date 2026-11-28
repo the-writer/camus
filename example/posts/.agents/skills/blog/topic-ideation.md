@@ -1,6 +1,7 @@
 ---
 title: 选题灵感库
 visibility: hidden
+description: "捕捉与整理博客选题灵感，评估读者价值、差异化与后续内容机会。"
 ---
 
 # 选题灵感库（blog）
@@ -87,3 +88,10 @@ visibility: hidden
 - [Ahrefs 内容写作指南](https://ahrefs.com/blog/content-writing/) —— 关键词与内容意图的匹配
 - [Nielsen Norman Group：Ten Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) —— 需求来自读者任务，而非作者表达欲
 - [中文文案排版指北](https://github.com/sparanoid/chinese-copywriting-guidelines) —— 标题与选题描述的排版约定
+
+## 持续项目与记忆联动
+
+- 选题和新增角度先作为候选灵感记录；不要把未选题材写成已排期内容。
+- 对系列文章维护选题、读者、论点、已发布状态与后续计划；避免重复选题时先查已有内容。
+- 引用数据、研究结论和外部观点时记录来源；写作计划与已发布事实分开。
+- 任务完成后只更新实际完成的稿件 / 发布状态和下一步，不猜测流量或效果。

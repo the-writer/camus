@@ -1,6 +1,7 @@
 ---
 title: 书籍地图
 visibility: hidden
+description: "梳理书籍结构、章节逻辑、主题模块和作者论证路径。"
 ---
 
 # 书籍地图（book）
@@ -89,3 +90,10 @@ visibility: hidden
 - [Zettelkasten.de：介绍](https://zettelkasten.de/introduction/) —— 原子化笔记与书籍拆解
 - [开放图书馆（Open Library）](https://openlibrary.org/) —— 版本、译者与目录信息核对
 - [豆瓣读书](https://book.douban.com/) —— 中文版书目信息与版本对照
+
+## 持续项目与记忆联动
+
+- 区分书中原意、读者笔记、个人解释和加加喵的归纳；重要观点尽量关联章节或页码。
+- 阅读进度只按用户报告或可见记录更新；计划阅读量不等于实际读完。
+- 书目、版本、作者、译者与出版信息需有来源；不确定时标注待核实。
+- 可复用观点进入读书卡片 / 灵感池，保留书名、章节和引用边界。

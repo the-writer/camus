@@ -1,6 +1,7 @@
 ---
 title: 结构与章节大纲
 visibility: hidden
+description: "设计人物驱动的故事结构、场景清单、人物弧线和章节大纲。"
 ---
 
 # 结构与章节大纲（novel/simple）
@@ -28,7 +29,7 @@ visibility: hidden
 |---|---|---|
 | 一句话梗概 | 故事核 | 必须有；缺失时先做 `premise-generator.md` |
 | 人物档案 | 各角色的目标与弧线 | 缺失时先用 `character-bible.md` 补 |
-| 目标篇幅 | 决定结构、章数与章长 | 未指定时按「中篇 / 8–25 章」假设并说明 |
+| 目标篇幅 | 决定结构、章数与章长 | 未指定时先按故事需要确定结构层级，不预设章数；后续可压缩或扩展 |
 | 主题与边界 | 决定哪些事件属于本故事 | 向用户确认，或从梗概推断并标注「推断」 |
 | 已有草稿 | 需要重排或压缩的文本 | 无草稿时按从零规划处理 |
 
@@ -195,3 +196,10 @@ visibility: hidden
 - [Wikipedia：Plot (narrative)](https://en.wikipedia.org/wiki/Plot_(narrative)) —— 情节链与因果连接
 - [Wikipedia：短篇小说](https://zh.wikipedia.org/wiki/短篇小说) —— 短篇的结构与篇幅特征
 - [Wikipedia：长篇小说](https://zh.wikipedia.org/wiki/长篇小说) —— 长篇的结构与卷章组织
+
+## 持续项目与记忆联动
+
+- 先读取当前 `outline.md`、`canon.md`、相关人物 / 世界资料和最近会话交接；大纲计划不等于正文已经发生。
+- 章节、场景、伏笔与人物弧线需使用稳定编号或清晰标题，便于后续追踪。
+- 新增结构方案先标 `PROPOSED`；用户采纳后写入正式大纲，并记录会影响旧计划的决策。
+- 更新当前单元、里程碑、待决策项和下一步，不虚报已经完成的章节或字数。

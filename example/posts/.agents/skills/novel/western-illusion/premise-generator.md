@@ -1,6 +1,7 @@
 ---
 title: 西幻核心设定与魔法体系
 visibility: hidden
+description: "设计西方奇幻核心设定、魔法体系、种族势力、禁忌和世界规则。"
 ---
 
 # 西幻核心设定与魔法体系（novel/western-illusion）
@@ -25,10 +26,10 @@ visibility: hidden
 
 | 输入 | 说明 | 缺失时 |
 |---|---|---|
-| 灵感碎片 | 一句话、一个画面、一种「想要的感觉」 | 必须有（哪怕只有一句） |
+| 灵感碎片 | 一句话、一个画面、一种「想要的感觉」 | 若没有现成灵感，可从用户给出的奇幻气质 / 核心冲突起步，或先提供 2–3 个可选种子 |
 | 类型取向 | High fantasy / Sword and sorcery / Hard fantasy / 低魔等 | 向用户确认，或按「类型取向速查」给 3 个候选 |
-| 篇幅与形态 | 长篇 / 中篇 / 短篇 / 系列 / 同人衍生 | 未指定时按「长篇 30 万字、单卷」假设并说明 |
-| 魔法基调 | 「清晰可推演」还是「神秘不可解」 | 向用户确认；默认取「清晰可推演」 |
+| 篇幅与形态 | 长篇 / 中篇 / 短篇 / 系列 / 同人衍生 | 未指定时先不锁定总字数和卷数，按可伸缩的故事结构设计 |
+| 魔法基调 | 「清晰可推演」还是「神秘不可解」 | 优先根据用户想要的阅读体验提出建议；若魔法可推演程度会改变核心冲突，再问用户 |
 | 既有设定 | 已有的种族、势力、禁忌、命名 | 扫描已有文本抽取，标注「推断」 |
 | 边界 | 不写什么（尺度、宗教敏感、恐怖元素） | 向用户确认 |
 
@@ -194,3 +195,10 @@ visibility: hidden
 - [Wikipedia：Magic (fiction)](https://en.wikipedia.org/wiki/Magic_(fiction)) —— 虚构作品中的 magic system 常见机制与代价设计
 - [Wikipedia：Worldbuilding](https://en.wikipedia.org/wiki/Worldbuilding) —— 世界设定的构建流程与常见难点
 - [Wikipedia：Setting (fiction)](https://en.wikipedia.org/wiki/Setting_(fiction)) —— 设定要素的通用拆解与可检验性
+
+## 持续项目与记忆联动
+
+- 新点子、多个方向和未决核心设定先进入 `.agents/memories/ideas.md`，状态标为 `PROPOSED` / `candidate`；用户确认后才迁入 `canon.md`、`world.md` 或 `outline.md`。
+- 不把本技能生成的示例人物、地名、能力或世界规则写成作品既定事实。
+- 已有项目重新锚定方向时，保留旧版决定，必要时记录 `decisions.md` 的变更原因与影响范围。
+- 完成后更新当前项目阶段和下一步；持久化不可用时提供可复制的灵感卡 / 决策记录。

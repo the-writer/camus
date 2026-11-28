@@ -1,6 +1,7 @@
 ---
 title: 代码评审清单
 visibility: hidden
+description: "基于实际代码与 diff 评审正确性、风险、复杂度、测试和可维护性。"
 ---
 
 # 代码评审清单（tech）
@@ -158,3 +159,10 @@ visibility: hidden
 - [Google 工程实践总览](https://google.github.io/eng-practices/) —— 评审者与作者两侧的完整指南
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) —— C++ 侧的现代实践参考
 - [Conventional Commits](https://www.conventionalcommits.org/) —— 提交信息规范，便于追溯改动意图
+
+## 持续项目与记忆联动
+
+- 结论以实际代码、配置、日志、测试输出和官方文档为依据；记忆只作索引，不替代当前版本。
+- 将稳定的架构约束、接口决定、故障根因和测试约定记录到项目决策 / 研究文档；不要把猜测记成已确认原因。
+- Git 评审遵守 `skills/shared/git-review.md` 的只读规则；未经授权不修改源代码或执行提交操作。
+- 记录复现步骤、环境版本和验证结果，工具无法执行时明确说明未验证。

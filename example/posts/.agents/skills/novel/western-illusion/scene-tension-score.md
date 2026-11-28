@@ -1,6 +1,7 @@
 ---
 title: 西幻战斗与探索场景张力评分
 visibility: hidden
+description: "诊断西幻战斗和探索场景的张力曲线、风险、代价与信息推进。"
 ---
 
 # 西幻战斗与探索场景张力评分（novel/western-illusion）
@@ -140,3 +141,10 @@ visibility: hidden
 - [Wikipedia：Narrative arc](https://en.wikipedia.org/wiki/Narrative_arc) —— 弧线阶段与张力的分布
 - [Wikipedia：Conflict](https://en.wikipedia.org/wiki/Conflict) —— 冲突的层次与升级方式
 - [Story Grid：故事结构的五戒](https://storygrid.com/articles/five-commandments-of-storytelling) —— 危机、高潮与代价的判定标准
+
+## 持续项目与记忆联动
+
+- 评分前读取该场景在大纲中的职责、前后场景、人物目标与当前故事阶段。
+- 分数是定位问题的辅助工具，不是作品价值的客观排名；指出具体段落 / 动作为何失效。
+- 将真正影响结构的发现记入 `outline.md` 或 `continuity.md`；纯审美偏好不自动记为硬规则。
+- 不因追求高潮密度而删除必要的呼吸、关系铺垫或情绪沉淀。

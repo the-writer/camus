@@ -1,6 +1,7 @@
 ---
 title: 同类文章查找与内链
 visibility: hidden
+description: "检索站内相关内容、识别主题重叠并提出合理的内链与内容更新建议。"
 ---
 
 # 同类文章查找与内链（blog）
@@ -92,3 +93,10 @@ visibility: hidden
 - [Ahrefs 内容写作指南](https://ahrefs.com/blog/content-writing/) —— 主题集群（topic cluster）与内链思路
 - [Nielsen Norman Group：How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/) —— 站内链接对扫描行为的影响
 - [Diátaxis 文档框架](https://diataxis.fr/) —— 判断「同一主题的不同文档类型」是否应当分开
+
+## 持续项目与记忆联动
+
+- 选题和新增角度先作为候选灵感记录；不要把未选题材写成已排期内容。
+- 对系列文章维护选题、读者、论点、已发布状态与后续计划；避免重复选题时先查已有内容。
+- 引用数据、研究结论和外部观点时记录来源；写作计划与已发布事实分开。
+- 任务完成后只更新实际完成的稿件 / 发布状态和下一步，不猜测流量或效果。

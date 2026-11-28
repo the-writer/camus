@@ -1,6 +1,7 @@
 ---
 title: 场景张力评分
 visibility: hidden
+description: "评估场景张力、人物选择、情感变化与安静场景的叙事价值。"
 ---
 
 # 场景张力评分（novel/simple）
@@ -151,3 +152,10 @@ visibility: hidden
 - [Story Grid：故事结构的五戒](https://storygrid.com/articles/five-commandments-of-storytelling) —— 危机与高潮的张力来源
 - [Story Grid：把 Story Grid 翻译成通用写作术语](https://storygrid.com/articles/the-story-grid-translated-into-common-writing-terms) —— 场景与序列的功能划分
 - [ProWritingAid](https://www.prowritingaid.com/) —— 句长、重复与节奏的自动检测
+
+## 持续项目与记忆联动
+
+- 评分前读取该场景在大纲中的职责、前后场景、人物目标与当前故事阶段。
+- 分数是定位问题的辅助工具，不是作品价值的客观排名；指出具体段落 / 动作为何失效。
+- 将真正影响结构的发现记入 `outline.md` 或 `continuity.md`；纯审美偏好不自动记为硬规则。
+- 不因追求高潮密度而删除必要的呼吸、关系铺垫或情绪沉淀。

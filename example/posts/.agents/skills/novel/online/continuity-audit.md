@@ -1,6 +1,7 @@
 ---
 title: 网文设定与战力连续性审查
 visibility: hidden
+description: "审查网文战力、等级、道具、规则、时间线及前后章节的一致性。"
 ---
 
 # 网文设定与战力连续性审查（novel/online）
@@ -149,3 +150,10 @@ visibility: hidden
 - [English Wikipedia：Plot (narrative)](https://en.wikipedia.org/wiki/Plot_(narrative)) —— 情节因果与前后连贯的通用讨论
 - [English Wikipedia：Serial (fiction)](https://en.wikipedia.org/wiki/Serial_(fiction)) —— 连载期分章发布带来的连载一致性压力
 - [ProWritingAid](https://www.prowritingaid.com/) —— 人名、称呼与重复表达的自动一致性检查
+
+## 持续项目与记忆联动
+
+- 审查时对照权威正文、最新 Canon、时间线和人物档案；逐项注明证据位置。
+- 将发现的问题记录到 `continuity.md`，按严重度区分事实矛盾、潜在风险和纯风格差异。
+- 任何修正建议在用户采纳前都只是提案；用户确认修正后再更新 Canon、人物或时间线，并记录旧设定被替代。
+- 缺少前文、资料或明确版本时缩小审查范围，不凭空补章号或设定出处。

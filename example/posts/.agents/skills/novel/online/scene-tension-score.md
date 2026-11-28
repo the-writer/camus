@@ -1,6 +1,7 @@
 ---
 title: 网文章节节奏与爽点评分
 visibility: hidden
+description: "诊断网文章节节奏、冲突推进、爽点兑现与追读动力。"
 ---
 
 # 网文章节节奏与爽点评分（novel/online）
@@ -156,3 +157,10 @@ visibility: hidden
 - [English Wikipedia：Plot (narrative)](https://en.wikipedia.org/wiki/Plot_(narrative)) —— 情节推进与场景节奏的关系
 - [Story Grid：故事结构的五戒](https://storygrid.com/articles/five-commandents-of-storytelling) —— 高潮判定标准与常见结构错误
 - [ProWritingAid](https://www.prowritingaid.com/) —— 重复表达、句长与可读性的自动检查
+
+## 持续项目与记忆联动
+
+- 评分前读取该场景在大纲中的职责、前后场景、人物目标与当前故事阶段。
+- 分数是定位问题的辅助工具，不是作品价值的客观排名；指出具体段落 / 动作为何失效。
+- 将真正影响结构的发现记入 `outline.md` 或 `continuity.md`；纯审美偏好不自动记为硬规则。
+- 不因追求高潮密度而删除必要的呼吸、关系铺垫或情绪沉淀。

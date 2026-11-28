@@ -1,6 +1,7 @@
 ---
 title: 日常对白打磨
 visibility: hidden
+description: "润色现实向对白，强化潜台词、应答节奏和人物之间的语感差异。"
 ---
 
 # 日常对白打磨（novel/simple）
@@ -29,7 +30,7 @@ visibility: hidden
 | 场景目标 | 这段对话里每人想拿到什么 | 向用户确认；从上下文推断并标注「推断」 |
 | 人物档案 | 各自的目标、秘密、语言特征 | 缺失时先做 `character-bible.md` |
 | 场景元信息 | 地点、在场者、权力关系、时段 | 从正文抽取；缺失项标注「待补」 |
-| 时代与地域 | 决定语体与词汇 | 未指定时按「当代」假设并说明 |
+| 时代与地域 | 决定语体与词汇 | 从文本语境判断；无法判断且会影响用词时再询问，不擅自现代化角色语言 |
 
 ## 执行步骤
 
@@ -139,3 +140,10 @@ visibility: hidden
 - [Wikipedia：Point of view (fiction)](https://en.wikipedia.org/wiki/Point_of_view_(fiction)) —— 视角与信息获取途径的限制
 - [Helping Writers Become Authors：如何写对白](https://www.helpingwritersbecomeauthors.com/how-to-write-dialogue/) —— 对白中的冲突与信息差
 - [Hemingway Editor](https://heminghamapp.com/) —— 冗余与被动语态的自动检测（注意区分虚构对白与叙述）
+
+## 持续项目与记忆联动
+
+- 改写前对照相关人物档案、关系状态、称谓矩阵与当前场景信息差。
+- 保留每个角色的语速、词汇、回避方式和情绪外露习惯；不能只把句子润顺却抹掉人物差异。
+- 不擅自改变对白所包含的事实、承诺、秘密暴露程度或人物关系状态。
+- 若润色涉及正式设定变化，先作为提案说明；只有用户确认后才更新人物 / Canon 记忆。

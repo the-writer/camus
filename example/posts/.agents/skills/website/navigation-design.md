@@ -1,6 +1,7 @@
 ---
 title: 导航与目录结构设计
 visibility: hidden
+description: "设计网站信息层级、主导航、面包屑和用户任务路径。"
 ---
 
 # 导航与目录结构设计（website）
@@ -118,3 +119,10 @@ visibility: hidden
 - [Nielsen Norman Group：How Users Read on the Web](https://www.nngroup.com/articles/how-users-read-on-the-web/) —— 导航的扫描特征
 - [WAI-ARIA Authoring Practices：导航模式](https://www.w3.org/WAI/ARIA/apg/patterns/) —— 导航 landmark 与状态标注
 - [WebAIM：WCAG 2 检查表](https://webaim.org/standards/wcag/wcag22) —— 导航相关的可访问性准则
+
+## 持续项目与记忆联动
+
+- 页面目标、目标用户、品牌词汇与信息架构等稳定约束写入项目记忆；临时文案方案先作为候选。
+- 审查结论必须区分已测量数据、工具估算与经验建议；没有实际测量不得伪造性能或 SEO 指标。
+- 涉及 WCAG、搜索引擎规范或浏览器行为时核对当前官方资料，并记录版本 / 日期。
+- 未经授权不直接发布或修改源站文件；任务完成后更新页面台账和后续动作。

@@ -1,6 +1,7 @@
 ---
 title: 架构评审
 visibility: hidden
+description: "评审系统架构、模块边界、依赖方向、约束和失效模式。"
 ---
 
 # 架构评审（tech）
@@ -129,3 +130,10 @@ graph TD
 - [12-Factor App](https://12factor.net/) —— 配置、日志、进程模型的行业基线
 - [Google SRE 书籍目录](https://sre.google/sre-book/table-of-contents/) —— 可靠性、容量与错误预算的实践框架
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) —— C++ 代码层面的现代实践基线
+
+## 持续项目与记忆联动
+
+- 结论以实际代码、配置、日志、测试输出和官方文档为依据；记忆只作索引，不替代当前版本。
+- 将稳定的架构约束、接口决定、故障根因和测试约定记录到项目决策 / 研究文档；不要把猜测记成已确认原因。
+- Git 评审遵守 `skills/shared/git-review.md` 的只读规则；未经授权不修改源代码或执行提交操作。
+- 记录复现步骤、环境版本和验证结果，工具无法执行时明确说明未验证。

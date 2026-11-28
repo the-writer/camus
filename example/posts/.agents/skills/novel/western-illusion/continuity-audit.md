@@ -1,6 +1,7 @@
 ---
 title: 西幻世界设定连续性审查
 visibility: hidden
+description: "审查西幻世界规则、魔法边界、位阶、地理行程与势力关系的一致性。"
 ---
 
 # 西幻世界设定连续性审查（novel/western-illusion）
@@ -126,3 +127,10 @@ visibility: hidden
 - [Wikipedia：Fantasy genre](https://en.wikipedia.org/wiki/Fantasy_genre) —— 西幻常见设定要素与约定
 - [Wikipedia：Point of view (fiction)](https://en.wikipedia.org/wiki/Point_of_view_(fiction)) —— 限知视角的信息边界
 - [Wikipedia：Foreshadowing](https://en.wikipedia.org/wiki/Foreshadowing) —— 伏笔的埋设与兑现
+
+## 持续项目与记忆联动
+
+- 审查时对照权威正文、最新 Canon、时间线和人物档案；逐项注明证据位置。
+- 将发现的问题记录到 `continuity.md`，按严重度区分事实矛盾、潜在风险和纯风格差异。
+- 任何修正建议在用户采纳前都只是提案；用户确认修正后再更新 Canon、人物或时间线，并记录旧设定被替代。
+- 缺少前文、资料或明确版本时缩小审查范围，不凭空补章号或设定出处。

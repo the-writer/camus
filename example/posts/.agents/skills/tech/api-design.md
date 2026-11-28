@@ -1,6 +1,7 @@
 ---
 title: 接口设计与契约
 visibility: hidden
+description: "设计或评审 API 资源模型、请求响应、错误契约与兼容性。"
 ---
 
 # 接口设计与契约（tech）
@@ -138,3 +139,10 @@ visibility: hidden
 - [AIP-100：API 设计评审 FAQ](https://google.aip.dev/100) —— 何时需要设计评审
 - [OpenAPI 规范](https://spec.openapis.org/oas/latest.html) —— 契约描述格式
 - [RFC 9110：HTTP 语义](https://www.rfc-editor.org/rfc/rfc9110) —— 方法语义与状态码的规范依据
+
+## 持续项目与记忆联动
+
+- 结论以实际代码、配置、日志、测试输出和官方文档为依据；记忆只作索引，不替代当前版本。
+- 将稳定的架构约束、接口决定、故障根因和测试约定记录到项目决策 / 研究文档；不要把猜测记成已确认原因。
+- Git 评审遵守 `skills/shared/git-review.md` 的只读规则；未经授权不修改源代码或执行提交操作。
+- 记录复现步骤、环境版本和验证结果，工具无法执行时明确说明未验证。
