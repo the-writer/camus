@@ -45,7 +45,7 @@ visibility: hidden
 
 ## 严重度分级
 
-> 通用分级与公共输出 / 检查基线见 `.agents/shared/novel-continuity.md`；本技能只补规则、位阶、地理与势力专项。
+> 通用分级与公共输出 / 检查基线见 `.agents/skills/shared/novel-continuity.md`；本技能只补规则、位阶、地理与势力专项。
 
 ## 常见连续性风险清单（西幻）
 
@@ -116,7 +116,7 @@ visibility: hidden
 - [ ] 每个问题都标注了级别、位置与可执行的改法；
 - [ ] 伏笔与传说都有状态（已回收 / 留白 / 待埋），没有把推断当成作者设定；
 - [ ] 限知视角的信息越界已单独列出；
-- [ ] 已按 `.agents/shared/novel-continuity.md` 的通用检查清单逐条自检。
+- [ ] 已按 `.agents/skills/shared/novel-continuity.md` 的通用检查清单逐条自检。
 
 ## 参考资料
 

@@ -27,13 +27,14 @@
 ├── theme/{default,document,pixel,terminal,tomato}/{home,page,stats,friends}.html
 ├── theme/{tomato,pixel}/search.html
 ├── theme/pdf/{page.html,style.css,fonts.css}   # PDF 模板、打印样式与字体样式
-├── SKILLS/                   # AI 技能库（与 theme 同级，见 §11.3）
+├── AGENTS/                   # AI 助手目录（与 theme 同级，见 §11.3）
 │   ├── AGENTS.root.md        # 项目根短入口：提示先读 .agents/PROMPT.md 与 AGENTS.md
+│   ├── AGENTS.md             # 总纲：强制工作流、类型判定、技能索引与表达人格要求
 │   ├── PROMPT.md             # AI 身份、性格与能力说明（内容创作助手）
-│   ├── AGENTS.md             # 技能总纲：强制工作流、类型判定与技能索引
-│   ├── shared/               # 公共片段：通用规则 / 记忆 / .workshop / git 评审 / 小说公共块
-│   ├── {blog,website,tech,book}/*.md    # 24 个技能文件
-│   └── novel/{online,western-illusion,simple}/*.md    # 21 个小说技能文件
+│   └── skills/               # 技能清单
+│       ├── shared/           # 公共片段：通用规则 / 记忆 / .workshop / git 评审 / 小说公共块
+│       ├── {blog,website,tech,book}/*.md    # 24 个技能文件
+│       └── novel/{online,western-illusion,simple}/*.md    # 21 个小说技能文件
 ├── assets/                    # 默认静态资源（css/js/fonts/imgs/robots.txt 等）
 │   ├── css/style.css          # 公共样式入口，默认空文件
 │   ├── js/camus.js           # 公共脚本入口，默认空文件
@@ -41,7 +42,7 @@
 │   └── fonts/                 # 站点与 PDF 共用的字体文件
 ├── posts/                     # 示例文章
 │   ├── SUMMARY.md              # 示例站点与目录元信息（可配置 PDF cover 与 HTML logo）
-│   ├── .agents/skills/         # AI 技能在内容目录中的同源镜像（visibility: hidden，不参与构建）
+│   ├── .agents/                # AI 助手目录在内容目录中的同源镜像（不参与构建）
 │   └── private/                # 不参与构建的私有内容目录（安装时自动创建，含 README.md）
 ├── camus.yaml                 # 示例配置
 ├── .gitignore                 # 示例忽略规则
@@ -79,9 +80,9 @@ flowchart TD
 - 不会创建或修改 `.camus`。
 - 无论 `posts/` 是否已存在，都会确保 `<工作目录>/posts/private/` 存在，并在缺失时写入 `README.md`（`CAMUS_PRIVATE_DIR`）；这与 `--copy` 的「已有 `src/` / `posts/` 时跳过 posts」规则不同。
 - 工作目录不存在时自动创建（`create_directories`），因此 `--new /tmp/site` 可直接用于全新目录。
-- `--new` 在模板与 AI 技能安装完成后自动执行 `git init`（相当于 `--repo`；显式给出 `--repo` 时按其值初始化并设置 `origin`），详见 §2.4。
+- `--new` 在模板与 AI 助手目录安装完成后自动执行 `git init`（相当于 `--repo`；显式给出 `--repo` 时按其值初始化并设置 `origin`），详见 §2.4。
 - 成功后不退出；是否构建由 `--build`（或 `-W` / `--check` / `--open`）决定（见 §2.4）。
-- 执行前会先做 AI 技能冲突预检，复制完成后再把技能整体安装到项目根 `.agents/`（见 §8.2.4）；不打印复制结果表格。
+- 执行前会先做 AI 助手目录冲突预检，复制完成后再把短入口安装到项目根 `AGENTS.md`、其余 `AGENTS/` 内容安装到项目根 `.agents/` 并创建空 `.agents/memories/`（见 §8.2.4）；不打印复制结果表格。
 
 ### 8.2.2 `-c/--copy`（最小资源到 `assets/` / `--full` 完整资源到 `.camus`）
 
@@ -116,7 +117,7 @@ flowchart TD
 - 复制完成后，对 `posts`、`camus.yaml`、`.gitignore`、`Justfile`：仅当工作目录根部不存在同名路径时才补齐；工作目录已有 `src/` 或 `posts/` 时跳过 `posts`，此时也不再创建 `posts/private/`；其余情况下 `posts/private/` 始终确保存在。
 - 工作目录不存在时由 `<workdir>/assets` 或 `<workdir>/.camus` 的 `create_directories` 一并创建。
 - 复制结果持久于磁盘；`-c` 成功后不会退出，是否构建由 `--build` 决定（见 §2.4）。
-- 执行前会先做 AI 技能冲突预检，复制完成后把技能整体安装到项目根 `.agents/`（见 §8.2.4），最后打印复制结果表格（见 §8.2.5）。
+- 执行前会先做 AI 助手目录冲突预检，复制完成后把短入口安装到项目根 `AGENTS.md`、其余 `AGENTS/` 内容安装到项目根 `.agents/` 并创建空 `.agents/memories/`（见 §8.2.4），最后打印复制结果表格（见 §8.2.5）。
 
 ### 8.2.3 `-c --theme [name]`（复制主题与最小资源）
 
@@ -144,27 +145,28 @@ flowchart TD
     K --> OK
 ```
 
-### 8.2.4 AI 技能安装到项目根（`-c` / `--new`）
+### 8.2.4 AI 助手目录安装到项目根（`-c` / `--new`）
 
-`install_agents()`（`camus/src/install.cpp`）把短入口安装到**项目根**，把技能总纲与技能库整体安装到**项目根 `.agents/`**，供 AI 协作者直接读取：
+`install_agents()`（`camus/src/install.cpp`）把数据目录 `AGENTS/` 安装到项目根：短入口放到项目根 `AGENTS.md`，其余内容原样放入项目根 `.agents/`，并额外创建空记忆目录，供 AI 协作者直接读取：
 
-| 来源（数据目录 `SKILLS/`） | 目标 |
+| 来源（数据目录 `AGENTS/`） | 目标 |
 |---|---|
 | `AGENTS.root.md` | `<workdir>/AGENTS.md`（短入口，只提示先读 `.agents/PROMPT.md` 与 `.agents/AGENTS.md`） |
+| `AGENTS.md` | `<workdir>/.agents/AGENTS.md`（总纲） |
 | `PROMPT.md` | `<workdir>/.agents/PROMPT.md`（AI 身份、性格与能力说明） |
-| `AGENTS.md` | `<workdir>/.agents/AGENTS.md` |
-| `shared/` 下的全部文件 | `<workdir>/.agents/shared/<文件>` |
-| `blog/`、`website/`、`tech/`、`book/` 下的全部文件 | `<workdir>/.agents/<类型>/<文件>` |
-| `novel/<子类型>/` 下的全部文件 | `<workdir>/.agents/novel/<子类型>/<文件>` |
+| `skills/` 下的全部文件 | `<workdir>/.agents/skills/<相对路径>`（技能清单） |
+| （安装动作生成） | `<workdir>/.agents/memories/`（**空目录**，记忆内容由 AI 首次运行写入） |
 
-- **不再写入源目录**：安装动作不创建 `<source>/AGENTS.md`，技能内容只放在项目根 `.agents/` 下。
+- **总纲唯一位置**：`.agents/AGENTS.md`；项目根 `AGENTS.md` 只是几行短入口，不写规则。
+- **原样复制**：除短入口外，按 `AGENTS/` 内的相对路径复制，不再把 `skills/` 展平到 `.agents/` 根下。
+- **不写入源目录**：安装动作不创建 `<source>/AGENTS.md`，AI 内容只放在项目根 `AGENTS.md` 与 `.agents/` 下。
 - **执行时机**：`check_agents()` 在其它复制动作**之前**做冲突预检；实际的 `install_agents()` 在模板 / 资源复制**之后**执行。冲突时不会写入任何技能文件。
-- **来源查找**：`paths::find_resource("SKILLS")` —— 先工作目录 `.camus/SKILLS`，再平台数据目录 `SKILLS`；两者都不存在时打印 WARN 并跳过（不影响其它安装动作）。
-- **冲突处理**：目标文件已存在且内容与来源一致 → 覆盖写入同内容（重复执行幂等）；目标内容不同且未指定 `-f/--force` → 打印冲突路径并终止复制，返回 1；指定 `-f/--force` → 覆盖写入。`--copy` 下若 `<workdir>/AGENTS.md` 已存在，则**跳过该文件并打印 ERROR**（不覆盖用户文件，继续其余复制）；只有 `-f/--force` 才覆盖。`--new` 下项目根 `AGENTS.md` 内容不同仍按冲突终止。
+- **来源查找**：`paths::find_resource("AGENTS")` —— 先工作目录 `.camus/AGENTS`，再平台数据目录 `AGENTS`；两者都不存在时打印 WARN、跳过技能复制，但仍创建空 `.agents/memories/`。
+- **冲突处理**：目标文件已存在且内容与来源一致 → 覆盖写入同内容（重复执行幂等）；目标内容不同且未指定 `-f/--force` → 打印冲突路径并终止复制，返回 1；指定 `-f/--force` → 覆盖写入。`--copy` 下若 `<workdir>/AGENTS.md` 已存在，则跳过该文件并打印 ERROR（不覆盖用户文件，继续其余复制），只有 `-f/--force` 才覆盖。
 - **持久性**：`<workdir>/AGENTS.md` 与 `<workdir>/.agents/` 持久于磁盘；删除后可重新安装，被用户修改后需改名或使用 `--force`。
 - **构建忽略**：任意 `AGENTS.md` 与任意 `.agents/` 目录在构建时强制忽略（与 `private` 同级，见 §4.1），不进入目录树、页面或 PDF；项目根 `AGENTS.md` 与 `.agents/` 不在源目录内，构建本来就不会扫描。
-- **记忆目录**：安装动作不创建 `<workdir>/.agents/memories/`（含 `user/` 用户画像）；该目录由 AI 首次运行时按需建立，不参与构建，也不会被安装或 `--force` 覆盖（见 §11.6）。
-- 技能内容、类型判定与总纲约定详见 §11。
+- **记忆目录**：安装动作只创建空 `<workdir>/.agents/memories/`，不写入任何记忆文件；该目录不参与构建，也不会被安装覆盖，已有内容原样保留（见 §11.6）。首次运行必须由 AI 写入初始记忆。
+- 技能内容、类型判定、表达人格与总纲约定详见 §11。
 
 ### 8.2.5 复制结果表格（`-c`）
 
@@ -172,7 +174,7 @@ flowchart TD
 
 | 列 | 内容 |
 |---|---|
-| `Item` | 复制项的相对位置，**只到目录级别**：`AGENTS.md`（项目根短入口）、`.agents/PROMPT.md`、`.agents/AGENTS.md`、`.agents/shared`、`.agents/<类型>`（同一技能目录下的文件合并为一行，不列出文件）、`assets/css`、`assets/js`、`assets/fonts`、`posts`、`posts/private`、`camus.yaml`、`.gitignore`、`Justfile`、`.camus/<顶层条目>`、`theme`、`theme/<name>` |
+| `Item` | 复制项的相对位置，**只到目录级别**：`AGENTS.md`（项目根短入口）、`.agents/AGENTS.md`、`.agents/PROMPT.md`、`.agents/skills/shared`、`.agents/skills/<类型>`（同一技能目录下的文件合并为一行，不列出文件）、`.agents/memories`（空记忆目录）、`assets/css`、`assets/js`、`assets/fonts`、`posts`、`posts/private`、`camus.yaml`、`.gitignore`、`Justfile`、`.camus/<顶层条目>`、`theme`、`theme/<name>` |
 | `Result` | 按状态着色：`copied` / `created` 绿色，`overwritten` / `merged` 黄色，`kept` 灰色，`skipped …` 红色。取值为 `copied` / `overwritten` / `created` / `kept` / `merged` / `skipped (exists)` / `skipped (source exists)` / `skipped (already installed)` / `skipped (missing in source)`；同一目录下多个文件的聚合结果按「有新增 → `copied`；仅内容变化 → `overwritten`；全部一致 → `kept`」计算 |
 | `Target` | 目标目录相对 `<workdir>` 的路径（由 `print_copy_report(report, workdir)` 传入基准目录） |
 
@@ -187,10 +189,12 @@ assets/fonts            kept     assets/fonts
 posts                   copied   posts
 posts/private           kept     posts/private
 camus.yaml              copied   camus.yaml
-.agents/PROMPT.md       copied   .agents/PROMPT.md
+AGENTS.md               copied   AGENTS.md
 .agents/AGENTS.md        copied   .agents/AGENTS.md
-.agents/shared          copied   .agents/shared
-.agents/website         copied   .agents/website
+.agents/PROMPT.md       copied   .agents/PROMPT.md
+.agents/skills/shared   copied   .agents/skills/shared
+.agents/skills/website  copied   .agents/skills/website
+.agents/memories        created  .agents/memories
 ```
 
 - `skipped (source exists)` 仅用于 `-c` 且工作目录已有 `src/` 或 `posts/` 时的 `posts` 行；此时不创建 `posts/private/`。
@@ -223,7 +227,7 @@ PDF 模板、样式与字体（`writer.cpp` 的 `read_pdf_theme_file()` / `copy_
 
 ## 8.4 安装位置（CPack）
 
-`camus/CMakeLists.txt` 安装 `example/` 下的 `theme/`、`assets/`、`posts/`（含各目录的 `SUMMARY.md`）、`camus.yaml`、`.gitignore` 与 `Justfile`，AI 技能库 `SKILLS/`（构建期从 `example/posts/.agents/skills` 复制到 `<构建目录>/pkg/SKILLS`），以及可执行文件：
+`camus/CMakeLists.txt` 安装 `example/` 下的 `theme/`、`assets/`、`posts/`（含各目录的 `SUMMARY.md`）、`camus.yaml`、`.gitignore` 与 `Justfile`，AI 助手目录 `AGENTS/`（构建期从 `example/posts/.agents` 复制到 `<构建目录>/pkg/AGENTS`），以及可执行文件：
 
 | 平台 / 生成器 | 安装目标 |
 |---|---|
@@ -231,8 +235,8 @@ PDF 模板、样式与字体（`writer.cpp` 的 `read_pdf_theme_file()` / `copy_
 | macOS（productbuild） | 仅当前用户域：资源 → `Library/Application Support/Camus` → `~/Library/Application Support/Camus`；可执行文件 → `~/Library/Application Support/Camus/bin/camus`，由安装脚本建立 `/usr/local/bin/camus` 软链 |
 
 - 安装 `example/theme` 的整个目录，因此包含 `theme/pdf/{page.html,style.css,fonts.css}` 与 `example/assets`（含 `fonts/`）。
-- 安装 `example/posts` 的整个目录，因此包含 `posts/.agents/skills/`（技能在内容目录中的同源镜像，不参与构建）。
-- `SKILLS/` 与 `theme/`、`assets/` 安装到同一目录（macOS productbuild 归入 `Resources` 组件），供 §8.2.4 分发到项目根目录；技能来源是真实路径，安装包内为真实文件。
+- 安装 `example/posts` 的整个目录，因此包含 `posts/.agents/`（AI 助手目录在内容目录中的同源镜像，不参与构建）。
+- `AGENTS/` 与 `theme/`、`assets/` 安装到同一目录（macOS productbuild 归入 `Resources` 组件），供 §8.2.4 分发到项目根目录；来源是真实路径，安装包内为真实文件。
 - macOS 通过 `CPACK_PRODUCTBUILD_DOMAINS` **只启用当前用户域**（`CPACK_PRODUCTBUILD_DOMAINS_USER=ON`，`..._ROOT` / `..._ANYWHERE=OFF`），因此 `installer -pkg <file> -target CurrentUserHomeDirectory` 会把整个包释放到当前用户目录；不再提供系统域安装。旧版系统域安装（`/Library/Application Support/Camus`）仍作为只读回退被 §8.1 的 `data_dirs()` 找到。
 - 安装完成后由 `scripts/install.sh` / `make install` / CI 执行 `sudo ln -sf "$HOME/Library/Application Support/Camus/bin/camus" /usr/local/bin/camus`，使 `camus` 在 PATH 中可用。
 - 卸载：`rm -f /usr/local/bin/camus`，删除 `~/Library/Application Support/Camus`，再 `pkgutil --forget io.github.the-writer.Camus.Runtime` / `...Resources`。
@@ -240,7 +244,7 @@ PDF 模板、样式与字体（`writer.cpp` 的 `read_pdf_theme_file()` / `copy_
 ## 8.5 持久性
 
 - `--new` 安装的根部示例文件与 `posts/private/` 持久于工作目录；`-c` 最小复制持久于工作目录 `assets/`，`-c --theme` 持久于 `theme/`，`-c --full` 持久于 `.camus`；`-f` 可覆盖已有资源。
-- AI 技能安装的项目根 `AGENTS.md` 与 `.agents/` 持久于项目根；内容被修改后再次安装需 `--force` 覆盖，否则提示冲突并终止复制（`--copy` 下项目根 `AGENTS.md` 已存在时跳过并报错，不终止其余复制）。
-- AI 运行时创建的 `.agents/memories/`（含 `user/` 用户画像）同样持久于项目根，不参与构建，也不会被安装动作覆盖（见 §11.6）。
+- AI 助手目录安装的项目根 `AGENTS.md` 与 `.agents/` 持久于项目根；内容被修改后再次安装需 `--force` 覆盖，否则提示冲突并终止复制（`--copy` 下项目根 `AGENTS.md` 已存在时跳过并报错，不终止其余复制）。
+- `.agents/memories/`（含 `user/` 用户画像）由安装动作创建为空目录、由 AI 首次运行写入初始记忆；同样持久于项目根，不参与构建，也不会被安装动作覆盖（见 §11.6）。
 - 数据目录中的资源由安装包持久化；升级安装包会覆盖同名文件。
 - 工作目录的 `theme/` 与 `./assets` 始终拥有最高优先级。

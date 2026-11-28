@@ -24,7 +24,7 @@ visibility: hidden
 
 ## 输入
 
-> 记忆、用户记忆、正文、主 `SUMMARY.md`、`.workshop/` 等通用输入见 `.agents/shared/novel-map.md` §1；本表只列本子类型的补充输入。
+> 记忆、用户记忆、正文、主 `SUMMARY.md`、`.workshop/` 等通用输入见 `.agents/skills/shared/novel-map.md` §1；本表只列本子类型的补充输入。
 
 | 输入 | 说明 | 缺失时 |
 |---|---|---|
@@ -39,7 +39,7 @@ visibility: hidden
 4. **抽支线与伏笔**：从章纲和正文抽出情感线、关系线、生活细节线与伏笔，记录埋点、最近推进、计划回收与状态。
 5. **对人物弧线**：对照 `characters.md` 与正文，标出主要人物的起点、当前状态、下一节点与最近出场章。
 6. **查场景配比**：统计场景与概述的比例，标出「该写成场景却被概述跳过」的关键选择。
-7. **交叉核对 `.workshop`**：按 `.agents/shared/workshop.md` 的契约读取，按 `.agents/shared/novel-map.md` 的「`.workshop` 交叉核对」输出差异。
+7. **交叉核对 `.workshop`**：按 `.agents/skills/shared/workshop.md` 的契约读取，按 `.agents/skills/shared/novel-map.md` 的「`.workshop` 交叉核对」输出差异。
 8. **找缺口**：空转章节、重复场景、断线关系、超期伏笔、只在档案里存在的人物与地点。
 9. **给下一步**：输出 1–3 个可执行动作（补章、收线、删重复场景、补设定卡），按优先级排序。
 10. **回写记忆**：更新 `outline.md` 的进度与伏笔状态；必要时补 `characters.md`、`world.md`、`continuity.md`。
@@ -77,7 +77,7 @@ flowchart LR
 |---|---|---|---|---|
 
 ## 公共块
-按 `.agents/shared/novel-map.md` 输出：线索台账、人物弧线、`.workshop` 交叉核对、缺口与风险、下一步、待补输入。
+按 `.agents/skills/shared/novel-map.md` 输出：线索台账、人物弧线、`.workshop` 交叉核对、缺口与风险、下一步、待补输入。
 ~~~
 
 ## 质量检查清单
@@ -86,11 +86,11 @@ flowchart LR
 - [ ] 主线能从故事核一路追到当前章，断点位置明确；
 - [ ] 情感线与关系线都有推进或回撤，不是原地踏步；
 - [ ] 关键选择都写成了场景，概述只用于跳时间；
-- [ ] 已按 `.agents/shared/novel-map.md` 的通用检查清单逐条自检。
+- [ ] 已按 `.agents/skills/shared/novel-map.md` 的通用检查清单逐条自检。
 
 ## 参考资料
 
-通用参考见 `.agents/shared/novel-map.md` §4。
+通用参考见 `.agents/skills/shared/novel-map.md` §4。
 
 - [Wikipedia：Three-act structure](https://en.wikipedia.org/wiki/Three-act_structure) —— 三幕结构与幕功能
 - [Wikipedia：Show, don't tell](https://en.wikipedia.org/wiki/Show,_don%27t_tell) —— 场景化与概述的取舍

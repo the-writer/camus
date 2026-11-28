@@ -22,5 +22,5 @@ visibility: hidden
 ## 维护约定
 
 - 通用规则变化只改本目录，不改各技能文件。
-- 技能文件引用本目录时写相对路径，例如 `.agents/shared/memory.md`。
+- 技能文件引用本目录时写相对路径，例如 `.agents/skills/shared/memory.md`。
 - 新增公共片段时更新本索引，并在 PRD §11 登记。

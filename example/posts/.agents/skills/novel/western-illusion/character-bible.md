@@ -33,7 +33,7 @@ visibility: hidden
 
 ## 执行步骤
 
-> 动机链、关系网写法、语言 / 称谓维度、工具人检查与通用一致性表见 `.agents/shared/novel-character.md`；本技能只写队伍、种族、信仰与职业专项。
+> 动机链、关系网写法、语言 / 称谓维度、工具人检查与通用一致性表见 `.agents/skills/shared/novel-character.md`；本技能只写队伍、种族、信仰与职业专项。
 
 1. **列人物**：从正文抽取所有有名有姓的人物与代称，标注出场次数。
 2. **分配叙事功能**：主角 / 对手 / 盟友 / 导师 / 镜子 / 门槛。
@@ -41,8 +41,8 @@ visibility: hidden
 4. **落位阶**：把每人放进 magic system 的位阶标尺，标注「读者已知 / 读者未知」。
 5. **写种族与信仰影响**：他因为身为某族 / 信奉某神而**具体地**能做什么、不能做什么、忌讳什么。
 6. **写职业行事逻辑**：按职业惯例给出他的默认解法，再写他何时**违背**惯例（这一处就是人物性）。
-7. **填动机链**：按 `.agents/shared/novel-character.md` §1 的模板逐项填写；缺项写「待补」。
-8. **写关系网**：按 `.agents/shared/novel-character.md` §2 的功能性写法，不用「朋友」「敌人」空标签。
+7. **填动机链**：按 `.agents/skills/shared/novel-character.md` §1 的模板逐项填写；缺项写「待补」。
+8. **写关系网**：按 `.agents/skills/shared/novel-character.md` §2 的功能性写法，不用「朋友」「敌人」空标签。
 9. **定称谓与语域**：他如何称呼他人、他人如何称呼他、在不同势力场合的敬称差异。
 10. **一致性检查**：对照正文找行为冲突，输出问题清单与处置方式。
 
@@ -143,7 +143,7 @@ visibility: hidden
 - 对主角的诉求：<...>
 
 ## 关系网 / 一致性问题 / 合并或删除建议
-按 `.agents/shared/novel-character.md` §6 的公共输出块输出。
+按 `.agents/skills/shared/novel-character.md` §6 的公共输出块输出。
 ```
 
 ## 质量检查清单

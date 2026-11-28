@@ -84,7 +84,7 @@ visibility: hidden
 
 ## 严重度分级
 
-> 通用分级与公共输出 / 检查基线见 `.agents/shared/novel-continuity.md`；本技能只补境界与战力专项。
+> 通用分级与公共输出 / 检查基线见 `.agents/skills/shared/novel-continuity.md`；本技能只补境界与战力专项。
 
 ## 输出格式
 
@@ -139,7 +139,7 @@ visibility: hidden
 - [ ] 时间线与伤势、赶路耗时可相加成成立；
 - [ ] 伏笔账本中每条都有状态（已回收 / 待回收 / 明确留白）；
 - [ ] 战力跳变与设定闲置各自成表，每条给了具体处置；
-- [ ] 已按 `.agents/shared/novel-continuity.md` 的通用检查清单逐条自检。
+- [ ] 已按 `.agents/skills/shared/novel-continuity.md` 的通用检查清单逐条自检。
 
 ## 参考资料
 

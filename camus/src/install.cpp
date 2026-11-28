@@ -39,16 +39,16 @@ namespace
 	constexpr const char *copy_skipped_installed = "skipped (already installed)";
 	constexpr const char *copy_skipped_missing = "skipped (missing in source)";
 
-	// AI 技能：数据目录 SKILLS/ 下的 AGENTS.md 与类型子目录整体安装到
-	// 项目根的 .agents/ 下：<workdir>/.agents/AGENTS.md、<workdir>/.agents/<类型>/…。
-	constexpr const char *skills_dir_name = "SKILLS";
+	// AI 助手目录：数据目录 AGENTS/ 原样安装到项目根的 .agents/ 下，
+	// 即 AGENTS/AGENTS.md → <workdir>/.agents/AGENTS.md、AGENTS/skills/… → <workdir>/.agents/skills/…。
+	constexpr const char *agents_dir_name = "AGENTS";
 
-	// 项目根短入口：SKILLS/AGENTS.root.md 安装为 <workdir>/AGENTS.md，
-	// 只提示 AI 先读项目根 .agents/ 下的技能总纲。
+	// 项目根短入口：AGENTS/AGENTS.root.md 安装为 <workdir>/AGENTS.md，
+	// 只提示 AI 先读项目根 .agents/ 下的总纲。
 	constexpr const char *root_agents_file_name = "AGENTS.root.md";
 
-	// 项目根 .agents/ 下的身份说明：SKILLS/PROMPT.md → <workdir>/.agents/PROMPT.md。
-	constexpr const char *prompt_file_name = "PROMPT.md";
+	// 记忆目录：安装时只创建空目录，内容由 AI 首次运行时初始化（见技能总纲步骤 1c）。
+	constexpr const char *memories_dir_name = "memories";
 
 	// 目录 / 文件显示名：含 '-' 且出现过数字时，取最后一个 '-' 之后的片段，去掉 01- 之类的排序前缀。
 	std::string strip_order_prefix(std::string name)
@@ -178,40 +178,27 @@ This directory is excluded from builds.
 		return config.empty() ? std::filesystem::path{} : config.parent_path();
 	}
 
-	// 收集技能文件与目标路径的对应关系：项目根 AGENTS.md 落到工作目录根部，
-	// 技能总纲 AGENTS.md 与其余子目录整体落到 <workdir>/.agents/ 下。
+	// 收集 AGENTS/ 下的全部文件：短入口落到项目根 AGENTS.md，其余原样映射到
+	// <workdir>/.agents/ 的同名相对路径；记忆目录不随安装复制。
 	std::vector<std::pair<std::filesystem::path, std::filesystem::path>>
 	collect_agents_files(const std::filesystem::path &source, const std::filesystem::path &workdir)
 	{
 		std::vector<std::pair<std::filesystem::path, std::filesystem::path>> files;
-
-		const std::filesystem::path root_agents = source / root_agents_file_name;
-		if (std::filesystem::is_regular_file(root_agents)) {
-			files.emplace_back(root_agents, workdir / CAMUS_AGENTS_FILE);
-		}
-
 		const std::filesystem::path agents_dir = workdir / CAMUS_AGENTS_DIR;
-		const std::filesystem::path agents_md = source / CAMUS_AGENTS_FILE;
-		if (std::filesystem::is_regular_file(agents_md)) {
-			files.emplace_back(agents_md, agents_dir / CAMUS_AGENTS_FILE);
-		}
 
-		const std::filesystem::path prompt = source / prompt_file_name;
-		if (std::filesystem::is_regular_file(prompt)) {
-			files.emplace_back(prompt, agents_dir / prompt_file_name);
-		}
-
-		for (const auto &entry : std::filesystem::directory_iterator(source)) {
-			if (!std::filesystem::is_directory(entry.path())) {
+		for (const auto &entry : std::filesystem::recursive_directory_iterator(source)) {
+			if (!std::filesystem::is_regular_file(entry.path())) {
 				continue;
 			}
 
-			const std::filesystem::path base = agents_dir / entry.path().filename();
-			for (const auto &file : std::filesystem::recursive_directory_iterator(entry.path())) {
-				if (std::filesystem::is_regular_file(file.path())) {
-					files.emplace_back(file.path(), base / std::filesystem::relative(file.path(), entry.path()));
-				}
+			const std::filesystem::path relative = std::filesystem::relative(entry.path(), source);
+			if (!relative.empty() && *relative.begin() == memories_dir_name) {
+				continue;
 			}
+
+			const std::filesystem::path target =
+				relative == root_agents_file_name ? workdir / CAMUS_AGENTS_FILE : agents_dir / relative;
+			files.emplace_back(entry.path(), target);
 		}
 
 		return files;
@@ -559,7 +546,7 @@ namespace camus
 
 	int check_agents(const std::filesystem::path &workdir, const bool force, const bool skip_existing_root_agents)
 	{
-		const std::filesystem::path source = paths::find_resource(skills_dir_name);
+		const std::filesystem::path source = paths::find_resource(agents_dir_name);
 		if (source.empty() || !std::filesystem::is_directory(source)) {
 			return 0;
 		}
@@ -581,99 +568,117 @@ namespace camus
 		const bool skip_existing_root_agents
 	)
 	{
-		const std::filesystem::path source = paths::find_resource(skills_dir_name);
+		const std::filesystem::path source = paths::find_resource(agents_dir_name);
+		std::vector<std::pair<std::filesystem::path, std::filesystem::path>> files;
+
 		if (source.empty() || !std::filesystem::is_directory(source)) {
-			logging::warn("ai skills not found, skip agents installation");
-			return 0;
-		}
-
-		try {
-			const std::filesystem::path target_root = workdir;
-			auto files = collect_agents_files(source, target_root);
-			if (files.empty()) {
-				logging::warn("ai skills are empty, skip agents installation");
-				return 0;
-			}
-
-			// --copy 用于已有项目：根 AGENTS.md 已存在时不覆盖用户文件，跳过并报错。
-			if (skip_existing_root_agents && !force) {
-				const std::filesystem::path root_agents = workdir / CAMUS_AGENTS_FILE;
-				if (std::filesystem::exists(root_agents) && remove_root_agents(files, workdir)) {
-					logging::error(
-						"agents file already exists, skip copying path={}",
-						filesystem::path_abs(root_agents)
-					);
-					if (report) {
-						add_copy_row(*report, CAMUS_AGENTS_FILE, copy_skipped_exists, root_agents);
-					}
-				}
-			}
-
-			// 预检冲突：目标已存在且内容不同视为冲突，先全部检查完再决定是否复制，
-			// 避免出现「一半新文件 + 一半旧文件」的中间状态。
-			if (const auto conflicts = find_agents_conflicts(files, force); report_agents_conflicts(conflicts) != 0) {
+			logging::warn("ai agents not found, skip agents installation");
+		} else {
+			try {
+				files = collect_agents_files(source, workdir);
+			} catch (const std::exception &e) {
+				logging::error("agents installation failed error={}", e.what());
 				return 1;
 			}
 
-			// 同一技能子目录下的多个文件合并为一行：Item 只到子目录级别。
-			const std::filesystem::path agents_root = target_root / CAMUS_AGENTS_DIR;
-
-			struct agent_group {
-				size_t added = 0;
-				size_t updated = 0;
-				size_t kept = 0;
-			};
-
-			std::map<std::filesystem::path, agent_group> groups;
-
-			for (const auto &[from, to] : files) {
-				const bool existed = std::filesystem::exists(to);
-				const bool same =
-					report != nullptr && existed &&
-					filesystem::read_file(from.string(), true) == filesystem::read_file(to.string(), true);
-				std::filesystem::create_directories(to.parent_path());
-				std::filesystem::copy_file(from, to, std::filesystem::copy_options::overwrite_existing);
-
-				if (!report) {
-					continue;
-				}
-
-				std::filesystem::path key = to;
-				const std::filesystem::path relative = to.lexically_relative(agents_root);
-				if (!relative.empty() && !relative.generic_string().starts_with("..") &&
-					!relative.parent_path().empty()) {
-					key = to.parent_path();
-				}
-
-				auto &group = groups[key];
-				if (!existed) {
-					++group.added;
-				} else if (same) {
-					++group.kept;
-				} else {
-					++group.updated;
-				}
+			if (files.empty()) {
+				logging::warn("ai agents are empty, skip agents installation");
 			}
+		}
 
-			if (report) {
-				for (const auto &[target, group] : groups) {
-					std::filesystem::path item = target.lexically_relative(workdir);
-					if (item.empty()) {
-						item = target.filename();
+		try {
+			if (!files.empty()) {
+				// --copy 用于已有项目：项目根 AGENTS.md 已存在时不覆盖用户文件，跳过并报错。
+				if (skip_existing_root_agents && !force) {
+					const std::filesystem::path root_agents = workdir / CAMUS_AGENTS_FILE;
+					if (std::filesystem::exists(root_agents) && remove_root_agents(files, workdir)) {
+						logging::error(
+							"agents file already exists, skip copying path={}",
+							filesystem::path_abs(root_agents)
+						);
+						if (report) {
+							add_copy_row(*report, CAMUS_AGENTS_FILE, copy_skipped_exists, root_agents);
+						}
+					}
+				}
+
+				// 预检冲突：目标已存在且内容不同视为冲突，先全部检查完再决定是否复制，
+				// 避免出现「一半新文件 + 一半旧文件」的中间状态。
+				if (const auto conflicts = find_agents_conflicts(files, force);
+					report_agents_conflicts(conflicts) != 0) {
+					return 1;
+				}
+
+				// 同一技能子目录下的多个文件合并为一行：Item 只到子目录级别。
+				const std::filesystem::path agents_root = workdir / CAMUS_AGENTS_DIR;
+
+				struct agent_group {
+					size_t added = 0;
+					size_t updated = 0;
+					size_t kept = 0;
+				};
+
+				std::map<std::filesystem::path, agent_group> groups;
+
+				for (const auto &[from, to] : files) {
+					const bool existed = std::filesystem::exists(to);
+					const bool same =
+						report != nullptr && existed &&
+						filesystem::read_file(from.string(), true) == filesystem::read_file(to.string(), true);
+					std::filesystem::create_directories(to.parent_path());
+					std::filesystem::copy_file(from, to, std::filesystem::copy_options::overwrite_existing);
+
+					if (!report) {
+						continue;
 					}
 
-					const char *result = group.added > 0	 ? copy_copied
-										 : group.updated > 0 ? copy_overwritten
-															 : copy_kept;
-					add_copy_row(*report, item.generic_string(), result, target);
+					std::filesystem::path key = to;
+					const std::filesystem::path relative = to.lexically_relative(agents_root);
+					if (!relative.empty() && !relative.generic_string().starts_with("..") &&
+						!relative.parent_path().empty()) {
+						key = to.parent_path();
+					}
+
+					auto &group = groups[key];
+					if (!existed) {
+						++group.added;
+					} else if (same) {
+						++group.kept;
+					} else {
+						++group.updated;
+					}
+				}
+
+				if (report) {
+					for (const auto &[target, group] : groups) {
+						std::filesystem::path item = target.lexically_relative(workdir);
+						if (item.empty()) {
+							item = target.filename();
+						}
+
+						const char *result = group.added > 0	 ? copy_copied
+											 : group.updated > 0 ? copy_overwritten
+																 : copy_kept;
+						add_copy_row(*report, item.generic_string(), result, target);
+					}
 				}
 			}
 
-			logging::info(
-				"agents installed at '{}' and '{}'",
-				filesystem::path_abs(target_root / CAMUS_AGENTS_DIR / CAMUS_AGENTS_FILE),
-				filesystem::path_abs(target_root / CAMUS_AGENTS_DIR)
-			);
+			// 记忆目录：安装时只创建空目录，首次运行由 AI 写入初始记忆，已有内容不覆盖。
+			const std::filesystem::path memories = workdir / CAMUS_AGENTS_DIR / memories_dir_name;
+			const bool memories_existed = std::filesystem::is_directory(memories);
+			std::filesystem::create_directories(memories);
+			if (report) {
+				add_copy_row(*report, ".agents/memories", memories_existed ? copy_kept : copy_created, memories);
+			}
+
+			if (!files.empty()) {
+				logging::info(
+					"agents installed at '{}' and '{}'",
+					filesystem::path_abs(workdir / CAMUS_AGENTS_DIR / CAMUS_AGENTS_FILE),
+					filesystem::path_abs(workdir / CAMUS_AGENTS_DIR)
+				);
+			}
 		} catch (const std::exception &e) {
 			logging::error("agents installation failed error={}", e.what());
 			return 1;

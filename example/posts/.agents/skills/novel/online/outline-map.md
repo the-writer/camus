@@ -24,7 +24,7 @@ visibility: hidden
 
 ## 输入
 
-> 记忆、用户记忆、正文、主 `SUMMARY.md`、`.workshop/` 等通用输入见 `.agents/shared/novel-map.md` §1；本表只列本子类型的补充输入。
+> 记忆、用户记忆、正文、主 `SUMMARY.md`、`.workshop/` 等通用输入见 `.agents/skills/shared/novel-map.md` §1；本表只列本子类型的补充输入。
 
 | 输入 | 说明 | 缺失时 |
 |---|---|---|
@@ -39,7 +39,7 @@ visibility: hidden
 4. **抽支线与伏笔**：从章纲和正文抽出势力线、情感线、资源线与伏笔，记录埋点、最近推进、计划回收与状态。
 5. **对人物弧线**：对照 `characters.md` 与正文，标出主要人物的起点、当前状态、下一节点与最近出场章。
 6. **查地图与势力台阶**：对照 `plot-outline.md` 的推进表，检查当前卷是否跳级、滞留或越级打 BOSS。
-7. **交叉核对 `.workshop`**：按 `.agents/shared/workshop.md` 的契约读取，按 `.agents/shared/novel-map.md` 的「`.workshop` 交叉核对」输出差异。
+7. **交叉核对 `.workshop`**：按 `.agents/skills/shared/workshop.md` 的契约读取，按 `.agents/skills/shared/novel-map.md` 的「`.workshop` 交叉核对」输出差异。
 8. **找缺口**：空转卷、无目标章、断线支线、超期伏笔、闲置设定、长期失踪人物。
 9. **给下一步**：输出 1–3 个可执行动作（开新卷、补章、收伏笔、补设定卡），按优先级排序。
 10. **回写记忆**：更新 `outline.md` 的进度与伏笔状态；必要时补 `characters.md`、`world.md`、`continuity.md`。
@@ -78,7 +78,7 @@ flowchart LR
 |---|---|---|---|---|
 
 ## 公共块
-按 `.agents/shared/novel-map.md` 输出：线索台账、人物弧线、`.workshop` 交叉核对、缺口与风险、下一步、待补输入。
+按 `.agents/skills/shared/novel-map.md` 输出：线索台账、人物弧线、`.workshop` 交叉核对、缺口与风险、下一步、待补输入。
 ~~~
 
 ## 质量检查清单
@@ -86,11 +86,11 @@ flowchart LR
 - [ ] 每卷都有目标与状态，空卷、空转卷已单独标出；
 - [ ] 主线能从长线目标一路追到当前章，断点位置明确；
 - [ ] 地图与势力未跳级，或跳级有触发事件与代价说明；
-- [ ] 已按 `.agents/shared/novel-map.md` 的通用检查清单逐条自检。
+- [ ] 已按 `.agents/skills/shared/novel-map.md` 的通用检查清单逐条自检。
 
 ## 参考资料
 
-通用参考见 `.agents/shared/novel-map.md` §4。
+通用参考见 `.agents/skills/shared/novel-map.md` §4。
 
 - [Wikipedia：Story arc](https://en.wikipedia.org/wiki/Story_arc) —— 跨章节弧线与卷级结构
 - [Wikipedia：Cliffhanger](https://en.wikipedia.org/wiki/Cliffhanger) —— 章末钩子与追读动力

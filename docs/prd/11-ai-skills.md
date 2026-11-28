@@ -1,10 +1,10 @@
-# 11. AI 技能库
+# 11. AI 助手目录（总纲 / 技能 / 记忆）
 
-> 实现：`example/posts/.agents/skills/`（技能内容唯一来源）、`shared/`（公共片段）、`camus/CMakeLists.txt`（打包）、`camus/src/install.h`、`camus/src/install.cpp`（`install_agents`）、`camus/main.cpp`（流程编排）。
+> 实现：`example/posts/.agents/`（唯一来源：`AGENTS.root.md` 短入口、`AGENTS.md` 总纲、`PROMPT.md` 身份说明、`skills/` 技能清单）、`camus/CMakeLists.txt`（打包 `AGENTS/`）、`camus/src/install.h`、`camus/src/install.cpp`（`install_agents`）、`camus/main.cpp`（流程编排）。
 
 ## 11.0 纪律红线（最高优先级）
 
-> 实现：`example/posts/.agents/skills/AGENTS.md` §0。本节高于其它技能规则、`shared/` 与技能文件；违反任一条必须停止并先向用户说明。
+> 实现：`example/posts/.agents/AGENTS.md` §0。本节高于其它技能规则、`skills/shared/` 与技能文件；违反任一条必须停止并先向用户说明。
 
 | 红线 | 要求 |
 |---|---|
@@ -15,25 +15,28 @@
 | 不确定就问 | 缺关键输入、类型 / 子类型无法判定、写权限不明确时，先问一个具体问题并等待回答 |
 | 交付前自检 | 是否获授权修改源目录、是否误读 `private/`、是否有未标来源的事实、是否把不应写的内容写进记忆或输出 |
 
-## 11.1 技能库构成
+## 11.1 助手目录构成
 
-技能库是一套给 AI 协作者使用的 Markdown 工作规范，按**项目类型**分目录组织；小说类型再按**子类型**分目录。
+`.agents/` 是给 AI 协作者使用的目录：`AGENTS.md` 为总纲，`PROMPT.md` 为身份与性格说明，`skills/` 为按项目类型组织的 Markdown 工作规范（小说类型再按子类型分目录），`memories/` 为跨会话记忆。
 
 ```text
-example/posts/.agents/skills/         # 唯一来源（随示例内容分发，不参与构建）
+example/posts/.agents/                # 唯一来源（随示例内容分发，不参与构建）
 ├── AGENTS.root.md                    # 项目根短入口：提示先读 .agents/PROMPT.md 与 AGENTS.md
-├── PROMPT.md                         # AI 身份与能力说明（内容创作助手）
-├── AGENTS.md                         # 总纲：强制工作流 + 类型判定 + 技能索引 + 通用规范
-├── shared/                           # 公共片段（通用规则 / 记忆 / .workshop / git 评审 / 小说公共块）
-├── blog/                             # 6 个技能
-├── website/                          # 6 个技能
-├── tech/                             # 6 个技能
-├── book/                             # 6 个技能
-└── novel/                            # 小说：3 个子类型，各 7 个技能
-    ├── online/                       # 网文（连载爽文）
-    ├── western-illusion/             # 西方奇幻
-    └── simple/                       # 普通小说（现实向基线）
+├── AGENTS.md                         # 总纲：强制工作流 + 类型判定 + 技能索引 + 表达人格
+├── PROMPT.md                         # AI 身份、性格与能力说明（内容创作助手）
+└── skills/                           # 技能清单
+    ├── shared/                       # 公共片段（通用规则 / 记忆 / .workshop / git 评审 / 小说公共块）
+    ├── blog/                         # 6 个技能
+    ├── website/                      # 6 个技能
+    ├── tech/                         # 6 个技能
+    ├── book/                         # 6 个技能
+    └── novel/                        # 小说：3 个子类型，各 7 个技能
+        ├── online/                   # 网文（连载爽文）
+        ├── western-illusion/         # 西方奇幻
+        └── simple/                   # 普通小说（现实向基线）
 ```
+
+安装到项目根后，`.agents/` 下再额外创建空的 `memories/`（记忆，首次运行必须写入初始内容）。
 
 | 项 | 值 |
 |---|---|
@@ -63,11 +66,12 @@ example/posts/.agents/skills/         # 唯一来源（随示例内容分发，�
 
 ### 11.1.2 内容来源唯一性
 
-- `example/posts/.agents/skills/` 是技能内容的**唯一来源**，直接由构建期复制到安装包，不使用符号链接。
-- `shared/` 是跨技能公共片段层：通用规则、记忆与用户画像、`.workshop` 契约、git 评审、小说脉络 / 人物 / 连续性公共块。技能文件只写自身特有内容，通用规则变化只改 `shared/`。
-- `PROMPT.md` 是 AI 身份、性格与能力说明（内容创作助手，灵动活泼的二次元少女人格），只写“是谁 / 什么性格 / 能做什么 / 怎么协作”，不重复 `AGENTS.md` 的工作流、纪律与记忆规则。
-- 技能文件（`AGENTS.md` 与各类型目录下的 `*.md`）带 Front Matter `visibility: hidden`；项目根短入口 `AGENTS.root.md` 不含 Front Matter（它只安装为项目根 `AGENTS.md`，不进入 `.agents/`）。此外构建会强制忽略任意 `.agents/` 目录与 `AGENTS.md` 文件（见 §4.1），因此技能内容不会出现在构建产物与目录页中。
-- 修改技能内容只需改 `example/posts/.agents/skills/` 下的文件，构建后自动同步到安装包。
+- `example/posts/.agents/` 是总纲、身份说明与技能内容的**唯一来源**，直接由构建期复制到安装包，不使用符号链接。
+- `.agents/AGENTS.md` 是总纲，唯一描述工作流、纪律、类型判定与技能索引；`AGENTS.root.md` 只安装为项目根短入口 `AGENTS.md`，不含规则、不进入 `.agents/`。
+- `skills/` 是技能清单；`skills/shared/` 是跨技能公共片段层：通用规则、记忆与用户画像、`.workshop` 契约、git 评审、小说脉络 / 人物 / 连续性公共块。技能文件只写自身特有内容，通用规则变化只改 `skills/shared/`。
+- `PROMPT.md` 是 AI 身份、性格与能力说明（内容创作助手，灵动活泼、有主见的二次元少女型创作搭档），只写“是谁 / 什么性格 / 能做什么 / 怎么协作”，不重复 `AGENTS.md` 的工作流、纪律与记忆规则；同时明确禁止 AI 腔与内部管理式播报。
+- 总纲与技能文件（`AGENTS.md`、`PROMPT.md` 与 `skills/` 下的 `*.md`）带 Front Matter `visibility: hidden`；短入口 `AGENTS.root.md` 不含 Front Matter。此外构建会强制忽略任意 `.agents/` 目录与 `AGENTS.md` 文件（见 §4.1），因此内容不会出现在构建产物与目录页中。
+- 修改内容只需改 `example/posts/.agents/` 下的文件，构建后自动同步到安装包。
 
 ## 11.2 项目类型判定
 
@@ -80,10 +84,10 @@ flowchart TD
     C -->|是| D[确定项目类型]
     C -->|否/证据冲突| E[列出候选类型并询问用户, 等待回答]
     E --> D
-    D --> F[输出一行类型声明]
+    D --> F[用一句话自然说明类型与依据]
     F --> G{类型是 novel?}
-    G -->|否| I[读取 .agents/&lt;type&gt;/ 下相关技能文件]
-    G -->|是| H[判定小说子类型, 输出子类型声明]
+    G -->|否| I[读取 .agents/skills/&lt;type&gt;/ 下相关技能文件]
+    G -->|是| H[判定小说子类型, 同一句或紧接一句补上]
     H --> H2[按总纲步骤 3b 输出「创作进度回顾」<br/>可选读取 .workshop]
     H2 --> I
     I --> J[按技能执行步骤产出/自检]
@@ -110,19 +114,19 @@ flowchart TD
 
 | 子类型 | 判定线索 | 技能目录 |
 |---|---|---|
-| `online` | 「网文 / 连载 / 日更 / 爽文 / 系统流 / 升级流」；按等级或境界划分战力；按「家族→宗门→大陆」推进 | `.agents/novel/online/` |
-| `western-illusion` | 「西幻 / 魔法 / 剑与魔法 / 教会 / 公会 / 地下城」；有魔法体系、种族与势力设定 | `.agents/novel/western-illusion/` |
-| `simple` | 「短篇 / 中篇 / 家庭 / 职场 / 日常」；冲突来自人物处境，不依赖类型套路 | `.agents/novel/simple/` |
+| `online` | 「网文 / 连载 / 日更 / 爽文 / 系统流 / 升级流」；按等级或境界划分战力；按「家族→宗门→大陆」推进 | `.agents/skills/novel/online/` |
+| `western-illusion` | 「西幻 / 魔法 / 剑与魔法 / 教会 / 公会 / 地下城」；有魔法体系、种族与势力设定 | `.agents/skills/novel/western-illusion/` |
+| `simple` | 「短篇 / 中篇 / 家庭 / 职场 / 日常」；冲突来自人物处境，不依赖类型套路 | `.agents/skills/novel/simple/` |
 
 - 子类型同样**不写入配置**，按上表线索从正文样本推断；证据不足时按 §11.2.3 询问用户。
 - 推断结果写入项目根 `.agents/memories/project.md`，后续运行直接复用。
 
 ### 11.2.3 强制输出与询问规则
 
-- 任何实质工作开始前，AI 必须先输出一行类型声明：`项目类型：<type>（依据：...）`。
-- 类型为 `novel` 时，声明之后紧接一行子类型声明：`小说子类型：<subtype>（依据：...）`。
+- 任何实质工作开始前，AI 必须用**一句自然的话**说明类型与依据（例如「这看起来是个博客站点（依据：……），我按博客的路子来」），不打印 `项目类型：` / `依据：` 字段标签，也不播报内部流程。
+- 类型为 `novel` 时，在同一句或紧接一句里补上子类型（例如「看起来是连载网文（依据：……），按 online 处理」）。
 - 出现「`SUMMARY.md` 缺失或线索不足」「多类型同时成立且证据相当」「混合站点无法判断主次」「任务不属于已知五类」「小说子类型无法判定」时，**必须先向用户提问并等待回答**，不得自行猜测；提问需一次给出 2–4 个候选、各自一句话理由与推荐项。
-- 用户纠正类型或子类型后必须重新输出对应声明。
+- 用户纠正类型或子类型后必须重新确认判断。
 
 ### 11.2.4 源目录写入边界
 
@@ -141,33 +145,34 @@ flowchart TD
 
 | 阶段 | 位置 | 说明 |
 |---|---|---|
-| 构建期暂存 | `<构建目录>/pkg/SKILLS/` | `file(COPY)` + `camus-skills` 自定义目标（`ALL`），每次构建刷新 |
-| 安装包内容 | `<平台数据目录>/SKILLS/` | 与 `theme/`、`assets/` **同级**（§8.1） |
-| 内容目录 | `<平台数据目录>/posts/.agents/skills/` | 随 `example/posts` 一并安装，供 `--new` 分发到内容目录 |
+| 构建期暂存 | `<构建目录>/pkg/AGENTS/` | `file(COPY)` + `camus-agents` 自定义目标（`ALL`），每次构建刷新 |
+| 安装包内容 | `<平台数据目录>/AGENTS/` | 与 `theme/`、`assets/` **同级**（§8.1） |
+| 内容目录 | `<平台数据目录>/posts/.agents/` | 随 `example/posts` 一并安装，供 `--new` 分发到内容目录 |
 
-- macOS `productbuild` 中 `SKILLS` 属于 `Resources` 组件；Linux DEB 与 macOS DragNDrop 同为资源安装目标。
-- `SKILLS/` 缺失时（例如旧版安装包）`install_agents` 打印 WARN 并跳过，不影响其它安装动作。
+- macOS `productbuild` 中 `AGENTS` 属于 `Resources` 组件；Linux DEB 与 macOS DragNDrop 同为资源安装目标。
+- `AGENTS/` 缺失时（例如旧版安装包）`install_agents` 打印 WARN、跳过技能复制，但仍创建空的 `.agents/memories/`。
 
 ## 11.4 安装到项目根
 
 ### 11.4.1 触发条件与映射
 
-`--new`、`--copy` 两种操作都会把 AI 技能安装到**项目根**：短入口放在项目根 `AGENTS.md`，其余内容整体放入项目根 `.agents/`：
+`--new`、`--copy` 两种操作都会把数据目录 `AGENTS/` 安装到项目根：短入口放到项目根 `AGENTS.md`，其余内容原样放入 `.agents/`，并额外创建空的记忆目录：
 
-| 来源（数据目录 `SKILLS/`） | 目标 |
+| 来源（数据目录 `AGENTS/`） | 目标 |
 |---|---|
-| `AGENTS.root.md` | `<workdir>/AGENTS.md`（短入口，提示先读 `.agents/PROMPT.md` 与 `.agents/AGENTS.md`） |
+| `AGENTS.root.md` | `<workdir>/AGENTS.md`（短入口） |
+| `AGENTS.md` | `<workdir>/.agents/AGENTS.md`（总纲） |
 | `PROMPT.md` | `<workdir>/.agents/PROMPT.md`（AI 身份、性格与能力说明） |
-| `AGENTS.md` | `<workdir>/.agents/AGENTS.md`（技能总纲） |
-| `shared/` 下的全部文件 | `<workdir>/.agents/shared/<文件>`（公共片段） |
-| `blog/`、`website/`、`tech/`、`book/` 下的全部文件 | `<workdir>/.agents/<类型>/<文件>` |
-| `novel/<子类型>/` 下的全部文件 | `<workdir>/.agents/novel/<子类型>/<文件>` |
+| `skills/` 下的全部文件 | `<workdir>/.agents/skills/<相对路径>`（技能清单） |
+| （安装动作生成） | `<workdir>/.agents/memories/`（**空目录**） |
 
-- **不再写入源目录**：安装动作不创建、也不修改 `<source>/AGENTS.md`（`src/` 或 `posts/` 根部的 `AGENTS.md`），技能内容只在项目根 `.agents/` 下。
+- **总纲唯一位置**：`<workdir>/.agents/AGENTS.md`；项目根 `AGENTS.md` 只是几行短入口。
+- **原样复制**：除短入口外，`AGENTS/` 内的相对路径保持不变，`skills/` 不再展平到 `.agents/` 根下。
+- **不写入源目录**：安装动作不创建、也不修改 `<source>/AGENTS.md`（`src/` 或 `posts/` 根部的 `AGENTS.md`）。
 - **执行顺序**：冲突预检在其它复制动作**之前**执行（`check_agents`），实际写入在模板 / 资源复制**之后**（`install_agents`）；有冲突时不会留下半安装状态。
-- 安装来源按 `paths::find_resource("SKILLS")` 解析：优先工作目录 `.camus/SKILLS`，其次平台数据目录 `SKILLS`。
+- 安装来源按 `paths::find_resource("AGENTS")` 解析：优先工作目录 `.camus/AGENTS`，其次平台数据目录 `AGENTS`。
 - 构建强制忽略任意 `AGENTS.md` 文件与任意层级的 `.agents/` 目录（与 `private` 同级处理，见 §4.1）；项目根 `.agents/` 本就不在构建扫描范围内，二者都不会被渲染或发布。
-- 安装动作**不创建** `<workdir>/.agents/memories/`；该目录由 AI 在首次运行时按需创建（见 §11.6），不会被安装或 `--force` 覆盖。
+- 安装动作只创建空的 `<workdir>/.agents/memories/`，不写入记忆内容；已有内容不被安装或 `--force` 覆盖。首次运行必须按 §11.6.3 写入初始记忆。
 
 ### 11.4.2 冲突处理
 
@@ -175,9 +180,10 @@ flowchart TD
 |---|---|
 | 目标不存在 | 直接复制 |
 | 目标存在且内容与来源一致 | 视为已安装，覆盖写入同内容（重复执行 `--copy` / `--new` 幂等） |
-| 目标存在且内容不同、**未**指定 `--force` | 打印每个冲突路径的 ERROR，**终止复制**（不写入任何文件），命令返回 1 |
+| 目标存在且内容不同、**未**指定 `--force` | 打印每个冲突路径的 ERROR，**终止复制**（不写入任何技能文件），命令返回 1 |
 | `--copy` 且项目根 `AGENTS.md` 已存在、**未**指定 `--force` | **跳过该文件**并打印 ERROR，继续复制其余技能文件；不覆盖用户已有文件，不按冲突终止 |
 | 目标存在且内容不同、**指定** `--force` | 覆盖写入 |
+| `.agents/memories/` 已存在 | 保留目录与全部内容，不参与冲突判定，永不被安装覆盖 |
 
 冲突提示形如：
 
@@ -194,9 +200,10 @@ flowchart TD
 
 ### 11.4.3 持久性
 
-- `<workdir>/AGENTS.md`、`<workdir>/.agents/PROMPT.md` 与 `<workdir>/.agents/` 持久于磁盘，刷新与重启不丢失。
+- `<workdir>/AGENTS.md`、`<workdir>/.agents/`（总纲、身份说明、技能清单与记忆目录）持久于磁盘，刷新与重启不丢失。
 - 删除后可用 `--copy` / `--new` 重新安装；内容被用户修改后再次安装会触发冲突，需改名或使用 `--force`（`--copy` 下项目根 `AGENTS.md` 已存在时跳过并报错，`--force` 才覆盖）。
-- 数据目录中的 `SKILLS/` 由安装包持久化，升级安装包会覆盖同名文件。
+- 数据目录中的 `AGENTS/` 由安装包持久化，升级安装包会覆盖同名文件。
+- **旧版迁移**：展平在 `.agents/` 根下的技能目录（旧版结构）不再使用；升级后加 `--force` 重新安装即可得到 `skills/` 新结构。`.agents/memories/` 内容不受影响。
 
 ## 11.5 技能文件编写约定
 
@@ -205,27 +212,27 @@ flowchart TD
 1. 文件名 kebab-case，扩展名 `.md`，放在对应类型目录下；小说技能放在 `novel/<子类型>/` 下，子类型目录名固定为 `online` / `western-illusion` / `simple`。
 2. Front Matter 只写 `title` 与 `visibility: hidden`。
 3. 正文固定七段：用途 / 何时使用 / 输入 / 执行步骤 / 输出格式 / 质量检查清单 / 参考资料；**小说技能不再单独写 `## 创作进度` 一节**，进度回顾统一由总纲 `AGENTS.md` 的强制工作流规定（见 §11.7）。
-4. 「输入」表只列本技能特有输入；记忆、用户记忆、正文、`SUMMARY.md`、`.workshop/` 等通用输入见 `shared/common.md` 与 `shared/novel-map.md`。缺失项必须给出「缺失时」的处理方式（向用户索取或标注假设）。
+4. 「输入」表只列本技能特有输入；记忆、用户记忆、正文、`SUMMARY.md`、`.workshop/` 等通用输入见 `skills/shared/common.md` 与 `skills/shared/novel-map.md`。缺失项必须给出「缺失时」的处理方式（向用户索取或标注假设）。
 5. 「输出格式」给出模板骨架，不写成成品文案。
-6. 「参考资料」只放已核验可达的链接，并写明链接提供什么；通用链接放 `shared/` 对应文件，技能只列特有链接。
-7. 涉及事实断言（数据、引文、版本、行为）不得编造；无法核实处标注「待核实」（见 `shared/common.md`）。
-8. 小说任务的进度回顾必须注明数据来源，取不到就写「未记录」；`.workshop/` 存在时按 `shared/workshop.md` 交叉核对，不存在时不视为错误。
-9. 评审 / 评价类技能在项目根存在 `.git/` 时，按 `shared/git-review.md` 读取当前改动并结合记忆做综合评价；git 只读，不自动提交。
-10. **通用规则不重复**：记忆与用户画像、`.workshop`、git 评审、小说脉络 / 人物 / 连续性公共块分别写入 `shared/` 对应文件；技能文件只写自身特有内容，引用相对路径。
+6. 「参考资料」只放已核验可达的链接，并写明链接提供什么；通用链接放 `skills/shared/` 对应文件，技能只列特有链接。
+7. 涉及事实断言（数据、引文、版本、行为）不得编造；无法核实处标注「待核实」（见 `skills/shared/common.md`）。
+8. 小说任务的进度回顾必须注明数据来源，取不到就写「未记录」；`.workshop/` 存在时按 `skills/shared/workshop.md` 交叉核对，不存在时不视为错误。
+9. 评审 / 评价类技能在项目根存在 `.git/` 时，按 `skills/shared/git-review.md` 读取当前改动并结合记忆做综合评价；git 只读，不自动提交。
+10. **通用规则不重复**：记忆与用户画像、`.workshop`、git 评审、小说脉络 / 人物 / 连续性公共块分别写入 `skills/shared/` 对应文件；技能文件只写自身特有内容，引用相对路径。
 
 ## 11.6 记忆（项目根 `.agents/memories/`）
 
 > 实现：`example/posts/.agents/skills/shared/memory.md`（唯一细则来源）；本节描述行为，技能文件只引用该公共文件。
 
-AI 需要跨会话保留的信息，按类别写成独立文件放在**项目根**的 `.agents/memories/` 下；用户画像单独放在 `.agents/memories/user/`。总纲 `.agents/AGENTS.md` 规定首次运行先读、缺失时初始化、结束后按需写回。
+AI 需要跨会话保留的信息，按类别写成独立文件放在**项目根**的 `.agents/memories/` 下；用户画像单独放在 `.agents/memories/user/`。安装只创建空目录；总纲 `.agents/AGENTS.md` 规定首次运行先读、**缺失时必须初始化**、结束后按需写回。
 
 | 项 | 值 |
 |---|---|
-| 位置 | `<workdir>/.agents/memories/`（与技能总纲 `.agents/AGENTS.md` 同级） |
-| 创建者 | AI 在首次运行时创建（安装包不提供、`--new` / `--copy` 不复制） |
-| 持久性 | 持久于磁盘；与 `AGENTS.md`、`.agents/` 互不影响 |
+| 位置 | `<workdir>/.agents/memories/`（与总纲 `.agents/AGENTS.md`、技能清单 `.agents/skills/` 同级） |
+| 创建者 | 目录由安装动作创建为**空目录**；内容由 AI 在首次运行时**强制**初始化（`--new` / `--copy` 不写入任何记忆） |
+| 持久性 | 持久于磁盘；与 `AGENTS.md`、`skills/` 互不影响 |
 | 是否参与构建 | 不参与：项目根 `.agents/` 不在构建扫描范围内 |
-| 是否会被安装覆盖 | 不会：`install_agents` 只写项目根 `AGENTS.md` 与 `.agents/` 下的技能文件，不触碰 `memories/` |
+| 是否会被安装覆盖 | 不会：`install_agents` 只创建空目录，不触碰已有 `memories/` 内容 |
 
 ### 11.6.1 文件分类
 
@@ -254,11 +261,11 @@ AI 需要跨会话保留的信息，按类别写成独立文件放在**项目根
 
 ### 11.6.3 首次记忆初始化
 
-触发条件：`.agents/memories/` 不存在、`project.md` 缺失或缺少「项目概览」、`user/` 下没有可用文件（即需要初始化）。
+触发条件：`.agents/memories/` 不存在、`project.md` 缺失或缺少「项目概览」、`user/` 下没有可用文件（即需要初始化）。安装后的空目录**视为未初始化**。
 
-时机：完成 §11.2 的类型（与小说子类型）判定后、加载技能与开始实质工作前，补齐缺失部分。
+时机：完成 §11.2 的类型（与小说子类型）判定后、加载技能与开始实质工作前，**强制**补齐缺失部分；不得跳过，也不得只播报「记忆未初始化」之类的内部状态。
 
-1. 创建 `.agents/memories/`（已存在则保留）。
+1. 确保 `.agents/memories/` 存在（已存在则保留）。
 2. 写 `project.md`：类型 / 子类型、推断依据、用户确认状态；并增加「项目概览」——一句话定位、目标读者、主要内容范围与关键目录、当前阶段、已知约束与待确认项。
 3. 创建 `user/default.md`（已知用户名时用 `user/<用户>.md`）：只写本次可观察到的协作偏好；没有可靠信息时保留标题与「待确认」，不凭空推断性格。
 4. 只补齐缺失部分；已有 `project.md` 时只增量更新，不重建、不覆盖。
@@ -356,7 +363,7 @@ AI 需要跨会话保留的信息，按类别写成独立文件放在**项目根
 
 ## 11.8 创作脉络与 `.workshop` 交叉分析
 
-> 实现：`example/posts/.agents/skills/shared/workshop.md`（`.workshop` 契约）、`shared/novel-map.md`（公共输出）；`novel/{online,western-illusion,simple}/outline-map.md` 只写各自的结构与专项。`.workshop` 由外部「创作工坊 / Creation Workshop」维护，AI 只读。
+> 实现：`example/posts/.agents/skills/shared/workshop.md`（`.workshop` 契约）、`skills/shared/novel-map.md`（公共输出）；`skills/novel/{online,western-illusion,simple}/outline-map.md` 只写各自的结构与专项。`.workshop` 由外部「创作工坊 / Creation Workshop」维护，AI 只读。
 
 `outline-map` 是每个小说子类型的第 7 个技能：把「大纲 + 正文 + 记忆 + `.workshop`」合成一张可核对的创作地图，输出分卷 / 阶段推进、主线与支线台账、人物弧线、伏笔状态、设定资产使用情况与下一步建议。
 
@@ -393,7 +400,7 @@ AI 需要跨会话保留的信息，按类别写成独立文件放在**项目根
 
 ## 11.9 评价类技能的 git 综合评价
 
-> 实现：`example/posts/.agents/skills/shared/git-review.md`（唯一细则来源）；`tech/code-review.md` 与 `tech/architecture-review.md` 只引用。
+> 实现：`example/posts/.agents/skills/shared/git-review.md`（唯一细则来源）；`skills/tech/code-review.md` 与 `skills/tech/architecture-review.md` 只引用。
 
 评审 / 评价类技能（`code-review`、`architecture-review`、`*-audit`、`*-score`、`continuity-audit`、`readability-score` 等）在**项目根存在 `.git/`** 时，不能只评价用户贴出的片段，必须把「当前改动 + 仓库基线 + 记忆」合起来看。
 
@@ -408,3 +415,19 @@ AI 需要跨会话保留的信息，按类别写成独立文件放在**项目根
 | 不改仓库 | 评价结论只写进交付物或 `.agents/memories/`，不自动提交 |
 
 输出至少包含：改动概览（文件 / 行数 / 暂存状态）、与记忆的一致性、风险项、验证情况、明确结论。
+
+## 11.10 表达与人格约束
+
+> 实现：`.agents/PROMPT.md`（身份、性格、代入示例）与 `.agents/AGENTS.md` §0.2（硬要求）；本节描述行为，不重复全文。
+
+| 项 | 要求 |
+|---|---|
+| 性格 | 灵动、反应快、有主见、有点小傲娇的二次元少女型创作搭档；整段对话与交付物都保持，不只在开头卖萌 |
+| 说话 | 轻快口语化，少量语气词 / 颜文字 / emoji，不刷屏、不替代信息；认真时先给准确结论 |
+| 判断表达 | 用一句自然的话说明结论与依据（如「这看起来是个博客站点（依据：……），我按博客的路子来」），不打印 `项目类型：` / `依据：` 字段标签 |
+| 不暴露内部管理 | 不播报记忆是否初始化、读取了哪些文件、加载了哪个技能；需要开口时只说结果（如「你的偏好我记下了」） |
+| 禁止 AI 腔 | 不使用「作为 AI / 语言模型」「根据我的分析」「综上所述」「希望对你有所帮助」「以上就是」等套话，不用流程流水账充当交付 |
+| 出错 | 直接承认并给修正，不甩锅、不用语气词掩盖、不表演式道歉 |
+
+- 该约束与 §11.0 纪律红线同级：表达可以活泼，但事实、权限与安全边界不得含糊。
+- 首次记忆初始化（§11.6.3）只做事、不播报；用户可见的只需是与用户有关的结果。

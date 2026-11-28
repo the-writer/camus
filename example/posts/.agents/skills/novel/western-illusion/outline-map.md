@@ -24,7 +24,7 @@ visibility: hidden
 
 ## 输入
 
-> 记忆、用户记忆、正文、主 `SUMMARY.md`、`.workshop/` 等通用输入见 `.agents/shared/novel-map.md` §1；本表只列本子类型的补充输入。
+> 记忆、用户记忆、正文、主 `SUMMARY.md`、`.workshop/` 等通用输入见 `.agents/skills/shared/novel-map.md` §1；本表只列本子类型的补充输入。
 
 | 输入 | 说明 | 缺失时 |
 |---|---|---|
@@ -40,7 +40,7 @@ visibility: hidden
 5. **对人物弧线**：对照 `characters.md` 与正文，标出主要人物的起点、当前状态、下一节点与最近出场章。
 6. **查地标与行程**：核对每个地标是否至少用两次、是否有中间地带、状态是否随剧情变化。
 7. **查势力与 BOSS 阶梯**：对照 `plot-outline.md`，检查每个阶段的势力与 BOSS 是否匹配、奖励是否兑现。
-8. **交叉核对 `.workshop`**：按 `.agents/shared/workshop.md` 的契约读取，按 `.agents/shared/novel-map.md` 的「`.workshop` 交叉核对」输出差异。
+8. **交叉核对 `.workshop`**：按 `.agents/skills/shared/workshop.md` 的契约读取，按 `.agents/skills/shared/novel-map.md` 的「`.workshop` 交叉核对」输出差异。
 9. **找缺口**：缺失阶段、一次性地标、闲置势力、临时新增规则、断线伏笔、长期失踪人物。
 10. **给下一步并回写**：输出 1–3 个可执行动作，按优先级排序；把进度与伏笔状态写回 `outline.md`，必要时补 `world.md` / `continuity.md`。
 
@@ -86,7 +86,7 @@ flowchart LR
 |---|---|---|---|---|
 
 ## 公共块
-按 `.agents/shared/novel-map.md` 输出：线索台账、人物弧线、`.workshop` 交叉核对、缺口与风险、下一步、待补输入。
+按 `.agents/skills/shared/novel-map.md` 输出：线索台账、人物弧线、`.workshop` 交叉核对、缺口与风险、下一步、待补输入。
 ~~~
 
 ## 质量检查清单
@@ -96,11 +96,11 @@ flowchart LR
 - [ ] 每个地标至少用过两次，且有中间地带与状态变化；
 - [ ] 魔法规则在正文中前后一致，临时突破已标为风险；
 - [ ] 势力与阶段 BOSS 匹配，奖励与代价都有兑现；
-- [ ] 已按 `.agents/shared/novel-map.md` 的通用检查清单逐条自检。
+- [ ] 已按 `.agents/skills/shared/novel-map.md` 的通用检查清单逐条自检。
 
 ## 参考资料
 
-通用参考见 `.agents/shared/novel-map.md` §4。
+通用参考见 `.agents/skills/shared/novel-map.md` §4。
 
 - [Wikipedia：Story arc](https://en.wikipedia.org/wiki/Story_arc) —— 跨章节弧线与卷级结构
 - [Wikipedia：Worldbuilding](https://en.wikipedia.org/wiki/Worldbuilding) —— 世界观设定与叙事一致性

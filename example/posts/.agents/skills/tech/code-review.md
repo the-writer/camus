@@ -26,7 +26,7 @@ visibility: hidden
 | 改动内容 | diff 或文件列表 | 必须有 |
 | 改动意图 | 作者想解决什么问题 | 缺失时先问，不要猜 |
 | 关联上下文 | 相关模块、调用方、需求 | 缺失时读代码推断 |
-| 仓库状态 / 记忆（可选） | 有 `.git/` 时按 `.agents/shared/git-review.md`；记忆按 `.agents/shared/memory.md` | 不存在时跳过，并在输出中说明 |
+| 仓库状态 / 记忆（可选） | 有 `.git/` 时按 `.agents/skills/shared/git-review.md`；记忆按 `.agents/skills/shared/memory.md` | 不存在时跳过，并在输出中说明 |
 
 ## 执行步骤
 
@@ -42,7 +42,7 @@ visibility: hidden
 
 ## 当前修改综合评价（有 `.git/` 时）
 
-> 按 `.agents/shared/git-review.md` 执行：读取 git 状态、diff、基线与记忆，分开评价「改动本身」与「是否符合项目目标」；git 只读，不提交。输出字段沿用下方「输出格式」中的表。
+> 按 `.agents/skills/shared/git-review.md` 执行：读取 git 状态、diff、基线与记忆，分开评价「改动本身」与「是否符合项目目标」；git 只读，不提交。输出字段沿用下方「输出格式」中的表。
 
 ## 评审清单
 

@@ -34,15 +34,15 @@ visibility: hidden
 
 ## 执行步骤
 
-> 动机链、关系网写法、语言 / 称谓维度、工具人检查与通用一致性表见 `.agents/shared/novel-character.md`；本技能只写生活细节与专项检查。
+> 动机链、关系网写法、语言 / 称谓维度、工具人检查与通用一致性表见 `.agents/skills/shared/novel-character.md`；本技能只写生活细节与专项检查。
 
 1. **列人物**：从正文抽取所有有名有姓的人物与代称，标注出场次数与所属场景。
 2. **分配功能**：标注每人承担的叙事功能（主角 / 对手 / 盟友 / 导师 / 镜子 / 门槛 / 施压者），没有功能的角色列入合并或删除建议。
-3. **填动机链**（每个主要人物）：按 `.agents/shared/novel-character.md` §1 的模板逐项填写；缺项写「待补」。
-4. **写关系网**：按 `.agents/shared/novel-character.md` §2 的功能性写法，不写「A 是 B 的朋友」这类标签。
+3. **填动机链**（每个主要人物）：按 `.agents/skills/shared/novel-character.md` §1 的模板逐项填写；缺项写「待补」。
+4. **写关系网**：按 `.agents/skills/shared/novel-character.md` §2 的功能性写法，不写「A 是 B 的朋友」这类标签。
 5. **填生活细节清单**：职业、居住、习惯、身体特征（另可补钱与通勤通讯、医疗与制度、家庭结构与称谓、季节与气候）。每条细节后附一行「能生出的故事」，答不上来的删掉。
-6. **定语言特征**：按 `.agents/shared/novel-character.md` §3 的维度填写；重点写与生活处境相关的用词与沉默方式。
-7. **跑一致性检查**：对照正文找出行为与档案冲突处，逐条给出改法；通用项见 `.agents/shared/novel-character.md` §5。
+6. **定语言特征**：按 `.agents/skills/shared/novel-character.md` §3 的维度填写；重点写与生活处境相关的用词与沉默方式。
+7. **跑一致性检查**：对照正文找出行为与档案冲突处，逐条给出改法；通用项见 `.agents/skills/shared/novel-character.md` §5。
 8. **输出档案表**与合并 / 删除建议。
 
 ## 生活细节清单
@@ -63,7 +63,7 @@ visibility: hidden
 
 ## 一致性检查表
 
-> 通用项（行为可解释、目标与需求不同、秘密有代价、关系非对称等）见 `.agents/shared/novel-character.md` §5；本表只列生活向专项。
+> 通用项（行为可解释、目标与需求不同、秘密有代价、关系非对称等）见 `.agents/skills/shared/novel-character.md` §5；本表只列生活向专项。
 
 | 检查 | 通过标准 |
 |---|---|
@@ -106,7 +106,7 @@ visibility: hidden
 - 情绪外露：<...>
 
 ## 关系网 / 一致性问题 / 合并或删除建议
-按 `.agents/shared/novel-character.md` §6 的公共输出块输出。
+按 `.agents/skills/shared/novel-character.md` §6 的公共输出块输出。
 ```
 
 ## 质量检查清单
