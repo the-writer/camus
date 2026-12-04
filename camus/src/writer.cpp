@@ -40,6 +40,7 @@
 #include "common/table/table.h"
 #include "inja/inja.hpp"
 #include "pdf.h"
+#include "stats.h"
 #include "update.h"
 #include "yaml_config.h"
 
@@ -1447,6 +1448,21 @@ namespace camus
 				return httplib::Server::HandlerResponse::Handled;
 			}
 
+			if (req.method == "GET" && action == "stats") {
+				// 内容统计：按需扫描源文件，与 --stats 同一套统计逻辑。
+				stats::report result;
+				std::string error;
+				if (!stats::collect(cmd_.workdir, "", {}, result, error)) {
+					nlohmann::json data{{"ok", false}, {"error", error}};
+					res.status = 500;
+					res.set_content(data.dump(), "application/json");
+					return httplib::Server::HandlerResponse::Handled;
+				}
+
+				res.set_content(stats::to_json(result).dump(), "application/json");
+				return httplib::Server::HandlerResponse::Handled;
+			}
+
 			res.status = 404;
 			res.set_content(R"({"error":"not found"})", "application/json");
 			return httplib::Server::HandlerResponse::Handled;
@@ -1489,6 +1505,7 @@ namespace camus
 			{"files", snapshot.html_files},
 			{"bytes", snapshot.html_bytes},
 			{"articles", snapshot.html_articles},
+			{"words", snapshot.html_words},
 		};
 		json["pdf"] = {
 			{"seq", snapshot.pdf_seq},
@@ -1578,6 +1595,9 @@ namespace camus
 		}
 
 		render_stats_page(stats, toc_items);
+
+		// 文章总字数（站点统计口径）供控制面板展示内容统计
+		content_words_ = stats["all"].words;
 	}
 
 	void writer::resolve_directory_routes()
@@ -4476,6 +4496,7 @@ namespace camus
 			status_.html_files = html_files;
 			status_.html_bytes = html_bytes;
 			status_.html_articles = article_count;
+			status_.html_words = content_words_;
 		}
 
 		// html.copy_pdf：输出目录每次构建都会被清空，

@@ -29,12 +29,16 @@
         htmlTime: "camus-watch-html-time",
         htmlElapsed: "camus-watch-html-elapsed",
         articles: "camus-watch-articles",
+        contentStats: "camus-watch-content-stats",
         pdfTime: "camus-watch-pdf-time",
         pdfElapsed: "camus-watch-pdf-elapsed",
         pdfState: "camus-watch-pdf-state",
         build: "camus-watch-build",
         pdf: "camus-watch-pdf",
         view: "camus-watch-view",
+        stats: "camus-watch-stats",
+        statsOverlay: "camus-watch-stats-overlay",
+        statsScope: "camus-watch-stats-scope",
         hint: "camus-watch-hint"
     };
 
@@ -43,7 +47,8 @@
         title: "Camus 监听控制台",
         labelHtmlBuild: "HTML 构建",
         labelHtmlElapsed: "HTML 耗时",
-        labelArticles: "内容数量",
+        labelArticles: "构建统计",
+        labelContentStats: "内容统计",
         labelPdfBuild: "PDF 构建",
         labelPdfElapsed: "PDF 耗时",
         labelPdfState: "PDF 状态",
@@ -52,10 +57,16 @@
         actionPdf: "立即重建 PDF",
         actionPdfRunning: "PDF 构建中…",
         actionView: "查看 PDF",
+        actionStats: "查看统计",
+        actionStatsRunning: "统计中…",
+        actionClose: "关闭",
+        statsTitle: "内容统计",
+        statsScope: "统计范围",
         offline: "未连接到监听服务",
         pdfUnavailable: "PDF 暂不可用，请先重新构建 PDF",
         pdfFailed: "PDF 构建失败",
         pdfFile: "PDF 文件",
+        statsUnavailable: "暂无统计数据",
         notBuilt: "尚未构建",
         empty: "-"
     };
@@ -65,7 +76,8 @@
         status: "/__camus/status",
         build: "/__camus/build",
         pdf: "/__camus/pdf",
-        pdfView: "/__camus/pdf/view"
+        pdfView: "/__camus/pdf/view",
+        stats: "/__camus/stats"
     };
 
     // PDF 状态文案
@@ -80,9 +92,15 @@
     const UNIT = {
         bytes: ["B", "KB", "MB", "GB"],
         article: "篇",
+        word: "字",
         page: "页",
         separator: " · "
     };
+
+    // 统计表格的缩进单位（像素）：每层目录在名称前追加的缩进
+    const STATS_INDENT_PX = 16;
+    // 统计表格的单元格内边距（像素）
+    const STATS_CELL_PADDING_PX = 8;
 
     // 注入样式：颜色、圆角、阴影、间距、尺寸统一定义在 CSS 自定义属性中，脚本按需读取。
     const STYLE_TEXT = `
@@ -152,6 +170,58 @@
     margin-top: 8px; font-size: 11px; color: var(--camus-watch-muted);
     word-break: break-all;
 }
+.camus-watch-overlay {
+    position: fixed; inset: 0; z-index: 2147483100;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+.camus-watch-overlay[hidden] { display: none; }
+.camus-watch-overlay-card {
+    width: min(960px, 92vw); max-height: 82vh;
+    display: flex; flex-direction: column;
+    background: var(--camus-watch-bg); color: var(--camus-watch-fg);
+    border: 1px solid var(--camus-watch-border);
+    border-radius: var(--camus-watch-radius);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+.camus-watch-overlay-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--camus-watch-gap);
+    padding: 12px 14px; border-bottom: 1px solid var(--camus-watch-border);
+    font-size: 14px; font-weight: 600;
+}
+.camus-watch-overlay-head span.sub {
+    font-weight: 400; font-size: 11px; color: var(--camus-watch-muted);
+}
+.camus-watch-close {
+    padding: 4px 10px; cursor: pointer; font-size: 12px; font-family: inherit;
+    color: var(--camus-watch-fg); background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--camus-watch-border); border-radius: 8px;
+}
+.camus-watch-close:hover { background: rgba(255, 255, 255, 0.16); }
+.camus-watch-overlay-body { overflow: auto; padding: 0 14px 14px; }
+.camus-watch-stats-table {
+    width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.6;
+}
+.camus-watch-stats-table th,
+.camus-watch-stats-table td {
+    padding: 4px 8px; text-align: right; white-space: nowrap;
+}
+.camus-watch-stats-table th:first-child,
+.camus-watch-stats-table td:first-child { text-align: left; }
+.camus-watch-stats-table thead th {
+    position: sticky; top: 0;
+    color: var(--camus-watch-muted); font-weight: 600;
+    background: var(--camus-watch-bg);
+    border-bottom: 1px solid var(--camus-watch-border);
+}
+.camus-watch-stats-table tbody tr.total td {
+    border-top: 1px solid var(--camus-watch-border); font-weight: 600;
+}
 `;
 
     // 面板结构：文案与元素 ID 均取自常量，避免散落的字面量。
@@ -164,20 +234,23 @@
     <span class="value" id="${ID.htmlTime}">${TEXT.empty}</span></div>
 <div class="camus-watch-row"><span class="label">${TEXT.labelHtmlElapsed}</span>
     <span class="value" id="${ID.htmlElapsed}">${TEXT.empty}</span></div>
-<div class="camus-watch-row"><span class="label">${TEXT.labelArticles}</span>
-    <span class="value" id="${ID.articles}">${TEXT.empty}</span></div>
 <div class="camus-watch-row"><span class="label">${TEXT.labelPdfBuild}</span>
     <span class="value" id="${ID.pdfTime}">${TEXT.empty}</span></div>
 <div class="camus-watch-row"><span class="label">${TEXT.labelPdfElapsed}</span>
     <span class="value" id="${ID.pdfElapsed}">${TEXT.empty}</span></div>
 <div class="camus-watch-row"><span class="label">${TEXT.labelPdfState}</span>
     <span class="value" id="${ID.pdfState}">${TEXT.empty}</span></div>
+<div class="camus-watch-row"><span class="label">${TEXT.labelArticles}</span>
+    <span class="value" id="${ID.articles}">${TEXT.empty}</span></div>
+<div class="camus-watch-row"><span class="label">${TEXT.labelContentStats}</span>
+    <span class="value" id="${ID.contentStats}">${TEXT.empty}</span></div>
 <div class="camus-watch-actions">
     <button type="button" id="${ID.build}" class="primary">${TEXT.actionBuild}</button>
     <button type="button" id="${ID.pdf}">${TEXT.actionPdf}</button>
 </div>
 <div class="camus-watch-actions">
     <button type="button" id="${ID.view}" disabled>${TEXT.actionView}</button>
+    <button type="button" id="${ID.stats}">${TEXT.actionStats}</button>
 </div>
 <div class="camus-watch-hint" id="${ID.hint}"></div>
 `;
@@ -210,6 +283,7 @@
     let panel = null;
     let drag = null;
     let suppressClick = false;
+    let statsOverlay = null;
 
     function el(id) {
         return document.getElementById(id);
@@ -398,6 +472,11 @@
             return;
         }
 
+        // 统计浮层打开时不收起面板，避免浮层关闭后面板一并消失。
+        if (statsOverlay && !statsOverlay.hidden) {
+            return;
+        }
+
         state.opened = false;
         panel.hidden = true;
     }
@@ -544,6 +623,22 @@
                 window.open(data.url, "_blank");
             });
         });
+
+        el(ID.stats).addEventListener("click", function () {
+            const button = el(ID.stats);
+            button.disabled = true;
+            button.textContent = TEXT.actionStatsRunning;
+            request("GET", API.stats, function (data) {
+                button.disabled = false;
+                button.textContent = TEXT.actionStats;
+                if (!data || !data.ok) {
+                    setHint(TEXT.statsUnavailable);
+                    return;
+                }
+
+                showStats(data);
+            });
+        });
     }
 
     function setHint(text) {
@@ -551,6 +646,116 @@
         if (hint) {
             hint.textContent = text || "";
         }
+    }
+
+    // --------------------------------------------------------------------------
+    // 内容统计浮层：展示与 --stats 相同的数据（概览 + 内容表格）
+    // --------------------------------------------------------------------------
+
+    function formatNumber(value) {
+        if (value === undefined || value === null || value === "") {
+            return TEXT.empty;
+        }
+
+        if (typeof value === "number") {
+            return value.toLocaleString();
+        }
+
+        return String(value);
+    }
+
+    function buildStatsRow(item, isTotal) {
+        const tr = document.createElement("tr");
+        if (isTotal) {
+            tr.className = "total";
+        }
+
+        const name = document.createElement("td");
+        name.textContent = item.name || "";
+        name.style.paddingLeft = (STATS_CELL_PADDING_PX + (item.depth || 0) * STATS_INDENT_PX) + "px";
+        tr.appendChild(name);
+
+        const cells = [item.lines, item.chinese, item.english, item.symbols, item.ratio];
+        cells.forEach(function (value) {
+            const td = document.createElement("td");
+            td.textContent = formatNumber(value);
+            tr.appendChild(td);
+        });
+
+        return tr;
+    }
+
+    function ensureStatsOverlay() {
+        if (statsOverlay) {
+            return statsOverlay;
+        }
+
+        statsOverlay = document.createElement("div");
+        statsOverlay.id = ID.statsOverlay;
+        statsOverlay.className = "camus-watch-overlay";
+        statsOverlay.hidden = true;
+        statsOverlay.innerHTML = `
+<div class="camus-watch-overlay-card">
+    <div class="camus-watch-overlay-head">
+        <span>${TEXT.statsTitle}<span class="sub" id="${ID.statsScope}"></span></span>
+        <button type="button" class="camus-watch-close">${TEXT.actionClose}</button>
+    </div>
+    <div class="camus-watch-overlay-body"></div>
+</div>`;
+
+        (document.body || document.documentElement).appendChild(statsOverlay);
+
+        // 点击浮层空白处关闭；点击关闭按钮关闭
+        statsOverlay.addEventListener("click", function (event) {
+            if (event.target === statsOverlay) {
+                statsOverlay.hidden = true;
+            }
+        });
+
+        const close = statsOverlay.querySelector(".camus-watch-close");
+        if (close) {
+            close.addEventListener("click", function () {
+                statsOverlay.hidden = true;
+            });
+        }
+
+        return statsOverlay;
+    }
+
+    function showStats(data) {
+        const overlay = ensureStatsOverlay();
+        const body = overlay.querySelector(".camus-watch-overlay-body");
+        const scope = overlay.querySelector(`#${ID.statsScope}`);
+        if (scope) {
+            scope.textContent = data.scope ? ` ${TEXT.statsScope}: ${data.scope}` : "";
+        }
+
+        body.innerHTML = "";
+
+        const table = document.createElement("table");
+        table.className = "camus-watch-stats-table";
+
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        (data.headers || []).forEach(function (title) {
+            const th = document.createElement("th");
+            th.textContent = title;
+            headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        (data.rows || []).forEach(function (item) {
+            tbody.appendChild(buildStatsRow(item, false));
+        });
+        if (data.total) {
+            tbody.appendChild(buildStatsRow(data.total, true));
+        }
+        table.appendChild(tbody);
+
+        body.appendChild(table);
+        overlay.hidden = false;
     }
 
     function render(status) {
@@ -579,6 +784,15 @@
         if (articles) {
             const count = html.articles || 0;
             articles.textContent = `${count} ${UNIT.article}${UNIT.separator}${formatBytes(html.bytes)}`;
+        }
+
+        const contentStats = el(ID.contentStats);
+        if (contentStats) {
+            const count = html.articles || 0;
+            const words = html.words || 0;
+            contentStats.textContent = count > 0 ?
+                `${count} ${UNIT.article}${UNIT.separator}${words} ${UNIT.word}` :
+                TEXT.empty;
         }
 
         const pdfTime = el(ID.pdfTime);
@@ -685,6 +899,13 @@
             }
 
             updatePanelPosition();
+        });
+
+        // Esc 关闭统计浮层
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && statsOverlay && !statsOverlay.hidden) {
+                statsOverlay.hidden = true;
+            }
         });
 
         // 刷新后恢复滚动位置

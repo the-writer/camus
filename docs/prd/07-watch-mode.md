@@ -78,16 +78,19 @@ flowchart TD
 |---|---|
 | 闪电悬浮球 | 固定在页面右下角，**可拖动**（按住拖动改变位置，位置写入浏览器 `localStorage` 的 `camus-watch-ball-position`，刷新 / 重新打开后还原）；点击（未拖动）展开 / 收起控制面板；面板展开时点击面板与悬浮球之外的**空白处**也会自动收起 |
 | 标题行 | 显示「Camus 监听控制台」与程序版本 |
-| HTML 构建 | 上次构建时间（本地时区）、构建耗时、内容数量（文章数）与输出体积 |
+| HTML 构建 | 上次构建时间（本地时区）与构建耗时 |
 | PDF 构建 | 上次构建时间、构建耗时、状态（空闲 / 构建中 / 已完成 / 失败）、页数与文章数 |
+| 构建统计 | 参与构建的文章数与输出体积 |
+| 内容统计 | 文章数与总字数（站点统计口径 `word_count`），无文章时显示 `-` |
 | 立即构建 | 请求一次 HTML 构建（`POST /__camus/build`），由监听主循环执行，完成后页面自动刷新 |
 | 立即重建 PDF | 请求一次 PDF 构建（`POST /__camus/pdf`），构建中按钮禁用并显示「PDF 构建中…」 |
 | 查看 PDF | PDF 构建完成后可点击：服务端把 PDF 复制到 HTML 输出目录并返回 URL，前端用新标签页打开 |
+| 查看统计 | 请求 `GET /__camus/stats`，在**独立遮罩层**中渲染完整统计表格（Overview + Contents 两张表，与 `--stats` 同一套数据）；遮罩层可滚动，点击遮罩空白处或「关闭」按钮关闭，`Esc` 亦可关闭 |
 
 - 面板采用 `flex: 1 1 0` 布局：同一行的两个按钮等宽；单独一行的按钮占满整行。
 - 面板由脚本按悬浮球位置摆放（默认在球上方，空间不足时放到下方），并约束在视口内；窗口尺寸变化时重新约束。
 - 拖动判定：指针位移小于 `4px`（`DRAG_THRESHOLD`）视为点击，超过则视为拖动；拖动结束后紧随的 `click` 不再展开 / 收起面板。
-- 面板展开后，点击面板区域与悬浮球之外的任意位置（文档级 `click` 监听）会收起面板；点击面板内的按钮或悬浮球不触发该行为。
+- 面板展开后，点击面板区域与悬浮球之外的任意位置（文档级 `click` 监听）会收起面板；点击面板内的按钮或悬浮球不触发该行为；统计遮罩层打开期间不收起面板。
 - 页面每秒轮询一次 `GET /__camus/status`；`html.seq` 变化表示构建完成，此时刷新当前页面（刷新前把滚动位置写入 `sessionStorage`，刷新后恢复）。
 - 脚本自身的地址用于推导接口根地址（`.../js/watch.js` 之前的部分），因此站点挂在子路径下也能正常工作。
 - 接口不可用时（未通过监听服务访问）面板提示「未连接到监听服务」，不影响页面其它功能。
@@ -100,6 +103,7 @@ flowchart TD
 | 方法 | 路径 | 说明 | 响应 |
 |---|---|---|---|
 | `GET` | `/__camus/status` | 查询构建状态 | 见下方状态结构 |
+| `GET` | `/__camus/stats` | 查询内容统计（与 `--stats` 同一套统计逻辑，按需扫描源文件） | 见下方统计结构；统计失败时 `500` 与 `{"ok":false,"error":"<原因>"}` |
 | `POST` | `/__camus/build` | 请求一次 HTML 构建（由监听主循环执行，异步） | 当前状态 JSON |
 | `POST` | `/__camus/pdf` | 请求一次 PDF 构建（后台线程，异步） | 当前状态 JSON |
 | `POST` | `/__camus/pdf/view` | 把最新 PDF 复制到 HTML 输出目录并返回可访问 URL | `{"ok":true,"url":"/<文件名>"}`；无 PDF 时 `404` 与 `{"ok":false,...}` |
@@ -117,7 +121,8 @@ flowchart TD
     "elapsed": 0.085,
     "files": 21,
     "bytes": 237030,
-    "articles": 7
+    "articles": 7,
+    "words": 2350
   },
   "pdf": {
     "seq": 1,
@@ -135,8 +140,53 @@ flowchart TD
 
 - `html.seq` 每次 HTML 构建完成递增，前端据此判断需要刷新页面；`pdf.seq` 每次 PDF 构建完成递增。
 - `html.time` / `pdf.time` 为本地时区时间（`YYYY-MM-DD HH:MM:SS`）；`timestamp` 为 Unix 秒。
+- `html.articles` 为参与构建的文章数；`html.words` 为文章总字数（站点统计口径 `word_count`，来自构建期的 `stats["all"].words`），控制面板的「内容统计」行展示这两个值。
 - `pdf.state`：`idle`（未构建）/ `running`（构建中）/ `done`（完成）/ `failed`（失败，错误见 `pdf.error`）。
 - `pdf.file` 是实际生成的 PDF 文件名。文件名由 `pdf.build` 的 `--print-to-pdf` 决定（默认 `dist/pdf/index.pdf`），用户修改该参数后文件名会变，状态接口与「查看 PDF」都以实际文件名为准。
+
+统计结构（`stats::to_json()`）：
+
+```json
+{
+  "ok": true,
+  "scope": "posts",
+  "project": "example",
+  "overview": {
+    "dirs": 4,
+    "articles": 7,
+    "lines": 164,
+    "words": 2350,
+    "chinese": 352,
+    "english": 9800,
+    "symbols": 673
+  },
+  "headers": ["Name", "Lines", "Chinese", "English", "Symbols", "In Scope"],
+  "rows": [
+    {
+      "depth": 0,
+      "name": "Well-known musicals",
+      "directory": true,
+      "articles": 4,
+      "lines": 38,
+      "chinese": 352,
+      "english": 2501,
+      "symbols": 320,
+      "ratio": "29.3%"
+    }
+  ],
+  "total": {
+    "name": "Total",
+    "lines": 164,
+    "chinese": 352,
+    "english": 9800,
+    "symbols": 673,
+    "ratio": "100.0%"
+  }
+}
+```
+
+- `rows` 按展示顺序排列（目录优先、同级按路径升序），`depth` 为层级深度（首层为 0），前端据此缩进；`ratio` 为该行可见字符数占统计范围总量的比例。
+- 字段口径与 `--stats` 完全一致（见 §2.9）。
 
 ## 7.6 日志
 

@@ -53,6 +53,8 @@ namespace camus
 		size_t html_files = 0;
 		size_t html_bytes = 0;
 		size_t html_articles = 0;
+		// 参与构建的文章总字数（站点统计口径）
+		size_t html_words = 0;
 
 		// PDF 构建状态
 		enum pdf_state : int { PDF_IDLE = 0, PDF_RUNNING = 1, PDF_DONE = 2, PDF_FAILED = 3 };
@@ -143,6 +145,8 @@ namespace camus
 		std::atomic<bool> manual_pdf_requested_{false};
 		// 监听模式：PDF 只在首次构建时自动生成，之后由控制面板手动触发
 		bool pdf_auto_started_ = false;
+		// 本次构建的文章总字数（站点统计口径，控制面板展示内容统计）
+		size_t content_words_ = 0;
 
 		void add_write(const std::filesystem::path &path, std::string_view content);
 		void flush_writes();
