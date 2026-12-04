@@ -59,7 +59,7 @@ mkdir my-site && cd my-site
 | `camus -W` | 监听文件变化并启动本地服务（隐含构建） |
 | `camus -D --build` | 干跑：解析与渲染，但不写文件 |
 | `camus --check` | 校验配置、资源与 PDF 设置，执行干跑构建，并以表格输出渲染产物与输出目录当前内容 |
-| `camus --stats [路径]` | 统计内容规模（行数、中英文字数、数字与标点合计及占比），输出 Overview 与 Contents 两张表格，Contents 按目录层级缩进；带值时只统计指定文件或目录，`--exclude` 可排除指定内容 |
+| `camus --stats [路径]` | 统计内容规模（行数、中英文字数、数字与标点合计及占比），输出两张无标题表格（概览表 + 按目录层级缩进的内容表）；带值时只统计指定文件或目录，`--exclude` 可排除指定内容 |
 | `camus --update` | 检测最新 GitHub release，并下载安装 |
 | `camus --update check` | 只检测最新 GitHub release 并输出下载链接（不下载、不安装） |
 | `camus --new <dir>` | 创建站点目录并安装示例文件（含 AI 技能） |

@@ -27,6 +27,7 @@ namespace table
 			}
 		}
 
+		// 所有列（含最后一列）都按显示宽度左侧填充，保证每行宽度一致、右侧对齐
 		const auto compose = [&widths](const std::vector<std::string> &cells) {
 			std::string text;
 			for (size_t i = 0; i < widths.size(); i++) {
@@ -35,7 +36,7 @@ namespace table
 				}
 
 				const std::string cell = i < cells.size() ? cells[i] : "";
-				text += i + 1 == widths.size() ? cell : strings::padding_left(cell, widths[i]);
+				text += strings::padding_left(cell, widths[i]);
 			}
 
 			return text;

@@ -33,7 +33,7 @@ camus [选项] [--workdir <目录>]
 |  | `--open` | 可选值：`project`（默认）/`runtime`/`<项目 ID>`/`<项目名>` | 只打开目录，不触发构建：`project` 用 VS Code 打开工作目录（要求工作目录是合法 camus 项目，即含 `camus.yaml`；打开成功后把项目路径与项目名记录到 `<运行期目录>/projects.json`），`runtime` 用系统文件管理器打开运行期目录（安装包写入主题与资源的目录，目录不存在时不会自动创建，直接报错返回 1），`<项目 ID>`（纯数字）或 `<项目名>` 打开已记录项目（数字未命中时报错返回 1）；其它未知值打印 WARN 并按 `project` 处理。与 `--build` 同用时构建成功后再打开 | `main.cpp`、`open.cpp` |
 |  | `--project` | 无 | 列出已记录项目的表格（ID / 名称 / 路径），数据来自 `<运行期目录>/projects.json`；不触发构建 | `main.cpp`、`projects.cpp` |
 |  | `--delete` | 字符串（ID 或名称） | 仅配合 `--project`：删除对应记录（ID 为纯数字时按 ID 匹配，否则按名称匹配），删除后打印最新表格；未搭配 `--project` 或缺值时打印错误并返回 1 | `main.cpp`、`projects.cpp` |
-|  | `--stats` | 可选值：文件或目录路径 | 统计项目内容的规模并输出「Overview / Contents」两张表格（见 §2.9）：内容统计把目录与文章合并为一张按层级缩进的树表；无值时统计整个项目的内容目录（`src/` 优先，其次 `posts/`），有值时只统计指定的文件或目录；不触发构建，除非同时指定 `--build`（此时先输出统计再构建） | `main.cpp`、`stats.cpp` |
+|  | `--stats` | 可选值：文件或目录路径 | 统计项目内容的规模并输出两张表格（概览表 + 内容表，均不带标题，见 §2.9）：内容表把目录与文章合并为一张按层级缩进的树表；无值时统计整个项目的内容目录（`src/` 优先，其次 `posts/`），有值时只统计指定的文件或目录；不触发构建，除非同时指定 `--build`（此时先输出统计再构建） | `main.cpp`、`stats.cpp` |
 |  | `--exclude` | 字符串（文件或目录路径，可重复或用逗号分隔） | 仅配合 `--stats`：统计时排除指定的文件或目录（路径相对工作目录或绝对路径）；未搭配 `--stats` 或缺值时打印错误并返回 1 | `main.cpp`、`stats.cpp` |
 | `-w` | `--workdir` | 目录字符串，默认 `.` | 工作目录 | `main.cpp:14` |
 
@@ -104,7 +104,7 @@ flowchart TD
     CR -->|否| ST{--stats?}
     NEW -->|失败| CF2[返回 1]
     NEW -->|成功| ST
-    ST -->|是| STAT[stats::run: 采集内容统计并打印 Overview 与 Contents 表格]
+    ST -->|是| STAT[stats::run: 采集内容统计并打印概览表与内容表]
     STAT -->|失败| CF3[返回 1]
     STAT -->|成功| GATE
     GATE{--build / -W / --check?}
@@ -220,7 +220,7 @@ camus --open 1             # 在 VS Code 打开 ID 为 1 的已记录项目
 camus --open "My Site"     # 在 VS Code 打开名称为 My Site 的已记录项目
 camus --update             # 检查并安装最新 release（有新版本时下载并执行安装命令）
 camus --update check       # 只检查最新 release 并输出下载链接（不下载、不安装）
-camus --stats              # 统计当前项目内容（Overview + Contents 两张表格）
+camus --stats              # 统计当前项目内容（概览表 + 内容表两张表格）
 camus --stats posts        # 只统计 posts 目录
 camus --stats posts/novel  # 只统计某个子目录
 camus --stats posts/chapter-01.md  # 只统计单个文件
@@ -264,7 +264,7 @@ camus --stats --build      # 先输出统计再构建站点
 
 实现：`camus/src/stats.h`、`camus/src/stats.cpp`；文本指标由 `common/common/text/text.h` 提供（见 §10.9）。
 
-`camus --stats` 只读源文件、不写任何产物，输出「Overview / Contents」两张表格：Overview 给出项目级合计，Contents 把目录与文章合并为一张按层级缩进的树表。
+`camus --stats` 只读源文件、不写任何产物，输出两张表格：概览表给出项目级合计，内容表把目录与文章合并为一张按层级缩进的树表。两张表格都**不带标题**，先打印概览表、空一行后打印内容表；也不再打印 `Scope:` 行（统计范围仍由 `report.scope` 保留，供控制面板接口使用，见 §7.5）。
 
 对外接口（`camus/src/stats.h`）：
 
@@ -280,7 +280,7 @@ camus --stats --build      # 先输出统计再构建站点
 |---|---|---|
 | `--stats`（无值） | `<workdir>/src`，不存在时取 `<workdir>/posts` | 与构建的内容目录探测规则一致（`src` 优先）；两者都不存在时打印 `stats failed: no content directory found (src/ or posts/)` 并返回 1 |
 | `--stats <目录>` | 该目录 | 只统计该目录子树 |
-| `--stats <文件>` | 该文件 | Contents 只有该文件一行 |
+| `--stats <文件>` | 该文件 | 内容表只有该文件一行 |
 
 - 范围根之外的路径不受影响；`--stats` 的值可以是相对 `<workdir>` 的路径或绝对路径。
 - 目标不存在时打印 `stats failed: target not found path=<绝对路径>` 并返回 1。
@@ -309,28 +309,24 @@ camus --stats --build      # 先输出统计再构建站点
 
 ### 2.9.4 输出表格
 
-先打印统计范围行 `Scope: <相对 workdir 的路径>`，随后依次打印两张表格：
+不打印统计范围行，直接打印两张**无标题**表格（表格第一行为列名，第二行为分隔线），两张表格之间空一行：
 
 | 表格 | 列 | 含义 |
 |---|---|---|
-| `Overview` | `Project` / `Dirs` / `Articles` / `Lines` / `Words` / `Chinese` / `English` / `Symbols` | 统计范围汇总一行；`Project` 为工作目录名，`Dirs` 为子目录数量，`Articles` 为文章总数 |
-| `Contents` | `Name` / `Lines` / `Chinese` / `English` / `Symbols` / `In Scope` | 目录与文章合并为一张树表：目录优先、同级按路径升序；`In Scope` = 该行可见字符数（中文 + 英文 + 符号）占统计范围总量的比例，保留一位小数（`12.3%`），分母为 0 时显示 `-`；表尾的 `Total` 行为统计范围合计 |
+| 概览表（第一张） | `Project` / `Dirs` / `Articles` / `Lines` / `Words` / `Chinese` / `English` / `Symbols` | 统计范围汇总一行；`Project` 为工作目录名，`Dirs` 为子目录数量，`Articles` 为文章总数 |
+| 内容表（第二张） | `Name` / `Lines` / `Chinese` / `English` / `Symbols` / `In Scope` | 目录与文章合并为一张树表：目录优先、同级按路径升序；`In Scope` = 该行可见字符数（中文 + 英文 + 符号）占统计范围总量的比例，保留一位小数（`12.3%`），分母为 0 时显示 `-`；表尾的 `Total` 行为统计范围合计 |
 
-- 内容统计表**不显示原始文件名与路径**：目录行显示 `SUMMARY.md` 的标题（Front Matter `title` 优先，其次正文首个一级标题，缺省为目录名），文章行显示文章 Front Matter 的 `title`（缺省为文件名，不含扩展名）。
+- 内容表**不显示原始文件名与路径**：目录行显示 `SUMMARY.md` 的标题（Front Matter `title` 优先，其次正文首个一级标题，缺省为目录名），文章行显示文章 Front Matter 的 `title`（缺省为文件名，不含扩展名）。
 - 表格按层级自动缩进：每层目录在名称前追加 2 个空格（`INDENT_SPACES`），首层不缩进。
-- 表格使用 `table::print`（按显示宽度对齐，中文按 2 列计算，见 §10.10）。
+- 表格使用 `table::print`（按显示宽度对齐，东亚宽字符按 2 列计算，见 §10.10）：所有列（含最后一列）左对齐填充，每行与分隔线宽度一致，中英文混排（含 `——`、`……`、`“”` 等窄字符）不会错位。
 
 示例（`camus --stats -w example`）：
 
 ```text
-Scope: posts
-
-Overview
 Project  Dirs  Articles  Lines  Words  Chinese  English  Symbols
 ----------------------------------------------------------------
 example  4     7         164    2350   352      9800     673
 
-Contents
 Name                                         Lines  Chinese  English  Symbols  In Scope
 ---------------------------------------------------------------------------------------
 Don Juan                                     106    0        1096     37       10.5%

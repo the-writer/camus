@@ -420,10 +420,10 @@ namespace camus::stats
 			return 1;
 		}
 
-		std::cout << '\n' << strings::coloring_bright_yellow("Scope:") << ' ' << result.scope << std::endl;
+		std::cout << '\n';
 
 		table::print(
-			"Overview",
+			"",
 			OVERVIEW_HEADERS,
 			{{result.project,
 			  std::to_string(result.dirs),
@@ -455,7 +455,9 @@ namespace camus::stats
 			rows.push_back(std::move(cells));
 		}
 
-		table::print("Contents", CONTENT_HEADERS, rows);
+		// 两张表格之间空一行，便于区分
+		std::cout << '\n';
+		table::print("", CONTENT_HEADERS, rows);
 
 		return 0;
 	}
