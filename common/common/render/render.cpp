@@ -24,11 +24,9 @@ namespace render
 
 		void ensure_markdown_extensions()
 		{
-			std::call_once(once_registry(), [] {
-				cmark_gfm_core_extensions_ensure_registered();
-			});
+			std::call_once(once_registry(), [] { cmark_gfm_core_extensions_ensure_registered(); });
 		}
-	}
+	} // namespace
 
 	std::string render_markdown(const char *html, const std::string &engine, const int opt)
 	{
@@ -63,11 +61,7 @@ namespace render
 			}
 
 			const std::unique_ptr<char, decltype(&free)> html_ptr{
-				cmark_render_html(
-					document.get(),
-					opt,
-					cmark_parser_get_syntax_extensions(parser.get())
-				),
+				cmark_render_html(document.get(), opt, cmark_parser_get_syntax_extensions(parser.get())),
 				free
 			};
 
