@@ -10,6 +10,7 @@
 #include "open.h"
 #include "projects.h"
 #include "repo.h"
+#include "stats.h"
 #include "update.h"
 #include "writer.h"
 
@@ -18,14 +19,15 @@ namespace
 	// cmdline 的带值选项会强制消费下一个参数，这里把可选值选项的裸写法归一化：
 	// 裸 --open 等价 --open=project，裸 --repo 等价 --repo=（只执行 git init），
 	// 裸 --theme 等价 --theme=（复制整个 theme 目录），
-	// 裸 --update 等价 --update=install（检查并安装最新 release）。
+	// 裸 --update 等价 --update=install（检查并安装最新 release），
+	// 裸 --stats 等价 --stats=（统计整个项目内容目录）。
 	std::vector<std::string> normalize_optional_value_args(const int argc, char **argv)
 	{
 		std::vector<std::string> args;
 		for (int i = 0; i < argc; i++) {
 			const std::string current = argv[i];
 			if (current != "--open" && current != "--repo" && current != "--new" && current != "--theme" &&
-				current != "--update") {
+				current != "--update" && current != "--stats" && current != "--exclude") {
 				args.push_back(current);
 				continue;
 			}
@@ -108,6 +110,14 @@ int main(const int argc, char **argv)
 	);
 	arg.add("project", 0, "list the projects recorded in the data directory");
 	arg.add<std::string>("delete", 0, "with --project: delete a recorded project by id or name", false, "");
+	arg.add<std::string>(
+		"stats",
+		0,
+		"statistics of the project content; optional value scopes the statistics to a file or directory",
+		false,
+		""
+	);
+	arg.adds<std::string>("exclude", 0, "with --stats: exclude a file or directory from the statistics", false, "");
 	arg.add<std::string>("workdir", 'w', "work dir", false, ".");
 
 	const std::vector<std::string> args = normalize_optional_value_args(argc, argv);
@@ -138,6 +148,16 @@ int main(const int argc, char **argv)
 
 	if (arg.exist("delete") && arg.get<std::string>("delete").empty()) {
 		std::cout << "option needs value: --delete" << std::endl << std::endl << arg.usage();
+		return 1;
+	}
+
+	if (arg.exist("exclude") && !arg.exist("stats")) {
+		std::cout << "option --exclude requires --stats" << std::endl << std::endl << arg.usage();
+		return 1;
+	}
+
+	if (arg.exist("exclude") && arg.get<std::string>("exclude").empty()) {
+		std::cout << "option needs value: --exclude" << std::endl << std::endl << arg.usage();
 		return 1;
 	}
 
@@ -246,6 +266,15 @@ int main(const int argc, char **argv)
 			}
 		}
 
+		// 内容统计：独立操作，不触发构建；与 --build 同用时先输出统计再构建。
+		if (arg.exist("stats")) {
+			const std::vector<std::string> excludes = arg.gets<std::string>("exclude", ',');
+			const int stats_code = camus::stats::run(cmd.workdir, arg.get<std::string>("stats"), excludes);
+			if (stats_code != 0) {
+				return stats_code;
+			}
+		}
+
 		// 构建只由显式请求触发：--build、--watch 或 --check。
 		// 其余情况只执行已指定的操作；完全没有操作时打印用法。
 		const bool build_requested = arg.exist("build") || arg.exist("watch") || arg.exist("check");
@@ -255,7 +284,7 @@ int main(const int argc, char **argv)
 			}
 
 			const bool acted = arg.exist("new") || arg.exist("copy") || arg.exist("repo") || arg.exist("create") ||
-							   arg.exist("project");
+							   arg.exist("project") || arg.exist("stats");
 			if (!acted) {
 				std::cout << arg.usage() << std::endl;
 			}

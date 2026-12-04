@@ -109,6 +109,7 @@
 
 - `cmdline::parser`：`add(name, short_name, desc, need, default_value)`、`parse(argc, argv)`、`exist(name)`、`get<T>(name)`、`rest()`、`usage()`、`error_full()`。
 - 支持组合短选项、`--name=value`、`--name value`；未知选项进入错误列表。
+- `adds<T>(...)` 声明可重复选项：`set()` 时把新值与已有值用 `,` 连接累积，因此 `--exclude a --exclude b` 与 `--exclude a,b` 等价；用 `gets<T>(name, ',')` 读取拆分后的列表。
 - 主程序只用到了布尔开关与 `workdir` 字符串选项（§2）。
 
 ## 10.8 编译期常量（`config.h.in`）
@@ -140,3 +141,46 @@
 | `CAMUS_PDF_STYLE_NAME` | `style.css` | PDF 打印样式文件名 |
 | `CAMUS_PDF_FONTS_NAME` | `fonts.css` | PDF 字体样式文件名 |
 | `CAMUS_PDF_FONTS_DIR` | `fonts` | 站点与 PDF 共用的字体目录名（`assets/fonts` → `dist/pdf/fonts`） |
+
+## 10.9 文本统计 `text`（`common/common/text/text.h`）
+
+| 签名 | 行为 |
+|---|---|
+| `std::string strip_front_matter(content)` | 去掉开头 `---` … `---` 的 YAML Front Matter，返回正文；没有 Front Matter 或没有结束标记时原样返回 |
+| `metrics count_text(content)` | 统计纯文本：按 UTF-8 解码后逐字符分类计数，`words` 由 `chinese + ceil((english + digits) / 5)` 得出；不统计行数 |
+| `metrics count_markdown(content)` | 统计 Markdown 正文：`lines` 为去掉 Front Matter 后的源文件行数，其余指标基于 `render::extract_markdown_text` 的可见文本 |
+
+`metrics` 字段：
+
+| 字段 | 含义 |
+|---|---|
+| `lines` | 行数（按 `\n` 分隔，末尾无换行时不额外计空行） |
+| `words` | 字数：中文按字计，英文字母与数字按 5 个字符折算 1 字（与站点统计页 `word_count` 同口径） |
+| `chinese` | 中文字数（CJK 基本区 U+4E00–U+9FFF 与扩展 A 区 U+3400–U+4DBF） |
+| `english` | 英文字数（`A-Z`、`a-z`） |
+| `digits` | 数字字符数量（`0-9`） |
+| `punctuation` | 标点符号数量（Unicode 通用标点类 `P*` 的常用区间，见 `PUNCTUATION_RANGES`） |
+
+- `operator+=` 按字段累加，用于目录与项目维度的汇总。
+- 标点区间覆盖：ASCII 标点、Latin-1 标点、通用标点（U+2010–U+205E）、CJK 符号与标点（U+3001–U+303F）、竖排表意标点（U+FE10–U+FE6B）、全角形式（U+FF01–U+FF65）。
+- 可见文本由 `render::extract_markdown_text`（§10.11）提供，已去掉标记语法、HTML 注释与代码，因此标记符号不计入标点。
+
+## 10.10 表格 `table`（`common/common/table/table.h`）
+
+| 签名 | 行为 |
+|---|---|
+| `void print(title, headers, rows)` | 打印一张对齐表格：标题（为空则不打印）+ 表头 + 分隔线 + 数据行；单元格按显示宽度对齐（中文按 2 列计算），最后一列不做尾部填充；行中缺少的单元格按空字符串处理，多余的单元格忽略 |
+
+- 标题以亮黄色输出并前置空行；表头下方分隔线长度等于表头的显示宽度。
+- 用于 `--check` 的检查报告（§3.9）、`--copy` 的复制结果（§8.2.5）、`--project` 的项目清单与 `--stats` 的统计表格（§2.9）。
+
+## 10.11 Markdown 渲染 `render`（`common/common/render/render.h`）
+
+| 签名 | 行为 |
+|---|---|
+| `std::string render_markdown(html, engine, opt)` | 渲染 Markdown 为 HTML；仅支持 `cmark-gfm`，其它引擎 `logging::fatal`（详见 §5.2） |
+| `std::string extract_markdown_text(markdown, include_code = false)` | 提取 Markdown 的可见文本：遍历 cmark-gfm 语法树，只收集文本节点（`CMARK_NODE_TEXT`），软换行 / 硬换行输出 `\n`；`include_code` 为 true 时同时收集代码块与行内代码内容 |
+
+- 与 `render_markdown` 使用同一套 GFM 扩展（`table`、`strikethrough`、`autolink`、`tasklist`）。
+- 链接只保留链接文字（URL 不计入文本），图片保留替代文本，标题 / 列表 / 强调等标记符号不计入文本。
+- 解析失败时返回空串。

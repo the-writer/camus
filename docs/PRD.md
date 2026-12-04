@@ -22,6 +22,7 @@
 - **配置驱动**：`camus.yaml` 提供站点、输出、渲染、公开地址、友链与目录搬运配置，各目录下的 `SUMMARY.md` 提供目录页元信息（标题/副标题/描述）；配置每次构建重新加载（详见 §3）。源目录固定按 `src` → `posts` 探测，资源目录固定 `./assets`，输出固定 `./dist/html` 与 `./dist/pdf`。
 - **编辑/运行目录直达**：`--open` 在构建成功后用 VS Code 打开工作目录（要求工作目录是合法 camus 项目），`--open runtime` 用系统文件管理器打开**运行期目录**（安装包写入主题与资源的目录，不存在时不会自动创建）；打开成功的项目会记录到 `<运行期目录>/projects.json`（该目录不可写时回退到平台默认数据目录），`--project` 列出记录、`--open <ID|项目名>` 直接打开（详见 §2）。
 - **内存目录树**：构建开始时扫描源目录（`src`/`posts`）生成 `catalog_node` 树，文章 Front Matter、路由映射、导航、统计都在该树上完成（详见 §4）。
+- **内容统计**：`camus --stats` 只读源文件，按「文件 / 子文件夹 / 项目」三个维度输出行数、字数、中英文字数、数字与标点数量及占比表格；`--stats <文件或目录>` 限定统计范围，`--stats --exclude <文件或目录>` 排除指定内容（详见 §2.9）。
 - **模板引擎**：HTML 使用 inja，Markdown 使用 cmark-gfm；主题由 `theme/{name}/{home,page,stats,friends}.html` 组成，PDF 模板与样式位于 `theme/pdf/{page.html,style.css,fonts.css}`，字体使用站点 `assets/fonts/`，本地 `theme/` 可覆盖数据目录中的默认主题与 PDF 资源（详见 §5）。
 - **安全清理**：构建前清空输出目录；当输出目录文件数超过 200 时拒绝自动删除并以致命错误退出，避免误删（详见 §6.1）。
 - **干跑模式**：`-D/--dryrun` 下所有写文件操作被跳过，用于检查配置与渲染流程（详见 §6.9）。
@@ -48,6 +49,7 @@
 | 变更类型 | 需同步文件 |
 |---|---|
 | 新增/修改/删除 CLI 选项、退出码 | `02-command-line.md`；必要时 `09-build-release.md`（CI 调用） |
+| 新增/修改内容统计能力（`--stats` / `--exclude`、文本指标口径、统计表格） | `02-command-line.md`（§2.9）；涉及公共文本统计函数时同步 `10-common-utilities.md` |
 | 新增/修改配置字段、默认值、模板变量 | `03-configuration.md`；涉及渲染数据时同步 `05-rendering.md`、`06-output.md` |
 | 改动扫描、Front Matter、可见性、路由、URL | `04-catalog-and-posts.md`；涉及产出路径时同步 `06-output.md` |
 | 改动 Markdown/HTML 渲染、主题、inja 函数 | `05-rendering.md`；涉及模板数据结构时同步 `06-output.md` |

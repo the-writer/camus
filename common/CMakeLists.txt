@@ -16,6 +16,8 @@ file(GLOB SOURCES
         common/str/*.cpp
         common/table/*.h
         common/table/*.cpp
+        common/text/*.h
+        common/text/*.cpp
         common/paths/*.h
         common/paths/*.cpp
         common/net/*.h

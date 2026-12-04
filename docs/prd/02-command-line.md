@@ -8,7 +8,7 @@
 camus [选项] [--workdir <目录>]
 ```
 
-所有选项均为可选；带值选项为 `-w/--workdir`、`--new`、`--create`；`--open`、`--repo`、`--theme`、`--update` 的值可省略（裸 `--open` 等价 `--open project`，裸 `--repo` 等价只执行 `git init`，裸 `--theme` 等价复制整个主题目录，裸 `--update` 等价 `--update install`）。不带任何操作选项直接运行 `camus` 只打印 usage，不触发构建；构建必须显式指定 `--build`（`-W`、`--check` 隐含构建）。
+所有选项均为可选；带值选项为 `-w/--workdir`、`--new`、`--create`；`--open`、`--repo`、`--theme`、`--update`、`--stats`、`--exclude` 的值可省略（裸 `--open` 等价 `--open project`，裸 `--repo` 等价只执行 `git init`，裸 `--theme` 等价复制整个主题目录，裸 `--update` 等价 `--update install`，裸 `--stats` 等价统计整个项目内容目录，裸 `--exclude` 视为缺值报错）。不带任何操作选项直接运行 `camus` 只打印 usage，不触发构建；构建必须显式指定 `--build`（`-W`、`--check` 隐含构建）。
 
 ## 2.2 选项表
 
@@ -33,6 +33,8 @@ camus [选项] [--workdir <目录>]
 |  | `--open` | 可选值：`project`（默认）/`runtime`/`<项目 ID>`/`<项目名>` | 只打开目录，不触发构建：`project` 用 VS Code 打开工作目录（要求工作目录是合法 camus 项目，即含 `camus.yaml`；打开成功后把项目路径与项目名记录到 `<运行期目录>/projects.json`），`runtime` 用系统文件管理器打开运行期目录（安装包写入主题与资源的目录，目录不存在时不会自动创建，直接报错返回 1），`<项目 ID>`（纯数字）或 `<项目名>` 打开已记录项目（数字未命中时报错返回 1）；其它未知值打印 WARN 并按 `project` 处理。与 `--build` 同用时构建成功后再打开 | `main.cpp`、`open.cpp` |
 |  | `--project` | 无 | 列出已记录项目的表格（ID / 名称 / 路径），数据来自 `<运行期目录>/projects.json`；不触发构建 | `main.cpp`、`projects.cpp` |
 |  | `--delete` | 字符串（ID 或名称） | 仅配合 `--project`：删除对应记录（ID 为纯数字时按 ID 匹配，否则按名称匹配），删除后打印最新表格；未搭配 `--project` 或缺值时打印错误并返回 1 | `main.cpp`、`projects.cpp` |
+|  | `--stats` | 可选值：文件或目录路径 | 统计项目内容的规模并按「文件 / 子文件夹 / 项目」三个维度输出表格（见 §2.9）：无值时统计整个项目的内容目录（`src/` 优先，其次 `posts/`），有值时只统计指定的文件或目录；不触发构建，除非同时指定 `--build`（此时先输出统计再构建） | `main.cpp`、`stats.cpp` |
+|  | `--exclude` | 字符串（文件或目录路径，可重复或用逗号分隔） | 仅配合 `--stats`：统计时排除指定的文件或目录（路径相对工作目录或绝对路径）；未搭配 `--stats` 或缺值时打印错误并返回 1 | `main.cpp`、`stats.cpp` |
 | `-w` | `--workdir` | 目录字符串，默认 `.` | 工作目录 | `main.cpp:14` |
 
 > 资源来源：主题、默认资源与示例模板由安装包放到平台数据目录。`--new` 安装工作目录根部的示例文件；`-c` 默认只生成最小可编辑资源骨架到工作目录 `assets/`（`css/style.css`、`js/camus.js`、空 `fonts/`），`-c --full` 才复制完整资源到 `.camus`，`-c --theme [name]` 则把主题复制到工作目录 `theme/`。资源查找会依次叠加数据目录、`.camus` 与本地 `./assets` / `theme/`（见 §8）。
@@ -44,11 +46,12 @@ camus [选项] [--workdir <目录>]
 - 未知长/短选项会被记录为错误；解析失败或存在 `-h` 时，输出 `error_full()` + `usage()` 并返回 **1**。
 - 非选项位置参数被收集到 `rest()`，当前主程序**未使用**。
 - 解析成功后，`-d` 或编译期 `WORK_ON_DEBUG=true`（Debug/RelWithDebInfo 构建）会把日志级别设为 DEBUG。
-- `--open` / `--repo` / `--new` / `--theme` / `--update` 的值处理：解析前会把裸 `--open` 归一化为 `--open=project`、裸 `--repo` 归一化为 `--repo=`、裸 `--theme` 归一化为 `--theme=`、裸 `--update` 归一化为 `--update=install`；若下一参数不以 `-` 开头（如 `--open runtime`、`--repo <url>`、`--new mysite`、`--update check`），则作为其值消费。`--name=value` 写法直接按值解析。
+- `--open` / `--repo` / `--new` / `--theme` / `--update` / `--stats` / `--exclude` 的值处理：解析前会把裸 `--open` 归一化为 `--open=project`、裸 `--repo` 归一化为 `--repo=`、裸 `--theme` 归一化为 `--theme=`、裸 `--update` 归一化为 `--update=install`、裸 `--stats` 归一化为 `--stats=`、裸 `--exclude` 归一化为 `--exclude=`；若下一参数不以 `-` 开头（如 `--open runtime`、`--repo <url>`、`--new mysite`、`--update check`、`--stats posts`、`--exclude posts/draft.md`），则作为其值消费。`--name=value` 写法直接按值解析。
 - `--update` 的取值语义：`check` 只检测并打印下载链接，`install`（含裸写法的默认值）下载并安装；其它取值打印 `option --update: unknown value '<value>' (expected check or install)` 并返回 1。
 - `--open` 的值语义：`project` / `runtime` 为保留字（项目名与之一冲突时以保留字为准）；纯数字按已记录项目的 ID 匹配；其余按已记录项目的名称精确匹配；都没有命中时打印 WARN 并回退到 `project`（纯数字未命中视为错误，直接返回 1）。
 - `--delete` 必须搭配 `--project`，否则打印 `option --delete requires --project` 并返回 1；`--delete=`（缺值）打印 `option needs value: --delete` 并返回 1。
 - `--new` 必须提供非空目录值；`--new=` 或裸 `--new` 会打印 `option needs value: --new` 并退出 1。`--create` 同理，缺值打印 `option needs value: --create` 并退出 1。
+- `--exclude` 必须搭配 `--stats`，否则打印 `option --exclude requires --stats` 并返回 1；`--exclude=`（缺值）打印 `option needs value: --exclude` 并返回 1。`--exclude` 是可重复选项（`cmdline::parser::adds`），多个取值用逗号连接累积：`--exclude a --exclude b` 与 `--exclude a,b` 等价。
 
 ## 2.4 模式与执行流程
 
@@ -98,12 +101,16 @@ flowchart TD
     GIT -->|成功| CR{--create?}
     R -->|否| CR
     CR -->|是| NEW[create_article: 在源目录创建 .md]
-    CR -->|否| GATE
+    CR -->|否| ST{--stats?}
     NEW -->|失败| CF2[返回 1]
-    NEW -->|成功| GATE{--build / -W / --check?}
+    NEW -->|成功| ST
+    ST -->|是| STAT[stats::run: 统计文件/子文件夹/项目三个维度并打印表格]
+    STAT -->|失败| CF3[返回 1]
+    STAT -->|成功| GATE
+    GATE{--build / -W / --check?}
     GATE -->|否| OP0{--open?}
     OP0 -->|是| OPEN0[open_target, 返回 0/1]
-    OP0 -->|否| ACT{有 new/copy/repo/create/project?}
+    OP0 -->|否| ACT{有 new/copy/repo/create/project/stats?}
     ACT -->|否| USAGE[打印 usage, 返回 0]
     ACT -->|是| RET0[返回 0]
     GATE -->|是| C[构造 writer]
@@ -122,7 +129,8 @@ flowchart TD
 要点：
 
 - `--update` 独立执行（取值 `check` / `install`，裸写法等价 `install`）：请求 `GIT_REPO/releases/latest/download/latest.json`（`cpp-httplib` + OpenSSL）。该文件由 release 流程生成并作为 release 资产上传，包含 `version`、`tag`、`published_at` 与 `assets`（每项 `name`、`url`）。程序解析 `version` 与当前 `PROJECT_VERSION` 做语义化数值比较；有新版本时按平台选择资产（macOS 优先 `.dmg`/`.pkg`，Linux 优先 `.deb`/`.rpm`，否则取第一个）。`check` 只打印 `curl -LO <url>`（`url` 缺失时按 `tag` + `name` 拼出 release 下载地址），不下载也不安装；`install` 则把资产下载到系统临时目录并实时显示进度（每行以 `<本地时间> [UPDT]` 前缀输出，终端内原地刷新并清空整行，完成时输出 `downloaded:`），完成后先打印安装命令再执行（macOS `installer -pkg <file> -target CurrentUserHomeDirectory && sudo ln -sf <运行期目录>/bin/camus /usr/local/bin/camus`，Linux `.deb`/`.rpm` 用 `sudo dpkg -i`/`sudo rpm -Uvh`），成功后删除临时文件；自动安装不支持的文件类型会保留下载文件并返回 1。执行时会打印请求 URL 与当前版本、HTTP 状态；失败（网络错误、非 200、无法解析、下载/安装失败）时打印错误原因、URL，并在有响应体时输出响应内容，返回 1。构建启动时的更新策略由 `auto_check_update` 控制（默认 `auto` = 下载并安装，`check-only` = 仅检测，`disable` = 跳过）；检查 / 下载 / 安装使用 `std::thread` 在后台异步执行，不阻塞本次构建；进程退出时会 join 该线程，若仍在进行则先打印「waiting for background update to finish...」等待提示；`--dryrun` 下跳过。
-- 只有指定 `--build`、`-W` 或 `--check` 时才构建。仅执行安装 / 复制 / 建目录 / 创建文章 / `git init` / `--open` 时完成后直接返回 0；完全没有操作时打印 usage 并返回 0（不再默认构建）。
+- 只有指定 `--build`、`-W` 或 `--check` 时才构建。仅执行安装 / 复制 / 建目录 / 创建文章 / `git init` / `--open` / `--stats` 时完成后直接返回 0；完全没有操作时打印 usage 并返回 0（不再默认构建）。
+- `--stats` 是独立操作（在 `--create` 之后、构建之前执行）：统计失败（目标不存在、内容目录缺失、目标被排除）时打印错误并返回 1；统计成功后若同时指定 `--build` / `-W` / `--check` 则继续构建，否则返回 0。统计只读文件，不写任何产物。
 - `--new <dir>` 先把目标解析为「`--workdir` 下的相对路径」或绝对路径并创建，随后安装示例文件：补齐 `camus.yaml`、`posts`（含 `SUMMARY.md`、`posts/private/`）、`.gitignore` 与 `Justfile`。安装完成后自动执行 `git init`（相当于 `--repo`）；若同时显式指定 `--repo`，则按 `--repo` 的远程地址初始化并设置 `origin`。需要构建时另加 `--build`。
 - `--create <path>` 在源目录下创建文章：源目录按 `src/` → `posts/` → 默认 `src/` 探测（与构建一致）。路径必须是相对路径且不含 `.` / `..` 段，最后一级为文件名，未以 `.md` 结尾时自动补 `.md`，缺失父目录递归创建；对本次新建的每个目录（不含源目录本身）生成 `SUMMARY.md`，内容为 `---\ntitle: <目录名>\n---`（目录名与文章名使用同一规则：含 `-` 且出现过数字时取最后一个 `-` 之后的片段），已存在的 `SUMMARY.md` 不覆盖；目标文件已存在时打印告警但不覆盖，仍返回 0。新建文章模板为 `---\ntitle: <名称>\ncreate-time: <UTC 时间>\n---\n`：`<名称>` 取文件名（去扩展名），当名称含 `-` 且包含数字时取最后一个 `-` 之后的部分（用于去掉 `01-` 之类的排序前缀），正文留空、不再写入 `## 标题`。
 - `--new` 安装的示例文件包括工作目录根部的 `posts`（含各目录的 `SUMMARY.md` 与空的 `posts/private/`）、`camus.yaml`、`.gitignore`、`Justfile`，同名路径已存在则保持不动；`posts/private/` 每次都会确保存在（该行为与 `--copy` 不同，见 §8.2.2）。
@@ -177,6 +185,8 @@ Build Time: 2025-07-24 15:44:00 hash=<40 位 git hash>
 | `--open` 打开失败 / 目标不是合法 camus 项目 / 项目 ID 不存在 | 1 | `open_target` 返回 1（仅非 watch 模式退出） |
 | `--project --delete` 目标不存在或清单写入失败 | 1 | `projects::manage` 返回 1 |
 | `--delete` 未搭配 `--project` 或缺值 | 1 | `main.cpp` 参数校验 |
+| `--exclude` 未搭配 `--stats` 或缺值 | 1 | `main.cpp` 参数校验 |
+| `--stats` 目标不存在 / 内容目录缺失 / 目标被排除 | 1 | `stats::run` 返回 1 |
 | 致命错误（配置缺失、渲染失败、输出目录文件过多等） | 127 | `logging::fatal` → `std::exit(127)` |
 | 未捕获异常 | 127 | catch 中 `logging::fatal` 退出 |
 
@@ -210,6 +220,14 @@ camus --open 1             # 在 VS Code 打开 ID 为 1 的已记录项目
 camus --open "My Site"     # 在 VS Code 打开名称为 My Site 的已记录项目
 camus --update             # 检查并安装最新 release（有新版本时下载并执行安装命令）
 camus --update check       # 只检查最新 release 并输出下载链接（不下载、不安装）
+camus --stats              # 统计当前项目内容（文件 / 子文件夹 / 项目三个维度的表格）
+camus --stats posts        # 只统计 posts 目录
+camus --stats posts/novel  # 只统计某个子目录
+camus --stats posts/chapter-01.md  # 只统计单个文件
+camus --stats --exclude posts/draft  # 统计时排除指定目录
+camus --stats --exclude "posts/draft,posts/tmp"  # 排除多个（逗号分隔）
+camus --stats --exclude posts/a --exclude posts/b  # 排除多个（重复指定）
+camus --stats --build      # 先输出统计再构建站点
 ```
 
 ## 2.8 项目记录（`projects.json`）
@@ -241,3 +259,79 @@ camus --update check       # 只检查最新 release 并输出下载链接（不
 - 写入时机：`--open` 打开成功后写入；同一路径只保留一条记录（更新名称）；按 ID / 名称打开已记录项目时刷新名称。
 - 合法性判定：目录存在且包含 `camus.yaml` 即视为合法 camus 项目；不合法时 `--open` 打印错误并返回 1。
 - 持久性：清单文件持久于磁盘，进程重启后仍可列出；文件不存在或内容非法时视为空清单（读取失败打印错误）。
+
+## 2.9 内容统计（`--stats`）
+
+实现：`camus/src/stats.h`、`camus/src/stats.cpp`；文本指标由 `common/common/text/text.h` 提供（见 §10.9）。
+
+`camus --stats` 只读源文件、不写任何产物，输出「文件 / 子文件夹 / 项目」三个维度的统计表格。
+
+### 2.9.1 统计范围
+
+| 场景 | 范围根目录 | 说明 |
+|---|---|---|
+| `--stats`（无值） | `<workdir>/src`，不存在时取 `<workdir>/posts` | 与构建的内容目录探测规则一致（`src` 优先）；两者都不存在时打印 `stats failed: no content directory found (src/ or posts/)` 并返回 1 |
+| `--stats <目录>` | 该目录 | 只统计该目录子树 |
+| `--stats <文件>` | 该文件 | 目录维度为空，只输出文件行与项目汇总 |
+
+- 范围根之外的路径不受影响；`--stats` 的值可以是相对 `<workdir>` 的路径或绝对路径。
+- 目标不存在时打印 `stats failed: target not found path=<绝对路径>` 并返回 1。
+
+### 2.9.2 参与统计的文件
+
+- 计入文章的扩展名：`.md`、`.markdown`（大小写不敏感）。
+- `SUMMARY.md` 是目录元信息，**不计入文章与文本指标**，只用于取目录显示标题。
+- `AGENTS.md` 不计入统计。
+- 目录 `private`（`CAMUS_PRIVATE_DIR`）与 `.agents`（`CAMUS_AGENTS_DIR`）整体跳过，与构建的忽略规则一致；显式指定 `--stats .agents` 时，根目录本身不受该规则限制，其后代仍按规则跳过。
+- 符号链接跳过并打印 WARN（与内容目录树扫描一致，不跟随链接）。
+- `--exclude` 指定的文件或目录不参与统计：路径相对 `<workdir>` 或绝对路径；命中规则为「路径相同」或「位于排除目录之下」。目标本身被排除时打印 `stats failed: target is excluded path=<绝对路径>` 并返回 1。
+
+### 2.9.3 文本指标口径
+
+| 指标 | 口径 |
+|---|---|
+| 行数 `Lines` | 源文件去掉 YAML Front Matter 后的行数（按 `\n` 分隔，末尾无换行时不额外计空行） |
+| 字数 `Words` | `中文字数 + ceil((英文字数 + 数字) / 5)`，与站点统计页 `word_count` 的折算公式一致（`strings::estimate_effective_length`） |
+| 中文 `Chinese` | CJK 字符数量（U+4E00–U+9FFF、U+3400–U+4DBF） |
+| 英文 `English` | 英文字母数量（`A-Z`、`a-z`） |
+| 数字 `Digits` | 数字字符数量（`0-9`） |
+| 标点 `Punctuation` | 标点符号数量：Unicode 通用标点类（`P*`）常用区间，含 ASCII 标点、Latin-1 标点、通用标点、CJK 符号与标点、竖排表意标点与全角形式 |
+
+- 文本指标基于 **Markdown 解析后的可见文本**（`render::extract_markdown_text`）：去掉标题、列表、强调、链接等标记语法，只保留正文文字；**不含** Front Matter、HTML 注释、代码块与行内代码。因此标记符号不会被计入标点数量。
+- 目录与项目的汇总指标 = 子项指标之和（字数按文件先取整再累加）。
+
+### 2.9.4 输出表格
+
+先打印统计范围行 `Scope: <相对 workdir 的路径>`，随后依次打印：
+
+| 表格 | 列 | 含义 |
+|---|---|---|
+| `Files:` | `File` / `Lines` / `Words` / `Chinese` / `English` / `Digits` / `Punctuation` / `In Dir` / `In Project` | 每个文章一行；`In Dir` = 该文件占所在目录的字数比例，`In Project` = 占统计范围总数的字数比例 |
+| `Directories:` | `Directory` / `Title` / `Articles` / `Lines` / `Words` / `Chinese` / `English` / `Digits` / `Punctuation` / `In Project` | 每个子目录一行（`Title` 取 `SUMMARY.md` 的标题，缺省为目录名）；`In Project` = 占统计范围总数的字数比例 |
+| `Summary:` | `Project` / `Dirs` / `Articles` / `Lines` / `Words` / `Chinese` / `English` / `Digits` / `Punctuation` | 统计范围汇总一行；`Project` 为工作目录名，`Dirs` 为子目录数量 |
+
+- 比例以「字数」为基准，保留一位小数（`12.3%`）；分母为 0 时显示 `-`。
+- 文件与目录按路径排序，输出稳定可复现。
+- 表格使用 `table::print`（按显示宽度对齐，中文按 2 列计算，见 §10.10）。
+
+示例（`camus --stats -w example`）：
+
+```text
+Scope: posts
+
+Files:
+File                              Lines  Words  Chinese  English  Digits  Punctuation  In Dir  In Project
+----------------------------------------------------------------------------------------------
+posts/introduction/list.md        9      15     0        75       0       6            1.7%    0.6%
+posts/introduction/M/Man of ...   12     407    352      262      10      62           78.6%   17.3%
+
+Directories:
+Directory          Title               Articles  Lines  Words  Chinese  English  Digits  Punctuation  In Project
+---------------------------------------------------------------------------------------------------------
+posts/introduction  Well-known musicals  4         38     880    352      2501     129     191          37.4%
+
+Summary:
+Project  Dirs  Articles  Lines  Words  Chinese  English  Digits  Punctuation
+-----------------------------------------------------------------------------
+example  4     7         164    2350   352      9800     171     502
+```

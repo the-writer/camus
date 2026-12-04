@@ -861,7 +861,14 @@ namespace cmdline
 			bool set(const std::string &value)
 			{
 				try {
-					actual = read(value);
+					// 可重复的选项（adds / add_pairs）累加取值，用逗号连接，
+					// 这样 --exclude a --exclude b 与 --exclude a,b 等价。
+					if (this->can_multiple && has) {
+						const std::string joined = detail::lexical_cast<std::string>(actual) + "," + value;
+						actual = read(joined);
+					} else {
+						actual = read(value);
+					}
 					has = true;
 				} catch (const std::exception &e) {
 					return false;
