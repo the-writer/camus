@@ -141,16 +141,16 @@
             "menu.allTime": "全部时间",
             "menu.allTags": "全部标签",
             "stats.totalWords": "总字数",
-            "stats.articles": "文章数",
+            "stats.articles": "章节数",
             "stats.days": "总创作天数",
             "stats.readTime": "总阅读时长",
             "unit.days": "天",
             "unit.minutes": "分钟",
             "stats.trend": "年度趋势",
-            "stats.metricArticles": "文章数量",
+            "stats.metricArticles": "章节数量",
             "stats.metricWords": "文字数量",
             "stats.switchAria": "切换统计指标",
-            "stats.chartAria": "年度文章数折线图",
+            "stats.chartAria": "年度章节数折线图",
             "stats.noData": "暂无数据",
             "stats.distribution": "年度分布",
             "table.year": "年份",
@@ -1315,7 +1315,7 @@
 
     window.addEventListener("resize", clampBookSubtitle);
 
-    // ── 复制当前文章链接 ──
+    // ── 复制当前章节链接 ──
     // Meta 行日期：默认只显示日期，点击切换为完整日期时间（再次点击恢复）。
     document.querySelectorAll(".tm-meta-date").forEach(function (el) {
         el.addEventListener("click", function () {
