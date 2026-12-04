@@ -59,7 +59,7 @@ mkdir my-site && cd my-site
 | `camus -W` | Watch for changes and serve locally (implies build) |
 | `camus -D --build` | Dry run: parse and render without writing files |
 | `camus --check` | Validate configuration, assets, PDF settings and run a dry build, then print tables of the rendered output and the current output directory |
-| `camus --stats [path]` | Report content statistics (lines, words, Chinese/English characters, punctuation and shares) per file, per subdirectory and per project; scope to a file or directory with a value, and skip content with `--exclude` |
+| `camus --stats [path]` | Report content statistics (lines, Chinese/English characters, digits and punctuation combined, and shares) as an overview table plus an indented content tree; scope to a file or directory with a value, and skip content with `--exclude` |
 | `camus --update` | Check the latest GitHub release and download and install it |
 | `camus --update check` | Only check the latest GitHub release and print the download link (no download/install) |
 | `camus --new <dir>` | Create a site directory and install example files (including AI skills) |

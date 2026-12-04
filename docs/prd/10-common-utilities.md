@@ -149,6 +149,7 @@
 | `std::string strip_front_matter(content)` | 去掉开头 `---` … `---` 的 YAML Front Matter，返回正文；没有 Front Matter 或没有结束标记时原样返回 |
 | `metrics count_text(content)` | 统计纯文本：按 UTF-8 解码后逐字符分类计数，`words` 由 `chinese + ceil((english + digits) / 5)` 得出；不统计行数 |
 | `metrics count_markdown(content)` | 统计 Markdown 正文：`lines` 为去掉 Front Matter 后的源文件行数，其余指标基于 `render::extract_markdown_text` 的可见文本 |
+| `uint64_t symbol_count(metrics)` | 数字与标点合计（`digits + punctuation`）：统计表格中作为同一个指标「符号」展示 |
 
 `metrics` 字段：
 

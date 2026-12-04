@@ -23,19 +23,40 @@ namespace camus::stats
 		constexpr const char *IGNORED_DIRS[] = {CAMUS_PRIVATE_DIR, CAMUS_AGENTS_DIR};
 		// 计入文章的 Markdown 扩展名。
 		constexpr const char *MARKDOWN_EXTENSIONS[] = {".md", ".markdown"};
+		// 名称缩进单位：每层目录在名称前追加的空格数。
+		constexpr size_t INDENT_SPACES = 2;
+		// 汇总行的名称。
+		constexpr const char *TOTAL_NAME = "Total";
 
-		struct file_stat {
-			std::filesystem::path path; // 相对工作目录的路径
-			text::metrics m;			// 文本指标
+		// 内容统计表的列名。
+		const std::vector<std::string> CONTENT_HEADERS = {
+			"Name",
+			"Lines",
+			"Chinese",
+			"English",
+			"Symbols",
+			"In Scope",
 		};
 
-		struct dir_stat {
-			std::filesystem::path path;		// 相对工作目录的路径
-			std::string name;				// 显示名（SUMMARY 标题，缺省为目录名）
-			text::metrics m;				// 汇总指标（直属文件 + 全部子目录）
-			uint64_t articles = 0;			// 文章数量
-			std::vector<file_stat> files;	// 直属文章
-			std::vector<dir_stat> children; // 子目录
+		// 概览统计表的列名。
+		const std::vector<std::string> OVERVIEW_HEADERS = {
+			"Project",
+			"Dirs",
+			"Articles",
+			"Lines",
+			"Words",
+			"Chinese",
+			"English",
+			"Symbols",
+		};
+
+		// 统计树节点：目录（含子树汇总）或文章
+		struct node {
+			std::string name;		// 显示名
+			bool directory = false; // 是否为目录
+			uint64_t articles = 0;	// 文章数量（目录为子树合计）
+			text::metrics metrics;	// 文本指标（目录为子树合计）
+			std::vector<node> children;
 		};
 
 		bool is_ignored_dir(const std::string &name)
@@ -107,7 +128,31 @@ namespace camus::stats
 			return pos == std::string::npos ? path : path.substr(pos + 1);
 		}
 
-		// 读取目录 SUMMARY.md 的标题：Front Matter 的 title 优先，其次正文首个一级标题
+		// 读取 Front Matter 的 title 字段；没有 Front Matter 或没有 title 时返回空串
+		std::string front_matter_title(const std::string &content)
+		{
+			const std::vector<std::string> lines = strings::split(content, "\n");
+			if (lines.empty() || strings::trim_space(lines.front()) != "---") {
+				return "";
+			}
+
+			for (size_t i = 1; i < lines.size(); i++) {
+				const std::string line = strings::trim_space(lines[i]);
+				if (line == "---") {
+					break;
+				}
+
+				const auto [left, right] = strings::split_pair(line, ":", true);
+				if (left == "title") {
+					return right;
+				}
+			}
+
+			return "";
+		}
+
+		// 目录显示名：SUMMARY.md 的 Front Matter title 优先，其次正文首个一级标题，
+		// 都没有时回退目录名。
 		std::string summary_title(const std::filesystem::path &path)
 		{
 			const std::string raw = filesystem::read_file(path.string(), true);
@@ -115,77 +160,59 @@ namespace camus::stats
 				return "";
 			}
 
-			const std::vector<std::string> lines = strings::split(raw, "\n");
-			size_t body_start = 0;
-			std::string title;
-
-			if (!lines.empty() && strings::trim_space(lines.front()) == "---") {
-				size_t end = 0;
-				for (size_t i = 1; i < lines.size(); i++) {
-					if (strings::trim_space(lines[i]) == "---") {
-						end = i;
-						break;
-					}
-				}
-
-				if (end > 0) {
-					const std::vector<std::string> front(
-						lines.begin() + 1,
-						lines.begin() + static_cast<std::ptrdiff_t>(end)
-					);
-					for (const auto &line : front) {
-						const auto [left, right] = strings::split_pair(line, ":", true);
-						if (left == "title") {
-							title = right;
-							break;
-						}
-					}
-
-					body_start = end + 1;
-				}
-			}
-
-			if (!title.empty()) {
+			if (const std::string title = front_matter_title(raw); !title.empty()) {
 				return title;
 			}
 
-			for (size_t i = body_start; i < lines.size(); i++) {
-				const std::string line = strings::trim_space(lines[i]);
-				if (line.starts_with("# ")) {
-					return strings::trim_space(line.substr(2));
+			for (const std::string &line : strings::split(raw, "\n")) {
+				const std::string text = strings::trim_space(line);
+				if (text.starts_with("# ")) {
+					return strings::trim_space(text.substr(2));
 				}
 			}
 
 			return "";
 		}
 
-		file_stat scan_file(const std::filesystem::path &path, const std::filesystem::path &relative)
+		// 文章显示名：Front Matter 的 title 优先，缺省回退文件名（不含扩展名）。
+		std::string article_title(const std::string &content, const std::filesystem::path &path)
 		{
-			file_stat file;
-			file.path = relative;
+			if (const std::string title = front_matter_title(content); !title.empty()) {
+				return title;
+			}
 
-			// 不裁剪内容：行数按源文件的实际行数统计
+			return path.filename().stem().string();
+		}
+
+		// 读取文件内容并统计指标
+		node scan_file(const std::filesystem::path &path)
+		{
+			node item;
+			item.directory = false;
+			item.articles = 1;
+
 			std::ifstream stream(path, std::ios::binary);
 			if (!stream.is_open()) {
 				logging::warn("failed to read file path={}", path.string());
-				return file;
+				return item;
 			}
 
 			std::stringstream buffer;
 			buffer << stream.rdbuf();
-			file.m = text::count_markdown(buffer.str());
+			const std::string content = buffer.str();
 
-			return file;
+			item.name = article_title(content, path);
+			item.metrics = text::count_markdown(content);
+
+			return item;
 		}
 
-		dir_stat scan_directory(
-			const std::filesystem::path &directory, const std::filesystem::path &relative,
-			const std::vector<std::filesystem::path> &excludes
-		)
+		// 扫描目录：子节点目录优先，组内按路径升序
+		node scan_directory(const std::filesystem::path &directory, const std::vector<std::filesystem::path> &excludes)
 		{
-			dir_stat node;
-			node.path = relative;
-			node.name = directory.filename().string();
+			node item;
+			item.directory = true;
+			item.name = directory.filename().string();
 
 			std::vector<std::filesystem::path> entries;
 			for (const auto &entry : std::filesystem::directory_iterator(directory)) {
@@ -194,6 +221,9 @@ namespace camus::stats
 
 			// directory_iterator 顺序未定义，排序保证输出稳定
 			std::ranges::sort(entries);
+
+			std::vector<std::filesystem::path> directories;
+			std::vector<std::filesystem::path> files;
 
 			for (const auto &entry : entries) {
 				if (std::filesystem::is_symlink(entry)) {
@@ -211,17 +241,13 @@ namespace camus::stats
 						continue;
 					}
 
-					dir_stat child = scan_directory(entry, relative / filename, excludes);
-					node.m += child.m;
-					node.articles += child.articles;
-					node.children.push_back(std::move(child));
+					directories.push_back(entry);
 				} else if (std::filesystem::is_regular_file(entry)) {
 					const std::string filename = entry.filename().string();
-					// SUMMARY.md 是目录元信息，只用于展示目录标题，不计入文章统计
+					// SUMMARY.md 是目录元信息，只用于取目录标题，不计入文章统计
 					if (filename == CAMUS_SUMMARY_NAME) {
-						const std::string title = summary_title(entry);
-						if (!title.empty()) {
-							node.name = title;
+						if (const std::string title = summary_title(entry); !title.empty()) {
+							item.name = title;
 						}
 
 						continue;
@@ -235,24 +261,59 @@ namespace camus::stats
 						continue;
 					}
 
-					file_stat file = scan_file(entry, relative / filename);
-					node.m += file.m;
-					node.articles++;
-					node.files.push_back(std::move(file));
+					files.push_back(entry);
 				}
 			}
 
-			return node;
+			for (const auto &path : directories) {
+				node child = scan_directory(path, excludes);
+				item.metrics += child.metrics;
+				item.articles += child.articles;
+				item.children.push_back(std::move(child));
+			}
+
+			for (const auto &path : files) {
+				node child = scan_file(path);
+				item.metrics += child.metrics;
+				item.articles += child.articles;
+				item.children.push_back(std::move(child));
+			}
+
+			return item;
 		}
 
-		uint64_t count_dirs(const dir_stat &dir)
+		// 子目录数量（不含自身）
+		uint64_t count_dirs(const node &item)
 		{
 			uint64_t total = 0;
-			for (const auto &child : dir.children) {
-				total += 1 + count_dirs(child);
+			for (const auto &child : item.children) {
+				if (child.directory) {
+					total += 1 + count_dirs(child);
+				}
 			}
 
 			return total;
+		}
+
+		// 统计树节点转展示行
+		row to_row(const node &item, const size_t depth)
+		{
+			return {
+				.depth = depth,
+				.name = item.name,
+				.directory = item.directory,
+				.articles = item.articles,
+				.metrics = item.metrics,
+			};
+		}
+
+		// 统计树展开为展示行（按层级缩进）
+		void flatten(const node &item, const size_t depth, std::vector<row> &rows)
+		{
+			for (const auto &child : item.children) {
+				rows.push_back(to_row(child, depth));
+				flatten(child, depth + 1, rows);
+			}
 		}
 
 		std::string percent(const uint64_t value, const uint64_t total)
@@ -264,51 +325,28 @@ namespace camus::stats
 			return std::format("{:.1f}%", static_cast<double>(value) * 100.0 / static_cast<double>(total));
 		}
 
-		std::vector<std::string> metrics_row(const text::metrics &m)
+		// 可见字符总数（中文 + 英文 + 符号），占比以该值为基准
+		uint64_t character_count(const text::metrics &m)
+		{
+			return m.chinese + m.english + text::symbol_count(m);
+		}
+
+		// 指标的表格单元（行数 / 中文 / 英文 / 符号）
+		std::vector<std::string> metric_cells(const text::metrics &m)
 		{
 			return {
 				std::to_string(m.lines),
-				std::to_string(m.words),
 				std::to_string(m.chinese),
 				std::to_string(m.english),
-				std::to_string(m.digits),
-				std::to_string(m.punctuation),
+				std::to_string(text::symbol_count(m)),
 			};
-		}
-
-		void collect_file_rows(const dir_stat &dir, const dir_stat &root, std::vector<std::vector<std::string>> &rows)
-		{
-			for (const auto &file : dir.files) {
-				std::vector<std::string> row{file.path.generic_string()};
-				const std::vector<std::string> values = metrics_row(file.m);
-				row.insert(row.end(), values.begin(), values.end());
-				row.push_back(percent(file.m.words, dir.m.words));
-				row.push_back(percent(file.m.words, root.m.words));
-				rows.push_back(std::move(row));
-			}
-
-			for (const auto &child : dir.children) {
-				collect_file_rows(child, root, rows);
-			}
-		}
-
-		void collect_dir_rows(const dir_stat &dir, const dir_stat &root, std::vector<std::vector<std::string>> &rows)
-		{
-			for (const auto &child : dir.children) {
-				std::vector<std::string> row{child.path.generic_string(), child.name, std::to_string(child.articles)};
-				const std::vector<std::string> values = metrics_row(child.m);
-				row.insert(row.end(), values.begin(), values.end());
-				row.push_back(percent(child.m.words, root.m.words));
-				rows.push_back(std::move(row));
-			}
-
-			for (const auto &child : dir.children) {
-				collect_dir_rows(child, root, rows);
-			}
 		}
 	} // namespace
 
-	int run(const std::filesystem::path &workdir, const std::string &target, const std::vector<std::string> &excludes)
+	bool collect(
+		const std::filesystem::path &workdir, const std::string &target, const std::vector<std::string> &excludes,
+		report &result, std::string &error
+	)
 	{
 		std::vector<std::filesystem::path> exclude_paths;
 		for (const auto &item : excludes) {
@@ -332,79 +370,139 @@ namespace camus::stats
 			} else if (std::filesystem::is_directory(workdir / "posts")) {
 				scope = workdir / "posts";
 			} else {
-				std::cerr << "stats failed: no content directory found (src/ or posts/)" << std::endl;
-				return 1;
+				error = "no content directory found (src/ or posts/)";
+				return false;
 			}
-
-			scope = scope.lexically_normal();
 		} else {
 			std::filesystem::path path(target);
 			scope = path.is_absolute() ? path : workdir / path;
-			scope = scope.lexically_normal();
 
 			if (!std::filesystem::exists(scope)) {
-				std::cerr << "stats failed: target not found path=" << scope.string() << std::endl;
-				return 1;
+				error = "target not found path=" + scope.string();
+				return false;
 			}
 		}
 
+		scope = scope.lexically_normal();
+
 		if (is_excluded(scope, exclude_paths)) {
-			std::cerr << "stats failed: target is excluded path=" << scope.string() << std::endl;
+			error = "target is excluded path=" + scope.string();
+			return false;
+		}
+
+		result = report{};
+		result.scope = display_path(workdir, scope);
+		result.project = project_name_of(workdir);
+
+		if (std::filesystem::is_directory(scope)) {
+			const node root = scan_directory(scope, exclude_paths);
+			result.dirs = count_dirs(root);
+			result.articles = root.articles;
+			result.metrics = root.metrics;
+			flatten(root, 0, result.rows);
+		} else {
+			// 单文件统计：只有该文件一行
+			const node item = scan_file(scope);
+			result.rows.push_back(to_row(item, 0));
+			result.articles = item.articles;
+			result.metrics = item.metrics;
+		}
+
+		return true;
+	}
+
+	int run(const std::filesystem::path &workdir, const std::string &target, const std::vector<std::string> &excludes)
+	{
+		report result;
+		std::string error;
+		if (!collect(workdir, target, excludes, result, error)) {
+			std::cerr << "stats failed: " << error << std::endl;
 			return 1;
 		}
 
-		dir_stat root;
-		const std::string scope_display = display_path(workdir, scope);
-		if (std::filesystem::is_directory(scope)) {
-			root = scan_directory(scope, std::filesystem::path(scope_display), exclude_paths);
-		} else {
-			// 单文件统计：目录维度为空，文件维度只有该文件
-			root.path = scope_display;
-			root.name = scope.filename().string();
-			root.files.push_back(scan_file(scope, root.path));
-			root.m = root.files.front().m;
-			root.articles = 1;
-		}
+		std::cout << '\n' << strings::coloring_bright_yellow("Scope:") << ' ' << result.scope << std::endl;
 
-		const std::string project_name = project_name_of(workdir);
-		std::cout << '\n' << strings::coloring_bright_yellow("Scope:") << ' ' << scope_display << std::endl;
-
-		std::vector<std::vector<std::string>> file_rows;
-		collect_file_rows(root, root, file_rows);
 		table::print(
-			"Files:",
-			{"File", "Lines", "Words", "Chinese", "English", "Digits", "Punctuation", "In Dir", "In Project"},
-			file_rows
+			"Overview",
+			OVERVIEW_HEADERS,
+			{{result.project,
+			  std::to_string(result.dirs),
+			  std::to_string(result.articles),
+			  std::to_string(result.metrics.lines),
+			  std::to_string(result.metrics.words),
+			  std::to_string(result.metrics.chinese),
+			  std::to_string(result.metrics.english),
+			  std::to_string(text::symbol_count(result.metrics))}}
 		);
 
-		std::vector<std::vector<std::string>> dir_rows;
-		collect_dir_rows(root, root, dir_rows);
-		if (!dir_rows.empty()) {
-			table::print(
-				"Directories:",
-				{"Directory",
-				 "Title",
-				 "Articles",
-				 "Lines",
-				 "Words",
-				 "Chinese",
-				 "English",
-				 "Digits",
-				 "Punctuation",
-				 "In Project"},
-				dir_rows
-			);
+		const uint64_t total = character_count(result.metrics);
+		std::vector<std::vector<std::string>> rows;
+		rows.reserve(result.rows.size() + 1);
+		for (const auto &item : result.rows) {
+			std::vector<std::string> cells{std::string(item.depth * INDENT_SPACES, ' ') + item.name};
+			const std::vector<std::string> values = metric_cells(item.metrics);
+			cells.insert(cells.end(), values.begin(), values.end());
+			cells.push_back(percent(character_count(item.metrics), total));
+			rows.push_back(std::move(cells));
 		}
 
-		std::vector<std::string> summary{project_name, std::to_string(count_dirs(root)), std::to_string(root.articles)};
-		const std::vector<std::string> values = metrics_row(root.m);
-		summary.insert(summary.end(), values.begin(), values.end());
-		table::print(
-			"Summary:",
-			{"Project", "Dirs", "Articles", "Lines", "Words", "Chinese", "English", "Digits", "Punctuation"},
-			{summary}
-		);
+		// 汇总行：统计范围的合计
+		{
+			std::vector<std::string> cells{TOTAL_NAME};
+			const std::vector<std::string> values = metric_cells(result.metrics);
+			cells.insert(cells.end(), values.begin(), values.end());
+			cells.push_back(percent(total, total));
+			rows.push_back(std::move(cells));
+		}
+
+		table::print("Contents", CONTENT_HEADERS, rows);
 
 		return 0;
+	}
+
+	nlohmann::json to_json(const report &result)
+	{
+		const uint64_t total = character_count(result.metrics);
+
+		nlohmann::json rows = nlohmann::json::array();
+		for (const auto &item : result.rows) {
+			rows.push_back({
+				{"depth", item.depth},
+				{"name", item.name},
+				{"directory", item.directory},
+				{"articles", item.articles},
+				{"lines", item.metrics.lines},
+				{"chinese", item.metrics.chinese},
+				{"english", item.metrics.english},
+				{"symbols", text::symbol_count(item.metrics)},
+				{"ratio", percent(character_count(item.metrics), total)},
+			});
+		}
+
+		nlohmann::json json;
+		json["ok"] = true;
+		json["scope"] = result.scope;
+		json["project"] = result.project;
+		json["overview"] = {
+			{"dirs", result.dirs},
+			{"articles", result.articles},
+			{"lines", result.metrics.lines},
+			{"words", result.metrics.words},
+			{"chinese", result.metrics.chinese},
+			{"english", result.metrics.english},
+			{"symbols", text::symbol_count(result.metrics)},
+		};
+		json["headers"] = CONTENT_HEADERS;
+		json["rows"] = rows;
+		json["total"] = {
+			{"name", TOTAL_NAME},
+			{"lines", result.metrics.lines},
+			{"chinese", result.metrics.chinese},
+			{"english", result.metrics.english},
+			{"symbols", text::symbol_count(result.metrics)},
+			{"ratio", percent(total, total)},
+		};
+
+		return json;
 	}
 } // namespace camus::stats

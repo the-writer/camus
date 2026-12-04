@@ -27,6 +27,12 @@ namespace text
 		}
 	};
 
+	// 数字与标点合计：统计表格中作为同一个指标展示
+	inline uint64_t symbol_count(const metrics &m)
+	{
+		return m.digits + m.punctuation;
+	}
+
 	// 去掉开头的 YAML Front Matter，返回正文内容；没有 Front Matter 时原样返回
 	std::string strip_front_matter(const std::string &content);
 	// 统计纯文本内容（不统计行数）

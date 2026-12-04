@@ -33,7 +33,7 @@ camus [选项] [--workdir <目录>]
 |  | `--open` | 可选值：`project`（默认）/`runtime`/`<项目 ID>`/`<项目名>` | 只打开目录，不触发构建：`project` 用 VS Code 打开工作目录（要求工作目录是合法 camus 项目，即含 `camus.yaml`；打开成功后把项目路径与项目名记录到 `<运行期目录>/projects.json`），`runtime` 用系统文件管理器打开运行期目录（安装包写入主题与资源的目录，目录不存在时不会自动创建，直接报错返回 1），`<项目 ID>`（纯数字）或 `<项目名>` 打开已记录项目（数字未命中时报错返回 1）；其它未知值打印 WARN 并按 `project` 处理。与 `--build` 同用时构建成功后再打开 | `main.cpp`、`open.cpp` |
 |  | `--project` | 无 | 列出已记录项目的表格（ID / 名称 / 路径），数据来自 `<运行期目录>/projects.json`；不触发构建 | `main.cpp`、`projects.cpp` |
 |  | `--delete` | 字符串（ID 或名称） | 仅配合 `--project`：删除对应记录（ID 为纯数字时按 ID 匹配，否则按名称匹配），删除后打印最新表格；未搭配 `--project` 或缺值时打印错误并返回 1 | `main.cpp`、`projects.cpp` |
-|  | `--stats` | 可选值：文件或目录路径 | 统计项目内容的规模并按「文件 / 子文件夹 / 项目」三个维度输出表格（见 §2.9）：无值时统计整个项目的内容目录（`src/` 优先，其次 `posts/`），有值时只统计指定的文件或目录；不触发构建，除非同时指定 `--build`（此时先输出统计再构建） | `main.cpp`、`stats.cpp` |
+|  | `--stats` | 可选值：文件或目录路径 | 统计项目内容的规模并输出「Overview / Contents」两张表格（见 §2.9）：内容统计把目录与文章合并为一张按层级缩进的树表；无值时统计整个项目的内容目录（`src/` 优先，其次 `posts/`），有值时只统计指定的文件或目录；不触发构建，除非同时指定 `--build`（此时先输出统计再构建） | `main.cpp`、`stats.cpp` |
 |  | `--exclude` | 字符串（文件或目录路径，可重复或用逗号分隔） | 仅配合 `--stats`：统计时排除指定的文件或目录（路径相对工作目录或绝对路径）；未搭配 `--stats` 或缺值时打印错误并返回 1 | `main.cpp`、`stats.cpp` |
 | `-w` | `--workdir` | 目录字符串，默认 `.` | 工作目录 | `main.cpp:14` |
 
@@ -104,7 +104,7 @@ flowchart TD
     CR -->|否| ST{--stats?}
     NEW -->|失败| CF2[返回 1]
     NEW -->|成功| ST
-    ST -->|是| STAT[stats::run: 统计文件/子文件夹/项目三个维度并打印表格]
+    ST -->|是| STAT[stats::run: 采集内容统计并打印 Overview 与 Contents 表格]
     STAT -->|失败| CF3[返回 1]
     STAT -->|成功| GATE
     GATE{--build / -W / --check?}
@@ -220,7 +220,7 @@ camus --open 1             # 在 VS Code 打开 ID 为 1 的已记录项目
 camus --open "My Site"     # 在 VS Code 打开名称为 My Site 的已记录项目
 camus --update             # 检查并安装最新 release（有新版本时下载并执行安装命令）
 camus --update check       # 只检查最新 release 并输出下载链接（不下载、不安装）
-camus --stats              # 统计当前项目内容（文件 / 子文件夹 / 项目三个维度的表格）
+camus --stats              # 统计当前项目内容（Overview + Contents 两张表格）
 camus --stats posts        # 只统计 posts 目录
 camus --stats posts/novel  # 只统计某个子目录
 camus --stats posts/chapter-01.md  # 只统计单个文件
@@ -264,7 +264,15 @@ camus --stats --build      # 先输出统计再构建站点
 
 实现：`camus/src/stats.h`、`camus/src/stats.cpp`；文本指标由 `common/common/text/text.h` 提供（见 §10.9）。
 
-`camus --stats` 只读源文件、不写任何产物，输出「文件 / 子文件夹 / 项目」三个维度的统计表格。
+`camus --stats` 只读源文件、不写任何产物，输出「Overview / Contents」两张表格：Overview 给出项目级合计，Contents 把目录与文章合并为一张按层级缩进的树表。
+
+对外接口（`camus/src/stats.h`）：
+
+| 签名 | 行为 |
+|---|---|
+| `bool collect(workdir, target, excludes, report &result, std::string &error)` | 采集统计结果（不打印）；成功返回 true，失败时 `error` 给出原因 |
+| `int run(workdir, target, excludes)` | 采集并打印统计表格；成功返回 0，失败打印 `stats failed: <原因>` 并返回 1 |
+| `nlohmann::json to_json(const report &result)` | 把统计结果序列化为 JSON（控制面板 `/__camus/stats` 接口使用，见 §7.5） |
 
 ### 2.9.1 统计范围
 
@@ -272,7 +280,7 @@ camus --stats --build      # 先输出统计再构建站点
 |---|---|---|
 | `--stats`（无值） | `<workdir>/src`，不存在时取 `<workdir>/posts` | 与构建的内容目录探测规则一致（`src` 优先）；两者都不存在时打印 `stats failed: no content directory found (src/ or posts/)` 并返回 1 |
 | `--stats <目录>` | 该目录 | 只统计该目录子树 |
-| `--stats <文件>` | 该文件 | 目录维度为空，只输出文件行与项目汇总 |
+| `--stats <文件>` | 该文件 | Contents 只有该文件一行 |
 
 - 范围根之外的路径不受影响；`--stats` 的值可以是相对 `<workdir>` 的路径或绝对路径。
 - 目标不存在时打印 `stats failed: target not found path=<绝对路径>` 并返回 1。
@@ -291,27 +299,25 @@ camus --stats --build      # 先输出统计再构建站点
 | 指标 | 口径 |
 |---|---|
 | 行数 `Lines` | 源文件去掉 YAML Front Matter 后的行数（按 `\n` 分隔，末尾无换行时不额外计空行） |
-| 字数 `Words` | `中文字数 + ceil((英文字数 + 数字) / 5)`，与站点统计页 `word_count` 的折算公式一致（`strings::estimate_effective_length`） |
+| 字数 `Words` | `中文字数 + ceil((英文字数 + 数字) / 5)`，与站点统计页 `word_count` 的折算公式一致（`strings::estimate_effective_length`）；只在 Overview 中给出 |
 | 中文 `Chinese` | CJK 字符数量（U+4E00–U+9FFF、U+3400–U+4DBF） |
 | 英文 `English` | 英文字母数量（`A-Z`、`a-z`） |
-| 数字 `Digits` | 数字字符数量（`0-9`） |
-| 标点 `Punctuation` | 标点符号数量：Unicode 通用标点类（`P*`）常用区间，含 ASCII 标点、Latin-1 标点、通用标点、CJK 符号与标点、竖排表意标点与全角形式 |
+| 符号 `Symbols` | 数字与标点合计：数字字符数量（`0-9`）+ 标点符号数量（Unicode 通用标点类 `P*` 常用区间，含 ASCII 标点、Latin-1 标点、通用标点、CJK 符号与标点、竖排表意标点与全角形式）；由 `text::symbol_count` 给出 |
 
 - 文本指标基于 **Markdown 解析后的可见文本**（`render::extract_markdown_text`）：去掉标题、列表、强调、链接等标记语法，只保留正文文字；**不含** Front Matter、HTML 注释、代码块与行内代码。因此标记符号不会被计入标点数量。
 - 目录与项目的汇总指标 = 子项指标之和（字数按文件先取整再累加）。
 
 ### 2.9.4 输出表格
 
-先打印统计范围行 `Scope: <相对 workdir 的路径>`，随后依次打印：
+先打印统计范围行 `Scope: <相对 workdir 的路径>`，随后依次打印两张表格：
 
 | 表格 | 列 | 含义 |
 |---|---|---|
-| `Files:` | `File` / `Lines` / `Words` / `Chinese` / `English` / `Digits` / `Punctuation` / `In Dir` / `In Project` | 每个文章一行；`In Dir` = 该文件占所在目录的字数比例，`In Project` = 占统计范围总数的字数比例 |
-| `Directories:` | `Directory` / `Title` / `Articles` / `Lines` / `Words` / `Chinese` / `English` / `Digits` / `Punctuation` / `In Project` | 每个子目录一行（`Title` 取 `SUMMARY.md` 的标题，缺省为目录名）；`In Project` = 占统计范围总数的字数比例 |
-| `Summary:` | `Project` / `Dirs` / `Articles` / `Lines` / `Words` / `Chinese` / `English` / `Digits` / `Punctuation` | 统计范围汇总一行；`Project` 为工作目录名，`Dirs` 为子目录数量 |
+| `Overview` | `Project` / `Dirs` / `Articles` / `Lines` / `Words` / `Chinese` / `English` / `Symbols` | 统计范围汇总一行；`Project` 为工作目录名，`Dirs` 为子目录数量，`Articles` 为文章总数 |
+| `Contents` | `Name` / `Lines` / `Chinese` / `English` / `Symbols` / `In Scope` | 目录与文章合并为一张树表：目录优先、同级按路径升序；`In Scope` = 该行可见字符数（中文 + 英文 + 符号）占统计范围总量的比例，保留一位小数（`12.3%`），分母为 0 时显示 `-`；表尾的 `Total` 行为统计范围合计 |
 
-- 比例以「字数」为基准，保留一位小数（`12.3%`）；分母为 0 时显示 `-`。
-- 文件与目录按路径排序，输出稳定可复现。
+- 内容统计表**不显示原始文件名与路径**：目录行显示 `SUMMARY.md` 的标题（Front Matter `title` 优先，其次正文首个一级标题，缺省为目录名），文章行显示文章 Front Matter 的 `title`（缺省为文件名，不含扩展名）。
+- 表格按层级自动缩进：每层目录在名称前追加 2 个空格（`INDENT_SPACES`），首层不缩进。
 - 表格使用 `table::print`（按显示宽度对齐，中文按 2 列计算，见 §10.10）。
 
 示例（`camus --stats -w example`）：
@@ -319,19 +325,24 @@ camus --stats --build      # 先输出统计再构建站点
 ```text
 Scope: posts
 
-Files:
-File                              Lines  Words  Chinese  English  Digits  Punctuation  In Dir  In Project
-----------------------------------------------------------------------------------------------
-posts/introduction/list.md        9      15     0        75       0       6            1.7%    0.6%
-posts/introduction/M/Man of ...   12     407    352      262      10      62           78.6%   17.3%
+Overview
+Project  Dirs  Articles  Lines  Words  Chinese  English  Symbols
+----------------------------------------------------------------
+example  4     7         164    2350   352      9800     673
 
-Directories:
-Directory          Title               Articles  Lines  Words  Chinese  English  Digits  Punctuation  In Project
----------------------------------------------------------------------------------------------------------
-posts/introduction  Well-known musicals  4         38     880    352      2501     129     191          37.4%
-
-Summary:
-Project  Dirs  Articles  Lines  Words  Chinese  English  Digits  Punctuation
------------------------------------------------------------------------------
-example  4     7         164    2350   352      9800     171     502
+Contents
+Name                                         Lines  Chinese  English  Symbols  In Scope
+---------------------------------------------------------------------------------------
+Don Juan                                     106    0        1096     37       10.5%
+  Changer                                    106    0        1096     37       10.5%
+Well-known musicals                          38     352      2501     320      29.3%
+  M                                          18     352      794      114      11.6%
+    堂吉诃德                                 12     352      262      72       6.3%
+    Mozart!                                  6      0        532      42       5.3%
+  P                                          11     0        1632     200      16.9%
+    The Phantom of the Opera (1986 musical)  11     0        1632     200      16.9%
+  Mozart!                                    9      0        75       6        0.7%
+Comparisons with opera                       10     0        2748     151      26.8%
+Definitions and scope                        10     0        3455     165      33.4%
+Total                                        164    352      9800     673      100.0%
 ```
