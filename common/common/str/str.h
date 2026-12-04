@@ -57,6 +57,8 @@ namespace strings
 	std::string coloring_white(const std::string &t);
 	std::string coloring_bright_white(const std::string &t);
 	std::string coloring_simple(const std::string &t);
+	// 解码一个 UTF-8 字符：返回码点并写入字符长度；非法字节按单字节跳过（返回 0xFFFD，长度 1）
+	uint32_t utf8_decode(const std::string &str, const size_t index, size_t &length);
 	// 获取字符串长度
 	size_t get_display_width(const std::string &str);
 	// 左对齐填充到指定长度

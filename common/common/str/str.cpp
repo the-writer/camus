@@ -103,8 +103,7 @@ namespace strings
 			error::panic("failed to create sha1 context");
 		}
 
-		if (EVP_DigestInit_ex(ctx, EVP_sha1(), nullptr) != 1 ||
-			EVP_DigestUpdate(ctx, data.data(), data.size()) != 1 ||
+		if (EVP_DigestInit_ex(ctx, EVP_sha1(), nullptr) != 1 || EVP_DigestUpdate(ctx, data.data(), data.size()) != 1 ||
 			EVP_DigestFinal_ex(ctx, digest, &digest_length) != 1) {
 			EVP_MD_CTX_free(ctx);
 			error::panic("failed to compute sha1");
@@ -283,27 +282,138 @@ namespace strings
 
 	// clang-format on
 
+	namespace
+	{
+		struct codepoint_range {
+			uint32_t begin;
+			uint32_t end;
+		};
+
+		// East Asian Wide / Fullwidth 字符：终端按 2 列显示
+		// （CJK、假名、全角形式与常用 emoji；不含 East Asian Ambiguous 区）。
+		constexpr codepoint_range WIDE_RANGES[] = {
+			{0x1100, 0x115F},	// 谚文字母
+			{0x2E80, 0x303E},	// CJK 部首、康熙部首、CJK 符号与标点
+			{0x3041, 0x33FF},	// 假名、注音、CJK 兼容
+			{0x3400, 0x4DBF},	// CJK 扩展 A
+			{0x4E00, 0x9FFF},	// CJK 基本区
+			{0xA000, 0xA4CF},	// 彝文
+			{0xA960, 0xA97F},	// 谚文扩展 A
+			{0xAC00, 0xD7A3},	// 谚文音节
+			{0xF900, 0xFAFF},	// CJK 兼容表意文字
+			{0xFE10, 0xFE19},	// 竖排标点
+			{0xFE30, 0xFE6F},	// CJK 兼容形式
+			{0xFF00, 0xFF60},	// 全角形式
+			{0xFFE0, 0xFFE6},	// 全角货币符号
+			{0x1B000, 0x1B16F}, // 假名补充、假名扩展
+			{0x1F004, 0x1F004}, // 万花筒
+			{0x1F0CF, 0x1F0CF}, // 扑克牌
+			{0x1F18E, 0x1F18E}, // 抽象字母
+			{0x1F191, 0x1F19A}, // 装饰符号
+			{0x1F200, 0x1F320}, // 杂项符号与图形、emoji
+			{0x1F32D, 0x1F335}, {0x1F337, 0x1F37C}, {0x1F37E, 0x1F393}, {0x1F3A0, 0x1F3CA}, {0x1F3CF, 0x1F3D3},
+			{0x1F3E0, 0x1F3F0}, {0x1F3F4, 0x1F3F4}, {0x1F3F8, 0x1F43E}, {0x1F440, 0x1F440}, {0x1F442, 0x1F4FC},
+			{0x1F4FF, 0x1F53D}, {0x1F54B, 0x1F54E}, {0x1F550, 0x1F567}, {0x1F57A, 0x1F57A}, {0x1F595, 0x1F596},
+			{0x1F5A4, 0x1F5A4}, {0x1F5FB, 0x1F64F}, {0x1F680, 0x1F6C5}, {0x1F6CC, 0x1F6CC}, {0x1F6D0, 0x1F6D2},
+			{0x1F6EB, 0x1F6EC}, {0x1F6F4, 0x1F6F9}, {0x1F910, 0x1F9FF}, // 补充 emoji 与符号
+			{0x20000, 0x2FFFD},											// CJK 扩展 B-F
+			{0x30000, 0x3FFFD},											// CJK 扩展 G-H
+		};
+
+		// 组合记号与零宽字符：不占显示列
+		constexpr codepoint_range ZERO_WIDTH_RANGES[] = {
+			{0x0300, 0x036F},	// 组合附加符号
+			{0x200B, 0x200F},	// 零宽空格、零宽连接符、方向标记
+			{0x2060, 0x2064},	// 单词连接符、不可见运算符
+			{0xFE00, 0xFE0F},	// 变体选择符
+			{0xFEFF, 0xFEFF},	// 零宽不换行空格
+			{0xE0100, 0xE01EF}, // 变体选择符补充
+		};
+
+		bool in_ranges(const uint32_t cp, const codepoint_range *ranges, const size_t count)
+		{
+			for (size_t i = 0; i < count; i++) {
+				if (cp >= ranges[i].begin && cp <= ranges[i].end) {
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		bool is_wide(const uint32_t cp)
+		{
+			return in_ranges(cp, WIDE_RANGES, std::size(WIDE_RANGES));
+		}
+
+		bool is_zero_width(const uint32_t cp)
+		{
+			return in_ranges(cp, ZERO_WIDTH_RANGES, std::size(ZERO_WIDTH_RANGES));
+		}
+	} // namespace
+
+	uint32_t utf8_decode(const std::string &str, const size_t index, size_t &length)
+	{
+		const auto lead = static_cast<unsigned char>(str[index]);
+		size_t size = 1;
+		uint32_t cp = lead;
+
+		if ((lead & 0x80) == 0) {
+			size = 1;
+			cp = lead;
+		} else if ((lead & 0xE0) == 0xC0) {
+			size = 2;
+			cp = lead & 0x1F;
+		} else if ((lead & 0xF0) == 0xE0) {
+			size = 3;
+			cp = lead & 0x0F;
+		} else if ((lead & 0xF8) == 0xF0) {
+			size = 4;
+			cp = lead & 0x07;
+		} else {
+			length = 1;
+			return 0xFFFD;
+		}
+
+		if (index + size > str.size()) {
+			length = 1;
+			return 0xFFFD;
+		}
+
+		for (size_t i = 1; i < size; i++) {
+			const auto next = static_cast<unsigned char>(str[index + i]);
+			if ((next & 0xC0) != 0x80) {
+				length = 1;
+				return 0xFFFD;
+			}
+
+			cp = cp << 6 | next & 0x3F;
+		}
+
+		length = size;
+		return cp;
+	}
+
 	size_t get_display_width(const std::string &str)
 	{
 		size_t width = 0;
-		for (size_t i = 0; i < str.size(); ++i) {
-			// 判断是否为 UTF-8 多字节字符
-			if (const auto c = static_cast<unsigned char>(str[i]); (c & 0x80) == 0) {
-				// ASCII 字符（0xxxxxxx），占1个宽度
+		for (size_t i = 0; i < str.size();) {
+			size_t length = 0;
+			const uint32_t cp = utf8_decode(str, i, length);
+			i += length;
+
+			if (cp == 0xFFFD && length == 1) {
+				// 非法字节按 1 列处理
 				width += 1;
-			} else if ((c & 0xE0) == 0xC0) {
-				// 2字节 UTF-8 字符（110xxxxx），通常占1个宽度
-				width += 1;
-				i += 1; // 跳过后续字节
-			} else if ((c & 0xF0) == 0xE0) {
-				// 3字节 UTF-8 字符（1110xxxx），通常是中文，占2个宽度
-				width += 2;
-				i += 2; // 跳过后续字节
-			} else if ((c & 0xF8) == 0xF0) {
-				// 4字节 UTF-8 字符（11110xxx），如 Emoji，占2个宽度
-				width += 2;
-				i += 3; // 跳过后续字节
+				continue;
 			}
+
+			if (is_zero_width(cp)) {
+				continue;
+			}
+
+			// East Asian Wide / Fullwidth 占 2 列，其余（含 Ambiguous 区）占 1 列
+			width += is_wide(cp) ? 2 : 1;
 		}
 
 		return width;

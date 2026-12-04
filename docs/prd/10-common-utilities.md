@@ -20,7 +20,8 @@
 | `std::string url_encode(value)` | 仅保留字母数字与 `-_.~`，其余转 `%XX` 大写 |
 | `std::string to_lower(string_view)` | ASCII 小写 |
 | `coloring_*` / `coloring(text, color)` | ANSI 颜色包装 |
-| `size_t get_display_width(str)` | 估算终端显示宽度（ASCII/2字节=1，3/4字节=2） |
+| `uint32_t utf8_decode(str, index, length&)` | 解码一个 UTF-8 字符：返回码点并写入字符长度；非法字节返回 `0xFFFD` 且长度 1 |
+| `size_t get_display_width(str)` | 终端显示宽度：东亚宽字符（CJK、假名、全角形式、常用 emoji 等，见 `WIDE_RANGES`）计 2 列，组合记号与零宽字符计 0 列，其余（含东亚 Ambiguous 区，如 `—` `…` `“”`）计 1 列 |
 | `std::string padding_left(str, width)` | 右侧补空格到指定显示宽度 |
 | `uint16_t estimate_effective_length(str)` | `CJK + (字母+数字)/5` 向上取整 |
 | `uint16_t estimate_reading_minutes(text)` | `effective_length / 300.0` 截断；常量 `READING_SPEED=300.0` |

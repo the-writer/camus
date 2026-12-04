@@ -92,49 +92,6 @@ namespace text
 
 			return lines;
 		}
-
-		// 解码一个 UTF-8 字符，返回码点并写入字符长度；非法字节按单字节跳过
-		uint32_t decode_utf8(const std::string &str, const size_t index, size_t &length)
-		{
-			const auto lead = static_cast<unsigned char>(str[index]);
-			size_t size = 1;
-			uint32_t cp = lead;
-
-			if ((lead & 0x80) == 0) {
-				size = 1;
-				cp = lead;
-			} else if ((lead & 0xE0) == 0xC0) {
-				size = 2;
-				cp = lead & 0x1F;
-			} else if ((lead & 0xF0) == 0xE0) {
-				size = 3;
-				cp = lead & 0x0F;
-			} else if ((lead & 0xF8) == 0xF0) {
-				size = 4;
-				cp = lead & 0x07;
-			} else {
-				length = 1;
-				return 0xFFFD;
-			}
-
-			if (index + size > str.size()) {
-				length = 1;
-				return 0xFFFD;
-			}
-
-			for (size_t i = 1; i < size; i++) {
-				const auto next = static_cast<unsigned char>(str[index + i]);
-				if ((next & 0xC0) != 0x80) {
-					length = 1;
-					return 0xFFFD;
-				}
-
-				cp = cp << 6 | next & 0x3F;
-			}
-
-			length = size;
-			return cp;
-		}
 	} // namespace
 
 	std::string strip_front_matter(const std::string &content)
@@ -160,7 +117,7 @@ namespace text
 		metrics m;
 		for (size_t i = 0; i < content.size();) {
 			size_t length = 0;
-			const uint32_t cp = decode_utf8(content, i, length);
+			const uint32_t cp = strings::utf8_decode(content, i, length);
 			i += length;
 
 			if (is_chinese(cp)) {
