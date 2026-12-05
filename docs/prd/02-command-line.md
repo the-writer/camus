@@ -291,6 +291,9 @@ camus --stats --build      # 先输出统计再构建站点
 - `SUMMARY.md` 是目录元信息，**不计入文章与文本指标**，只用于取目录显示标题。
 - `AGENTS.md` 不计入统计。
 - 目录 `private`（`CAMUS_PRIVATE_DIR`）与 `.agents`（`CAMUS_AGENTS_DIR`）整体跳过，与构建的忽略规则一致；显式指定 `--stats .agents` 时，根目录本身不受该规则限制，其后代仍按规则跳过。
+- `SUMMARY.md` 的 Front Matter `exclude` 字段（见 §3.5.1.1）同样生效：`exclude: stats` 与 `exclude: all` 的目录整体跳过，不参与统计，且不影响构建与发布。该字段只对子目录生效：源目录自身（第一级 `SUMMARY.md`）的 `exclude` 无效。
+  - 统计范围为目标目录时，先从内容根目录（`src/` 优先，其次 `posts/`）出发收集声明了 `exclude` 的子目录，再按「路径相同」或「位于排除目录之下」判定；目标自身命中时打印 `stats failed: target is excluded path=<绝对路径>` 并返回 1（与 `--exclude` 的行为一致）。
+  - `exclude: all` 的目录与 `private` 一样被整体跳过。
 - 符号链接跳过并打印 WARN（与内容目录树扫描一致，不跟随链接）。
 - `--exclude` 指定的文件或目录不参与统计：路径相对 `<workdir>` 或绝对路径；命中规则为「路径相同」或「位于排除目录之下」。目标本身被排除时打印 `stats failed: target is excluded path=<绝对路径>` 并返回 1。
 

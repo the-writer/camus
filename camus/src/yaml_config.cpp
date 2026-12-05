@@ -52,6 +52,53 @@ namespace camus::config
 			return strings::replace(value, "\n", "<br />");
 		}
 
+		// SUMMARY.md 的 Front Matter 解析结果
+		struct summary_front_matter {
+			YAML::Node node;				// Front Matter 映射节点；没有 Front Matter 时为空
+			std::vector<std::string> lines; // 全文按行拆分
+			size_t body_start = 0;			// 正文起始行
+		};
+
+		// 解析 SUMMARY.md 的 YAML Front Matter；没有 Front Matter 或解析失败时返回空节点
+		summary_front_matter parse_summary_front_matter(const std::filesystem::path &summary, const std::string &raw)
+		{
+			summary_front_matter front;
+			front.lines = strings::split(raw, "\n");
+
+			if (front.lines.empty() || strings::trim_space(front.lines.front()) != "---") {
+				return front;
+			}
+
+			size_t end = 0;
+			for (size_t i = 1; i < front.lines.size(); ++i) {
+				if (strings::trim_space(front.lines[i]) == "---") {
+					end = i;
+					break;
+				}
+			}
+
+			if (end == 0) {
+				return front;
+			}
+
+			const std::vector<std::string> front_lines(front.lines.begin() + 1, front.lines.begin() + end);
+			try {
+				const YAML::Node node = YAML::Load(strings::string_join(front_lines, "\n"));
+				if (node.IsMap()) {
+					front.node = node;
+				}
+			} catch (const std::exception &e) {
+				logging::warn(
+					"parse summary front matter failed path={} error={}",
+					filesystem::path_abs(summary),
+					e.what()
+				);
+			}
+
+			front.body_start = end + 1;
+			return front;
+		}
+
 		// SUMMARY.md 支持可选的 YAML Front Matter（title/subtitle/description）；
 		// 未提供 title 时回退到正文第一个一级标题，未提供 description 时回退到正文。
 		directory_meta read_summary_meta(const std::filesystem::path &dir)
@@ -68,53 +115,32 @@ namespace camus::config
 				return meta;
 			}
 
-			std::vector<std::string> lines = strings::split(raw, "\n");
-			size_t body_start = 0;
+			const summary_front_matter front = parse_summary_front_matter(summary, raw);
 
-			if (!lines.empty() && strings::trim_space(lines.front()) == "---") {
-				size_t end = 0;
-				for (size_t i = 1; i < lines.size(); ++i) {
-					if (strings::trim_space(lines[i]) == "---") {
-						end = i;
-						break;
-					}
-				}
-
-				if (end > 0) {
-					const std::vector<std::string> front_lines(lines.begin() + 1, lines.begin() + end);
-					try {
-						if (const YAML::Node node = YAML::Load(strings::string_join(front_lines, "\n")); node.IsMap()) {
-							const auto read = [&node](const char *key) -> std::string {
-								if (const YAML::Node value = node[key]; value && value.IsScalar()) {
-									return value.as<std::string>();
-								}
-
-								return "";
-							};
-
-							meta.title = read("title");
-							meta.subtitle = read("subtitle");
-							meta.description = read("description");
-							// 新键 cover 优先，未设置时兼容旧键 cover_image。
-							meta.cover = read("cover");
-							if (meta.cover.empty()) {
-								meta.cover = read("cover_image");
-							}
-							meta.logo = read("logo");
-						}
-					} catch (const std::exception &e) {
-						logging::warn(
-							"parse summary front matter failed path={} error={}",
-							filesystem::path_abs(summary),
-							e.what()
-						);
+			if (front.node && front.node.IsMap()) {
+				const auto read = [&front](const char *key) -> std::string {
+					if (const YAML::Node value = front.node[key]; value && value.IsScalar()) {
+						return value.as<std::string>();
 					}
 
-					body_start = end + 1;
+					return "";
+				};
+
+				meta.title = read("title");
+				meta.subtitle = read("subtitle");
+				meta.description = read("description");
+				// 新键 cover 优先，未设置时兼容旧键 cover_image。
+				meta.cover = read("cover");
+				if (meta.cover.empty()) {
+					meta.cover = read("cover_image");
 				}
+				meta.logo = read("logo");
 			}
 
-			std::vector<std::string> body_lines(lines.begin() + static_cast<std::ptrdiff_t>(body_start), lines.end());
+			std::vector<std::string> body_lines(
+				front.lines.begin() + static_cast<std::ptrdiff_t>(front.body_start),
+				front.lines.end()
+			);
 			std::string heading;
 
 			if (meta.title.empty()) {
@@ -1025,6 +1051,18 @@ namespace camus::config
 			}
 		};
 
+		// 目录的 exclude 字段缓存：同一目录只读一次 SUMMARY.md
+		std::unordered_map<std::filesystem::path, summary_exclude> exclude_cache;
+		const auto exclude_of = [&exclude_cache](const std::filesystem::path &dir) {
+			if (const auto it = exclude_cache.find(dir); it != exclude_cache.end()) {
+				return it->second;
+			}
+
+			const summary_exclude value = read_summary_exclude(dir);
+			exclude_cache.emplace(dir, value);
+			return value;
+		};
+
 		// 扫描源目录（含根目录）中的 SUMMARY.md，用于目录页元信息
 		for (auto it = std::filesystem::recursive_directory_iterator(camus_.source_dir);
 			 it != std::filesystem::recursive_directory_iterator();
@@ -1034,10 +1072,19 @@ namespace camus::config
 			}
 
 			if (it->is_directory()) {
-				if (const std::filesystem::path dirname = it->path().filename();
-					dirname == CAMUS_PRIVATE_DIR || dirname == CAMUS_AGENTS_DIR) {
+				const std::filesystem::path dirname = it->path().filename();
+				if (dirname == CAMUS_PRIVATE_DIR || dirname == CAMUS_AGENTS_DIR) {
+					it.disable_recursion_pending();
+					continue;
+				}
+
+				// exclude: all 的目录与 private 同等处理：不生成路由，也不扫描其子目录。
+				// 源目录自身（第一级）的 exclude 字段不生效。
+				if (it->path() != camus_.source_dir && exclude_of(it->path()) == summary_exclude::all) {
+					logging::warn("ignore excluded directory path={}", filesystem::path_abs(it->path()));
 					it.disable_recursion_pending();
 				}
+
 				continue;
 			}
 
@@ -1050,6 +1097,11 @@ namespace camus::config
 			}
 
 			if (it->path().filename() != CAMUS_SUMMARY_NAME) {
+				continue;
+			}
+
+			// 位于 exclude: all 目录下的 SUMMARY.md 不生成路由
+			if (exclude_of(it->path().parent_path()) == summary_exclude::all) {
 				continue;
 			}
 
@@ -1339,5 +1391,43 @@ namespace camus::config
 	std::string read_summary_title(const std::filesystem::path &dir)
 	{
 		return read_summary_meta(dir).title;
+	}
+
+	summary_exclude read_summary_exclude(const std::filesystem::path &dir)
+	{
+		const std::filesystem::path summary = dir / CAMUS_SUMMARY_NAME;
+		if (!std::filesystem::is_regular_file(summary)) {
+			return summary_exclude::none;
+		}
+
+		const std::string raw = filesystem::read_file(summary.string(), true);
+		if (raw.empty()) {
+			return summary_exclude::none;
+		}
+
+		const summary_front_matter front = parse_summary_front_matter(summary, raw);
+		if (!front.node || !front.node.IsMap()) {
+			return summary_exclude::none;
+		}
+
+		const YAML::Node value = front.node["exclude"];
+		if (!value || !value.IsScalar()) {
+			return summary_exclude::none;
+		}
+
+		const std::string raw_value = strings::trim_space(value.as<std::string>());
+		if (raw_value == "stats") {
+			return summary_exclude::stats;
+		}
+
+		if (raw_value == "all") {
+			return summary_exclude::all;
+		}
+
+		if (!raw_value.empty()) {
+			logging::warn("ignore invalid summary exclude value={} path={}", raw_value, filesystem::path_abs(summary));
+		}
+
+		return summary_exclude::none;
 	}
 } // namespace camus::config

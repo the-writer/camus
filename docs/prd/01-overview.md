@@ -12,6 +12,7 @@ Camus 是一个用 C++23 编写的静态站点生成器：读取 Markdown 文章
 - `-W` 监听模式：轮询文件变化并自动重建，同时提供本地 HTTP 服务与右下角的闪电悬浮控制面板（可查看构建状态、立即构建、立即重建 PDF、查看 PDF，详见 §7）。
 - `--open`：构建成功后用 VS Code 打开工作目录（要求工作目录是合法 camus 项目）；`--open runtime` 用系统文件管理器打开运行期目录（安装包写入主题的目录，不存在时不自动创建）；`--open <ID|项目名>` 打开已记录项目，`--project` 列出已记录项目。
 - `private` 目录：源目录下任意名为 `private` 的子目录不参与扫描与生成，也不能作为目录页路由。
+- 目录 `SUMMARY.md` 的 `exclude` 字段：`stats` 让该目录不参与内容统计，`all` 让该目录与 `private` 同等处理（任何环节都忽略）；只对子目录生效（详见 §3.5.1.1）。
 
 当前版本见 `docs/PRD.md` 项目表（与 `CMakeLists.txt` 的 `project(... VERSION ...)` 保持一致），本文档不写死具体版本号。
 
@@ -94,6 +95,7 @@ PDF 在后台线程构建，使用构建开始前的状态快照（配置、目�
 | short-path | 文章短链接标识，输出到 `/s/{short_path}.html` |
 | hidden | 文章可见性：不渲染、不进入输出目录树 |
 | private | 源目录下任意层级名为 `private` 的子目录；不扫描、不生成、不可作为目录页路由 |
+| exclude | 目录 `SUMMARY.md` 的 Front Matter 字段：`stats` 只排除内容统计，`all` 与 `private` 同等忽略；只对子目录生效 |
 | 隐藏片段 | Markdown 中 `--hidden-section-start` 与 `--hidden-section-end` 之间不渲染的内容 |
 
 ## 1.6 版本信息

@@ -79,7 +79,7 @@ mkdir my-site && cd my-site
 A site uses one main config file plus optional per-directory metadata:
 
 - `camus.yaml` — site, output, rendering, friends and transfer configuration
-- `SUMMARY.md` — optional metadata for a directory (`title`, `subtitle`, `description`, `cover`, `logo`)
+- `SUMMARY.md` — optional metadata for a directory (`title`, `subtitle`, `description`, `cover`, `logo`) and directory exclusion (`exclude`)
 
 ### `camus.yaml`
 
@@ -154,6 +154,7 @@ Parsing rules:
 - If `description` is missing, the remaining body is used.
 - Unset fields inherit from the root route; the root `SUMMARY.md` (`posts/SUMMARY.md` or `src/SUMMARY.md`) defines the site title/subtitle/description.
 - Newlines in metadata become `<br />`.
+- The front matter key `exclude` controls directory exclusion: `stats` keeps the directory out of the content statistics (`camus --stats` and the control panel's “view statistics” both ignore it), while `all` treats the directory like `private` and ignores it everywhere. The key only applies to subdirectories; the source directory itself (the first-level `SUMMARY.md`) is unaffected.
 
 ### Build rules
 

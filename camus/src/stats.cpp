@@ -14,6 +14,7 @@
 #include "common/str/str.h"
 #include "common/table/table.h"
 #include "common/text/text.h"
+#include "yaml_config.h"
 
 namespace camus::stats
 {
@@ -114,6 +115,63 @@ namespace camus::stats
 			}
 
 			return relative.generic_string();
+		}
+
+		// 内容根目录：统计范围所在的 src/ 或 posts/ 目录；用于解析 SUMMARY.md 的 exclude 字段。
+		// 统计范围不在任何内容目录之下时返回空路径。
+		std::filesystem::path content_root_of(const std::filesystem::path &workdir, const std::filesystem::path &scope)
+		{
+			for (const char *name : {"src", "posts"}) {
+				const std::filesystem::path root = (workdir / name).lexically_normal();
+				if (!std::filesystem::is_directory(root)) {
+					continue;
+				}
+
+				const std::filesystem::path relative = scope.lexically_relative(root);
+				if (relative.empty() || *relative.begin() == "..") {
+					continue;
+				}
+
+				return root;
+			}
+
+			return {};
+		}
+
+		// 收集 SUMMARY.md 中声明 exclude 的目录（exclude: stats / exclude: all）：这些目录不参与统计。
+		// 内容根目录（第一级）的 exclude 字段不生效，只处理其子目录。
+		std::vector<std::filesystem::path> collect_summary_excludes(const std::filesystem::path &content_root)
+		{
+			std::vector<std::filesystem::path> result;
+			if (content_root.empty()) {
+				return result;
+			}
+
+			std::vector<std::filesystem::path> pending{content_root};
+			while (!pending.empty()) {
+				const std::filesystem::path directory = pending.back();
+				pending.pop_back();
+
+				for (const auto &entry : std::filesystem::directory_iterator(directory)) {
+					if (std::filesystem::is_symlink(entry.path()) || !std::filesystem::is_directory(entry.path())) {
+						continue;
+					}
+
+					if (is_ignored_dir(entry.path().filename().string())) {
+						continue;
+					}
+
+					if (config::read_summary_exclude(entry.path()) != config::summary_exclude::none) {
+						result.push_back(entry.path().lexically_normal());
+						// 已排除的目录不再向下收集
+						continue;
+					}
+
+					pending.push_back(entry.path());
+				}
+			}
+
+			return result;
 		}
 
 		// 项目名：工作目录的最后一级目录名（路径以分隔符结尾时先去掉尾部分隔符）
@@ -384,6 +442,12 @@ namespace camus::stats
 		}
 
 		scope = scope.lexically_normal();
+
+		// SUMMARY.md 中声明 exclude 的目录（exclude: stats / exclude: all）不参与统计；
+		// 内容根目录（第一级）的 exclude 字段不生效。
+		for (const auto &item : collect_summary_excludes(content_root_of(workdir, scope))) {
+			exclude_paths.push_back(item);
+		}
 
 		if (is_excluded(scope, exclude_paths)) {
 			error = "target is excluded path=" + scope.string();

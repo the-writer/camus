@@ -5,6 +5,7 @@
 #include <iostream>
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "common/filesystem/filesystem.h"
@@ -60,6 +61,13 @@ namespace camus::config
 
 			return {};
 		}
+	};
+
+	// SUMMARY.md Front Matter 的 exclude 字段：控制目录的排除范围
+	enum class summary_exclude : uint8_t {
+		none = 0,  // 未设置或取值非法
+		stats = 1, // 仅从内容统计中排除该目录
+		all = 2,   // 与 private 同等处理：任何环节都忽略该目录
 	};
 
 	inline constexpr const char *pdf_page_size_default = "A4";
@@ -275,4 +283,8 @@ namespace camus::config
 
 	// 读取目录 SUMMARY.md 的标题：Front Matter 的 title，缺省回退正文首个一级标题；无标题时返回空串
 	[[nodiscard]] std::string read_summary_title(const std::filesystem::path &dir);
+	// 读取目录 SUMMARY.md 的 exclude 字段（Front Matter 顶层键 `exclude`）：
+	// `stats` 表示该目录不参与内容统计；`all` 表示与 private 同等处理（任何环节都忽略）。
+	// 未设置或取值非法时返回 summary_exclude::none。
+	[[nodiscard]] summary_exclude read_summary_exclude(const std::filesystem::path &dir);
 } // namespace camus::config

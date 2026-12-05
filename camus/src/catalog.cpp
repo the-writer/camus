@@ -40,6 +40,13 @@ namespace camus::catalog
 					continue;
 				}
 
+				// exclude: all 的目录与 private 同等处理：不读取、不生成、不进入目录树。
+				// 源目录自身（第一级）的 exclude 字段不生效。
+				if (config::read_summary_exclude(entry.path()) == config::summary_exclude::all) {
+					logging::debug("skip excluded directory name={}", filesystem::path_abs(entry.path()));
+					continue;
+				}
+
 				// 如果有子节点或目录中包含文件，则添加
 				if (catalog_node child = build_catalog_tree(entry.path(), root);
 					!child.children.empty() || !filesystem::path_empty(entry.path())) {

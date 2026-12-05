@@ -7,7 +7,7 @@
 | 文件/目录 | 位置 | 作用 | 是否持久 |
 |---|---|---|---|
 | `camus.yaml` | 运行时当前工作目录 | 主配置 | 是 |
-| `SUMMARY.md` | 源目录及任意子目录 | 目录页元信息（`title`/`subtitle`/`description`/`cover`/`logo`），不参与文章渲染 | 是 |
+| `SUMMARY.md` | 源目录及任意子目录 | 目录页元信息（`title`/`subtitle`/`description`/`cover`/`logo`）与目录排除策略（`exclude`），不参与文章渲染 | 是 |
 | `theme/{name}/*.html` | 工作目录 | 本地主题覆盖 | 是 |
 | `theme/pdf/{page.html,style.css,fonts.css}` | 工作目录 | 本地 PDF 模板/样式覆盖 | 是 |
 | `assets/{css/style.css,js/camus.js,fonts/}` | 工作目录 | 本地静态资源覆盖；`-c` 最小复制目标 | 是 |
@@ -165,6 +165,7 @@ Markdown 引擎固定为 `cmark-gfm`，解析器始终启用 `table` / `striketh
 | Front Matter `cover` | PDF 封面图片路径（仅根目录 `SUMMARY.md` 生效）；支持 `http://` / `https://` 绝对 URL：PDF 在构建开始前下载到本地（失败则中止构建，退出 127）；相对路径以 `camus.yaml` 所在目录为起点，找不到时依次回退到源目录与站点 `assets` 目录 |
 | Front Matter `cover_image` | 旧键，作为 `cover` 的别名兼容；`cover` 为空时才读取 |
 | Front Matter `logo` | HTML 主题图片路径；未设置时 HTML 回退使用 `cover`（从而兼容旧键 `cover_image`） |
+| Front Matter `exclude` | 目录排除策略：`stats` 表示该目录不参与内容统计（`--stats` 与控制面板「查看统计」都忽略），`all` 表示与 `private` 同等处理（任何环节都忽略）；见 §3.5.1.1 |
 | 正文第一个 `# 标题` | `title` 缺失时的回退值 |
 | 正文剩余内容 | `description` 缺失时的回退值 |
 
@@ -186,6 +187,22 @@ subtitle: Optional summary
 1. Man of la Mancha
 2. Mozart!
 ```
+
+### 3.5.1.1 `SUMMARY.md` 的 `exclude` 字段
+
+Front Matter 顶层键 `exclude` 控制目录的排除范围，取值如下（`yaml_config.cpp` 的 `read_summary_exclude()`）：
+
+| 取值 | 含义 | 生效范围 |
+|---|---|---|
+| 未设置 | 不排除 | — |
+| `stats` | 该目录（及其子树）不参与内容统计：`camus --stats` 与监听模式控制面板「查看统计」都自动忽略它；构建与发布不受影响 | 统计 |
+| `all` | 该目录（及其子树）与 `private` 同等处理：不进入目录树、不生成路由、不发布到站点与 PDF、不参与内容统计 | 全部 |
+
+- 取值非法（非 `stats` / `all` 的非空字符串）时打印 WARN `ignore invalid summary exclude value=<值> path=<SUMMARY 绝对路径>`，并按「未设置」处理；非标量值（序列 / 映射）直接忽略。
+- 该字段**只对子目录生效**：源目录自身（第一级 `SUMMARY.md`，即 `posts/SUMMARY.md` 或 `src/SUMMARY.md`）的 `exclude` 无效。目录树扫描、路由扫描与内容统计三处都只检查子目录的 `SUMMARY.md`。
+- 声明 `exclude` 的目录其整棵子树不再向下检查：父目录声明后，子目录的 `exclude` 不再单独生效。
+- 读取接口：`summary_exclude read_summary_exclude(const std::filesystem::path &dir)`（`camus/src/yaml_config.h`）；返回 `summary_exclude::none` / `::stats` / `::all`。
+- 副作用范围：`exclude: all` 只影响源目录树内的处理，不删除磁盘上的任何文件。
 
 ### 3.5.2 `build` 段（`sitemap` / `filename_case` / `rss` / `safe_clean_limit` / `transfer` / `env`）
 

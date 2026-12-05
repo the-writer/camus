@@ -79,7 +79,7 @@ mkdir my-site && cd my-site
 站点由一个主配置文件与可选的目录元信息驱动：
 
 - `camus.yaml`：站点、输出、渲染、友链与搬运配置
-- `SUMMARY.md`：可选的目录元信息（`title` / `subtitle` / `description` / `cover` / `logo`）
+- `SUMMARY.md`：可选的目录元信息（`title` / `subtitle` / `description` / `cover` / `logo`）与目录排除（`exclude`）
 
 ### `camus.yaml`
 
@@ -154,6 +154,7 @@ logo: assets/logo.png
 - 缺少 `description` 时使用剩余正文。
 - 未设置的字段继承根目录；根目录的 `SUMMARY.md`（`posts/SUMMARY.md` 或 `src/SUMMARY.md`）定义站点标题/副标题/简介。
 - 元信息中的换行会转换为 `<br />`。
+- Front Matter 的 `exclude` 控制目录排除：`stats` 表示该目录不参与内容统计（`--stats` 与控制面板「查看统计」都会忽略它）；`all` 表示与 `private` 同等处理（任何环节都忽略）。该字段只对子目录生效，源目录自身（第一级 `SUMMARY.md`）的 `exclude` 无效。
 
 ### 搬运规则
 
