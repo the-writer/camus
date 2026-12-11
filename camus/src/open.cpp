@@ -1,44 +1,41 @@
 #include "open.h"
 
-#include <cstdlib>
 #include <string>
+#include <vector>
 
 #include <build/build.h>
 
 #include "common/filesystem/filesystem.h"
 #include "common/logging/logging.h"
 #include "common/paths/paths.h"
+#include "common/process/process.h"
 #include "projects.h"
 
 namespace
 {
-	std::string shell_quote(const std::string &value)
+	int run_command(const std::vector<std::string> &argv)
 	{
-		std::string quoted = "'";
-		for (const char c : value) {
-			quoted += c == '\'' ? "'\\''" : std::string(1, c);
+		logging::debug("open command: {}", process::join(argv));
+		const process::result result = process::run(argv);
+		if (!result.started) {
+			logging::error("open command failed to start error={}", result.error);
+			return -1;
 		}
 
-		return quoted + "'";
-	}
-
-	int run_command(const std::string &command)
-	{
-		logging::debug("open command: {}", command);
-		return std::system(command.c_str());
+		return result.exit_code;
 	}
 
 	// 用 VS Code 打开目录：优先 code 命令，其次 macOS 的 open -a
 	bool open_in_vscode(const std::filesystem::path &path)
 	{
-		const std::string quoted = shell_quote(filesystem::path_abs(path));
+		const std::string target = filesystem::path_abs(path);
 
-		if (run_command("code " + quoted) == 0) {
+		if (run_command({"code", target}) == 0) {
 			return true;
 		}
 
 #ifdef __APPLE__
-		if (run_command("open -a 'Visual Studio Code' " + quoted) == 0) {
+		if (run_command({"open", "-a", "Visual Studio Code", target}) == 0) {
 			return true;
 		}
 #endif
@@ -119,15 +116,15 @@ namespace
 			return 1;
 		}
 
-		const std::string path = shell_quote(filesystem::path_abs(runtime));
+		const std::string path = filesystem::path_abs(runtime);
 
 #ifdef __APPLE__
-		const std::string command = "open " + path;
+		const int opened = run_command({"open", path});
 #else
-		const std::string command = "xdg-open " + path;
+		const int opened = run_command({"xdg-open", path});
 #endif
 
-		if (run_command(command) != 0) {
+		if (opened != 0) {
 			logging::error("open runtime failed path={}", filesystem::path_abs(runtime));
 			return 1;
 		}

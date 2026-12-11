@@ -186,3 +186,36 @@
 - 与 `render_markdown` 使用同一套 GFM 扩展（`table`、`strikethrough`、`autolink`、`tasklist`）。
 - 链接只保留链接文字（URL 不计入文本），图片保留替代文本，标题 / 列表 / 强调等标记符号不计入文本。
 - 解析失败时返回空串。
+
+## 10.12 子进程 `process`（`common/common/process/process.h`）
+
+| 签名 | 行为 |
+|---|---|
+| `result run(const std::vector<std::string>& argv, const options& opts = {})` | 直接执行 `argv` 并等待结束；`argv[0]` 不含 `/` 时按 `PATH` 查找 |
+| `std::string join(const std::vector<std::string>& argv)` | 把 `argv` 拼成便于日志阅读的命令行（每个参数单独加引号）；仅用于展示，不用于执行 |
+| `void terminate_all(int signal_number = 15)` | 向本模块启动、且仍在运行的子进程发送信号；只发信号，不等待 |
+| `bool has_running_children()` | 当前是否还有由本模块启动、且仍在运行的子进程 |
+
+`result` 字段：`started`（是否成功启动）、`exit_code`（正常退出码，被信号终止时为 `-1`）、`term_signal`（被终止时的信号编号）、`error`（启动失败原因）。
+
+`options` 字段：`silent_output`（stdout / stderr 都重定向到 `/dev/null`）、`stderr_file` / `stdout_file`（重定向到指定文件，空表示继承父进程）。
+
+- **不使用 `std::system()`**：`system()` 在子进程运行期间会把**整个进程**的 `SIGINT` / `SIGQUIT` 处置改成 `SIG_IGN`（POSIX 规定），导致 `Ctrl+C` 被吞掉——监听模式表现为「按了 Ctrl+C 但程序不停、HTTP 服务仍在跑」。`process::run` 不修改父进程的信号处置，父进程的 `Ctrl+C` 始终有效。
+- 直接执行 `argv` 而不经 shell，因此参数无需引号转义，含空格 / 引号的路径也能原样传递，也不存在 shell 注入面。
+- 重定向用的 fd 在 `posix_spawn` **之后**才关闭：file actions 记录的是 fd 编号，提前关闭会让子进程拿到无效 fd（`posix_spawn` 返回 `EBADF`）。
+- 运行中的子进程登记在模块内的进程表（互斥量为「泄漏单例」，避免退出阶段被销毁）；`terminate_all` / `has_running_children` 供中断退出时结束仍在运行的浏览器（§7.8）。
+- 无持久化状态。
+
+## 10.13 信号 `signals`（`common/common/signals/signals.h`）
+
+| 签名 | 行为 |
+|---|---|
+| `void install_interrupt_handler()` | 用 `sigaction` 接管 `SIGINT` / `SIGTERM`；处理器只做原子计数（async-signal-safe），不设置 `SA_RESTART` |
+| `void restore_default()` | 恢复 `SIGINT` / `SIGTERM` 的默认处置（终止进程） |
+| `bool interrupted()` | 是否已收到中断信号 |
+| `int interrupt_count()` | 收到的中断信号次数（`SIGINT` 与 `SIGTERM` 累计） |
+
+- 计数器为无锁 `std::atomic<int>`，可在信号处理函数中安全读写。
+- 仅监听模式注册（§7.8）；非监听模式保持默认行为，`Ctrl+C` 直接终止进程。
+- 无持久化状态。
+

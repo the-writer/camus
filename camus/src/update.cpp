@@ -19,6 +19,7 @@
 
 #include "common/logging/logging.h"
 #include "common/paths/paths.h"
+#include "common/process/process.h"
 #include "common/str/str.h"
 
 namespace
@@ -184,11 +185,6 @@ namespace
 		return true;
 	}
 
-	std::string shell_quote(const std::string &value)
-	{
-		return "'" + strings::replace(value, "'", "'\\''") + "'";
-	}
-
 	bool split_url(const std::string &url, std::string &origin, std::string &path)
 	{
 		const auto scheme_end = url.find("://");
@@ -332,21 +328,26 @@ namespace
 		return true;
 	}
 
-	std::string install_command(const std::filesystem::path &file)
+	// 安装命令：返回需要依次执行的命令列表（每条命令直接执行，不经过 shell）。
+	// 不再拼成 "a && b" 的 shell 字符串，避免 std::system() 在子进程运行期间
+	// 把整个进程的 SIGINT / SIGQUIT 置为 SIG_IGN（会让 Ctrl+C 失效）。
+	std::vector<std::vector<std::string>> install_commands(const std::filesystem::path &file)
 	{
 #if defined(__APPLE__)
 		// pkg 只装到当前用户域；安装后建立 /usr/local/bin/camus 软链，保证命令仍在 PATH 中。
 		const std::filesystem::path binary = camus::paths::data_dir() / "bin" / "camus";
-		return "installer -pkg " + shell_quote(file.string()) + " -target CurrentUserHomeDirectory && " +
-			   "sudo ln -sf " + shell_quote(binary.string()) + " /usr/local/bin/camus";
+		return {
+			{"installer", "-pkg", file.string(), "-target", "CurrentUserHomeDirectory"},
+			{"sudo", "ln", "-sf", binary.string(), "/usr/local/bin/camus"},
+		};
 #elif defined(__linux__)
 		const std::string name = file.filename().string();
 		if (name.ends_with(".deb")) {
-			return "sudo dpkg -i " + shell_quote(file.string());
+			return {{"sudo", "dpkg", "-i", file.string()}};
 		}
 
 		if (name.ends_with(".rpm")) {
-			return "sudo rpm -Uvh " + shell_quote(file.string());
+			return {{"sudo", "rpm", "-Uvh", file.string()}};
 		}
 
 		return {};
@@ -415,17 +416,28 @@ namespace camus
 			return 1;
 		}
 
-		const std::string command = install_command(dest);
-		if (command.empty()) {
-			logging::error("update downloaded but automatic install is not supported: {}", dest.string());
+		const auto commands = install_commands(dest);
+		if (commands.empty()) {
+			logging::error("update failed: no automatic install command for {}", dest.string());
 			return 1;
 		}
 
-		logging::info("install: {}", command);
-		const int status = std::system(command.c_str());
-		if (status != 0) {
-			logging::error("update install failed: status={} file={}", status, dest.string());
-			return 1;
+		for (const auto &command : commands) {
+			logging::info("install: {}", process::join(command));
+			const process::result installed = process::run(command);
+			if (!installed.started) {
+				logging::error("update install failed: error={}", installed.error);
+				return 1;
+			}
+
+			if (installed.exit_code != 0) {
+				logging::error(
+					"update install failed: exit_code={} signal={}",
+					installed.exit_code,
+					installed.term_signal
+				);
+				return 1;
+			}
 		}
 
 		std::error_code ec;

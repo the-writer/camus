@@ -6,6 +6,7 @@
 #include "build/build.h"
 #include "common/cmdline/cmdline.h"
 #include "common/filesystem/filesystem.h"
+#include "common/signals/signals.h"
 #include "install.h"
 #include "open.h"
 #include "projects.h"
@@ -295,6 +296,13 @@ int main(const int argc, char **argv)
 		const auto c = new camus::writer(cmd);
 		if (arg.exist("check")) {
 			return c->check();
+		}
+
+		// 监听模式：先注册中断处理再开始首次构建。
+		// 否则首次构建期间的 Ctrl+C 会走默认的 SIGINT 行为直接终止进程，
+		// 正在运行的浏览器子进程会被遗留成孤儿（继续占用 profile 锁）。
+		if (arg.exist("watch")) {
+			signals::install_interrupt_handler();
 		}
 
 		std::filesystem::current_path(cmd.workdir);

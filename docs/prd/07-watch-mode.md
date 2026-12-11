@@ -208,9 +208,39 @@ manual pdf build requested by watch panel
 
 ## 7.7 生命周期与限制
 
-- `quit_` 为 `std::atomic<bool>`，当前代码中**没有任何地方将其置为 true**，也没有注册信号处理；因此监听模式只能由外部终止进程（如 Ctrl+C）结束，`watch_server_.stop()` 分支实际上不可达。
+- `quit_` 为 `std::atomic<bool>`，由中断信号置为 true（见 §7.8）。
 - 端口固定 3001，不支持配置；被占用时 `listen` 失败，服务线程退出，但主循环仍继续轮询。
 - 输出目录 `./dist/html` 与 PDF 目录 `./dist/pdf` 已在变更检测中排除（含 PDF 的 `index.md` 等产物），构建不会触发持续重建。
 - 每次 `build()` 会重新 `reload()` 配置；`camus.yaml` 内容与上次已加载内容一致时 `reload()` 直接返回（不重复解析、不重扫 `SUMMARY.md`），内容变化时才重载；注意配置重载的列表累积问题（§3.9）。
 - `-W` 下首次构建失败不会阻止进入监听循环。
 - 监听循环退出时会 `stop()` 服务、join 服务线程并等待 PDF 线程结束。
+
+## 7.8 中断处理与退出
+
+监听模式注册 `SIGINT`（Ctrl+C）与 `SIGTERM` 处理器（`common/common/signals/signals.h`），进程**不因信号直接终止**，而是由主循环检测中断标志后走优雅退出流程：
+
+```mermaid
+flowchart TD
+    A[Ctrl+C / SIGTERM] --> B[signals 处理器: 只做原子计数]
+    B --> C[主循环每 50ms 检查 interrupted]
+    C --> D[置 quit_ = true, 退出循环]
+    D --> E[process::terminate_all 结束仍在运行的浏览器子进程]
+    E --> F[watch_server_.stop 关闭监听套接字]
+    F --> G[join 服务线程]
+    G --> H[join PDF 线程]
+    H --> I[main 退出, 进程结束, 端口释放]
+```
+
+| 步骤 | 实现 | 说明 |
+|---|---|---|
+| 信号登记 | `signals::install_interrupt_handler()`（`main.cpp` 在首次构建**之前**调用，`writer::watch()` 开头再调用一次） | 用 `sigaction` 接管 `SIGINT` / `SIGTERM`；处理器只做原子计数（async-signal-safe），不打印日志、不加锁。提前登记是为了让**首次构建期间**的 `Ctrl+C` 也走优雅退出：若走默认的 `SIGINT` 行为直接终止进程，正在运行的浏览器子进程会被遗留成孤儿（继续占用 profile 锁） |
+| 中断检测 | 主循环每 `50ms` 检查一次 `signals::interrupted()`；`emit_article()` 的逐篇渲染循环同样检查 | 轮询间隔仍为 `1000ms`，但等待被拆成 `50ms` 小步，`Ctrl+C` 后最迟 `50ms` 内退出循环；大站点的构建也会提前结束 |
+| 结束子进程 | `process::terminate_all(SIGTERM)` → 最多等 `3s` → `process::terminate_all(SIGKILL)` | PDF 浏览器若仍在运行会被结束，避免 join PDF 线程时一直等它跑完。浏览器在 Teardown 阶段可能挂住很久，因此先给 `SIGTERM` 宽限期，超时再升级为 `SIGKILL` |
+| 关闭服务 | `watch_server_.stop()` + `server_thread.join()` | 关闭监听套接字，`3001` 端口随即释放（不再出现「程序停了但服务还能访问」） |
+| 收尾 | `wait_pdf_build()` → `main` 返回 | 等 PDF 线程结束后进程正常退出，退出码 `0` |
+
+- 非监听模式**不注册**信号处理器，`Ctrl+C` 保持默认行为（直接终止进程）。
+- 监听模式退出时输出 `watch server stopping, interrupt count=<n>`（`n` 为收到的中断次数）。
+- 子进程一律经 `process::run` 启动（不经 shell），父进程的信号处置不受影响；若改用 `std::system()`，其执行期间会把**整个进程**的 `SIGINT` / `SIGQUIT` 置为 `SIG_IGN`，`Ctrl+C` 会被吞掉（详见 §10.12）。
+
+

@@ -22,6 +22,10 @@ file(GLOB SOURCES
         common/paths/*.cpp
         common/net/*.h
         common/net/*.cpp
+        common/process/process.h
+        common/process/process.cpp
+        common/signals/signals.h
+        common/signals/signals.cpp
         ../third-party/cpp-httplib/httplib.h
 )
 

@@ -6,6 +6,7 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <csignal>
 #include <cstdint>
 #include <cstdlib>
 #include <ctime>
@@ -35,7 +36,9 @@
 #include "common/logging/logging.h"
 #include "common/net/net.h"
 #include "common/paths/paths.h"
+#include "common/process/process.h"
 #include "common/render/render.h"
+#include "common/signals/signals.h"
 #include "common/str/str.h"
 #include "common/table/table.h"
 #include "inja/inja.hpp"
@@ -377,11 +380,6 @@ namespace
 		}
 
 		return url.empty() ? "file:///" : url;
-	}
-
-	std::string shell_quote(const std::string &value)
-	{
-		return "'" + strings::replace(value, "'", "'\\''") + "'";
 	}
 
 	bool visible_in_toc(const camus::catalog::catalog_node &node)
@@ -1591,6 +1589,11 @@ namespace camus
 		stats["all"] = all_stats;
 
 		for (auto *article : articles) {
+			// 监听模式下收到中断信号时提前结束渲染：否则大站点的构建会拖慢 Ctrl+C 的响应。
+			if (signals::interrupted()) {
+				break;
+			}
+
 			render_single_article(*article, toc_items, stats, out_dir);
 		}
 
@@ -3340,16 +3343,21 @@ namespace camus
 
 		args.push_back(path_to_file_url(html_path));
 
-		std::string command = shell_quote(engine);
+		// 直接执行 argv（不经 shell），父进程的信号处置不受影响：
+		// std::system() 会在子进程运行期间把整个进程的 SIGINT / SIGQUIT 置为 SIG_IGN，
+		// 导致监听模式下 Ctrl+C 被吞掉、HTTP 服务停不下来。
+		std::vector<std::string> command;
+		command.push_back(engine);
 		for (const auto &arg : args) {
-			command += " " + shell_quote(arg);
+			command.push_back(arg);
 		}
 
 		// 浏览器的噪声日志（如 macOS 的 CVDisplayLink 报错）不直接输出到终端，
 		// 重定向到临时文件，仅在失败时提示日志位置。
-		command += " 2>" + shell_quote(browser_log_path.string());
+		process::options spawn_options;
+		spawn_options.stderr_file = browser_log_path.string();
 
-		logging::debug("pdf command: {}", command);
+		logging::debug("pdf command: {}", process::join(command));
 
 		// 记录 PDF 产物签名（mtime + size），用于判断本次命令是否真的写出了新文件。
 		// Chrome 在 macOS 上写完 PDF 后可能因 Teardown watchdog 超时以非 0 退出，
@@ -3370,10 +3378,21 @@ namespace camus
 
 		bool keep_browser_log = false;
 		const auto render_and_print = [&]() {
+			// 收到中断信号时不再启动浏览器：监听模式正在退出，
+			// 再跑一次浏览器只会拖慢退出（PDF 构建最多会跑两遍浏览器）。
+			if (signals::interrupted()) {
+				return false;
+			}
+
 			filesystem::write_file(html_path, render::inja_render(ctx.inja, template_source, view));
 
 			const auto before = pdf_stamp(pdf_path);
-			const int status = std::system(command.c_str());
+			const process::result spawned = process::run(command, spawn_options);
+			const int status = spawned.started ? spawned.exit_code : -1;
+			if (!spawned.started) {
+				logging::error("pdf generation failed to start error={}", spawned.error);
+			}
+
 			const auto after = pdf_stamp(pdf_path);
 			const bool after_ok = std::get<2>(after);
 			const std::uintmax_t after_size = std::get<1>(after);
@@ -3560,6 +3579,11 @@ namespace camus
 		const std::string server_addr = net::get_local_addr();
 		assert(!server_addr.empty());
 
+		// Ctrl+C / SIGTERM 不再直接终止进程，而是置中断标志，由主循环优雅退出：
+		// 关闭 HTTP 服务、回收服务线程与 PDF 线程后进程才退出。
+		// 否则进程被信号直接杀掉时监听端口可能残留，表现为「程序停了但服务还在」。
+		signals::install_interrupt_handler();
+
 		// 控制面板接口（/__camus/*）：状态查询、立即构建、立即重建 PDF、查看 PDF。
 		register_watch_api();
 
@@ -3602,7 +3626,29 @@ namespace camus
 
 		static std::optional<std::vector<file_stamp>> current_stamps;
 
+		// 轮询间隔：1s；中断标志每 50ms 检查一次，保证 Ctrl+C 后能快速退出。
+		constexpr auto poll_interval = std::chrono::milliseconds(1000);
+		constexpr auto interrupt_poll = std::chrono::milliseconds(50);
+
+		const auto wait_next_tick = [&]() {
+			auto remaining = poll_interval;
+			while (remaining.count() > 0) {
+				if (signals::interrupted()) {
+					return;
+				}
+
+				const auto step = std::min(remaining, interrupt_poll);
+				std::this_thread::sleep_for(step);
+				remaining -= step;
+			}
+		};
+
 		while (true) {
+			// 中断信号（Ctrl+C / SIGTERM）：置 quit_ 后退出循环，走下面的收尾流程。
+			if (signals::interrupted()) {
+				quit_ = true;
+			}
+
 			if (quit_) {
 				break;
 			}
@@ -3687,8 +3733,20 @@ namespace camus
 				std::ignore = build();
 			}
 
-			std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+			wait_next_tick();
 		}
+
+		logging::info("watch server stopping, interrupt count={}", signals::interrupt_count());
+
+		// 结束仍在运行的子进程（PDF 浏览器）：否则 join 后台 PDF 线程时会一直等它跑完。
+		// 浏览器在 Teardown 阶段可能挂住很久，因此先给 SIGTERM 宽限期，超时再升级 SIGKILL。
+		process::terminate_all(SIGTERM);
+		const auto grace_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+		while (process::has_running_children() && std::chrono::steady_clock::now() < grace_deadline) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+		}
+
+		process::terminate_all(SIGKILL);
 
 		watch_server_.stop();
 		if (server_thread.joinable()) {
