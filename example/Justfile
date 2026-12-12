@@ -19,5 +19,8 @@ create name="":
 build size="A5":
     @CAMUS_PDF_OPTIONS_PAGE_SIZE={{ size }} {{ camus }} --build
 
+stats:
+    @{{ camus }} --stats
+
 serve port="8080":
     @{{ python3 }} -m http.server --bind 127.0.0.1 {{ port }} --directory dist/html
