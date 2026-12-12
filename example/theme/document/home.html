@@ -7,7 +7,7 @@
     <meta name="description" content="{{ site.subtitle }}">
     <meta name="build-time" content="{{ build.time }}">
     <meta name="build-type" content="{{ build.build_type }}">
-    <title>{% if current.path != "/" and current.title %}{{ current.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
+    <title>{% if current.path != "/" and current.title %}{{ current.title }} | {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
     <link rel="icon" href="{{ with_prefix("/favicon.ico") }}">
     {% if camus.html.pwa %}
     <link rel="manifest" href="{{ with_prefix("/manifest-document.webmanifest") }}">

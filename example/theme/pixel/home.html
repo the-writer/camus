@@ -11,9 +11,9 @@
     <meta name="cxx-standard" content="{{ build.cxx_standard }}">
     <title>
         {% if current.path != "/" and current.title %}
-        {{ current.title }} - {{ site.title }}
+        {{ current.title }} | {{ site.title }}
         {% else %}
-        {{ site.title }} - {{ site.subtitle }}
+        {{ site.title }} | {{ site.subtitle }}
         {% endif %}
     </title>
     <link rel="icon" href="{{ with_prefix("/favicon.ico") }}">

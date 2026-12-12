@@ -9,7 +9,7 @@
     <meta name="build-type" content="{{ build.build_type }}">
     <meta name="cmake-version" content="{{ build.cmake_version }}">
     <meta name="cxx-standard" content="{{ build.cxx_standard }}">
-    <title>{{ page.title }} - {{ site.title }}</title>
+    <title>{{ page.title }} | {{ site.title }}</title>
     <link rel="icon" href="{{ with_prefix("/favicon.ico") }}">
     {% if camus.html.pwa %}
     <link rel="manifest" href="{{ with_prefix("/manifest-terminal.webmanifest") }}">
@@ -101,7 +101,7 @@
         }
 
         .boot-lines {
-            
+
             font-size: 2rem;
             color: var(--text);
             text-shadow: 0 0 8px var(--text), 0 0 20px var(--accent);
@@ -144,7 +144,7 @@
 
         .chapter-meta {
             margin-top: 1rem;
-            
+
             color: var(--text-dim);
         }
 
@@ -242,7 +242,7 @@
             padding: 0.4rem 0.6rem;
             border: 1px solid var(--border);
             background: var(--card-bg);
-            
+
             font-size: 1rem;
             max-width: 42%;
             box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
@@ -262,7 +262,7 @@
         }
 
         .nav-link .nav-label {
-            
+
             font-size: 1rem;
             color: var(--text-dim);
             display: block;
@@ -280,7 +280,7 @@
         .nav-center {
             color: var(--text-dim);
             font-size: 1rem;
-            
+
         }
 
         .nav-center a { color: var(--text-secondary); text-decoration: none; text-shadow: 0 0 4px var(--text-secondary); }
