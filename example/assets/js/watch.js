@@ -101,6 +101,8 @@
     const STATS_INDENT_PX = 16;
     // 统计表格的单元格内边距（像素）
     const STATS_CELL_PADDING_PX = 8;
+    // 内容统计浮层显示期间用于锁定页面滚动的类名
+    const SCROLL_LOCK_CLASS = "camus-watch-scroll-locked";
 
     // 注入样式：颜色、圆角、阴影、间距、尺寸统一定义在 CSS 自定义属性中，脚本按需读取。
     const STYLE_TEXT = `
@@ -221,6 +223,11 @@
 }
 .camus-watch-stats-table tbody tr.total td {
     border-top: 1px solid var(--camus-watch-border); font-weight: 600;
+}
+/* 内容统计浮层显示期间锁定页面滚动，避免背景随浮层滚动 */
+html.camus-watch-scroll-locked,
+body.camus-watch-scroll-locked {
+    overflow: hidden;
 }
 `;
 
@@ -685,6 +692,28 @@
         return tr;
     }
 
+    // 浮层显示期间锁定页面滚动，关闭后恢复。
+    function lockScroll() {
+        document.documentElement.classList.add(SCROLL_LOCK_CLASS);
+        if (document.body) {
+            document.body.classList.add(SCROLL_LOCK_CLASS);
+        }
+    }
+
+    function unlockScroll() {
+        document.documentElement.classList.remove(SCROLL_LOCK_CLASS);
+        if (document.body) {
+            document.body.classList.remove(SCROLL_LOCK_CLASS);
+        }
+    }
+
+    function hideStats() {
+        if (statsOverlay) {
+            statsOverlay.hidden = true;
+        }
+        unlockScroll();
+    }
+
     function ensureStatsOverlay() {
         if (statsOverlay) {
             return statsOverlay;
@@ -708,14 +737,14 @@
         // 点击浮层空白处关闭；点击关闭按钮关闭
         statsOverlay.addEventListener("click", function (event) {
             if (event.target === statsOverlay) {
-                statsOverlay.hidden = true;
+                hideStats();
             }
         });
 
         const close = statsOverlay.querySelector(".camus-watch-close");
         if (close) {
             close.addEventListener("click", function () {
-                statsOverlay.hidden = true;
+                hideStats();
             });
         }
 
@@ -756,6 +785,7 @@
 
         body.appendChild(table);
         overlay.hidden = false;
+        lockScroll();
     }
 
     function render(status) {
@@ -904,7 +934,7 @@
         // Esc 关闭统计浮层
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape" && statsOverlay && !statsOverlay.hidden) {
-                statsOverlay.hidden = true;
+                hideStats();
             }
         });
 
