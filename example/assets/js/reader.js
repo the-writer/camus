@@ -5,6 +5,7 @@
     // 共享阅读脚本（tomato / pixel 主题共用）
     //   1. 复制正文时，在选中文本后自动追加「页面标题 + 原文链接」
     //   2. 朗读（TTS）：SpeechSynthesisUtterance 逐段朗读，高亮当前段并同步页面滚动
+    //   3. 屏蔽用户选中（window.CAMUS_TOMATO.selection.blocked）
     //
     // 配置来源：camus.js 的 window.CAMUS_THEME_SETTINGS / window.CAMUS_TOMATO；
     // 配置缺失时使用本脚本内置默认值。
@@ -15,6 +16,8 @@
     var HIGHLIGHT_CLASS = "camus-tts-current";
     // 注入样式的元素 ID
     var STYLE_ID = "camus-reader-style";
+    // 屏蔽选中样式的元素 ID
+    var LOCK_STYLE_ID = "camus-selection-lock";
     // 视作「行」的块级标签：逐个朗读并高亮
     var BLOCK_TAGS = {
         P: true, H1: true, H2: true, H3: true, H4: true, H5: true, H6: true,
@@ -538,6 +541,29 @@
         });
     }
 
+    // ==========================================================================
+    // 3. 屏蔽用户选中
+    // ==========================================================================
+    function initSelectionLock() {
+        var tomato = window.CAMUS_TOMATO || {};
+        var selection = tomato.selection || {};
+        if (selection.blocked !== true) {
+            return;
+        }
+
+        injectStyle(LOCK_STYLE_ID, `
+html, body {
+    -webkit-user-select: none;
+    user-select: none;
+}
+input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+}
+`);
+    }
+
     initCopy();
     initTTS();
+    initSelectionLock();
 })();

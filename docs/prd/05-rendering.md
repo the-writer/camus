@@ -32,7 +32,7 @@
 
 `style.css` 在默认资源中为空文件（供站点自定义公共样式）；`camus.js` 提供主题名读取、开关配置与 Service Worker 注册。用户可在本地 `./assets` 下提供同名文件覆盖，不存在时构建不会报错。
 
-`tomato` 与 `pixel` 主题的所有页面额外引用共享阅读脚本 `{{ with_prefix("/js/reader.js") }}`（对应本地 `assets/js/reader.js`），提供「复制时追加来源」「朗读（TTS）」能力（详见 §5.1.1）。其余主题不引用该脚本。
+`tomato` 与 `pixel` 主题的所有页面额外引用共享阅读脚本 `{{ with_prefix("/js/reader.js") }}`（对应本地 `assets/js/reader.js`），提供「复制时追加来源」「朗读（TTS）」「屏蔽用户选中」三项能力（详见 §5.1.1）。其余主题不引用该脚本。
 
 `camus.js` 运行时通过模板写入的 `<body data-camus-theme="{{ render.theme_name }}">` 自动读取主题名并写入 `window.CAMUS_THEME`，同时生成 tomato 开关配置 `window.CAMUS_TOMATO`：
 
@@ -45,6 +45,7 @@ window.CAMUS_TOMATO = {
   reverse: { enabled: true, default: false },
   index:   { enabled: true, default: false },
   sidebar: { persistent: true, defaultVisible: true },
+  selection: { blocked: false },
   font: {
     family: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, Georgia, "Times New Roman", serif',
     size: 14
@@ -59,6 +60,7 @@ window.CAMUS_TOMATO = {
 - `sidebar.persistent` 为目录（侧边栏）持久显示开关：`true`（默认）时桌面端常驻目录，使用 `#tm-menu` 折叠按钮并记忆折叠状态（`tomato-sidebar-collapsed`）；`false` 时隐藏折叠按钮，改为在右侧阅读设置栏的语言按钮上方显示目录按钮（`#tm-toc`），点击后目录以抽屉形式展开，其余区域显示全屏模糊遮罩（`backdrop-filter: blur(8px)`），点击遮罩关闭目录，且不写折叠状态到本地。
 - `sidebar.defaultVisible` 仅在 `sidebar.persistent=true` 时生效：表示无本地折叠记录时首次访问是否显示目录（默认 `true`）；已有 `tomato-sidebar-collapsed` 记录优先。`persistent=false` 时目录默认隐藏，由目录按钮展开。
 - `font.family` / `font.size` 为正文默认字体与字号：`font.size` 会限制在 14–40px，且已有 `localStorage` 字号记录优先；`font.family` 写入 CSS 变量 `--tm-font-family`。
+- `selection.blocked` 为「是否屏蔽用户选中」开关（默认 `false`，即允许选中）：`true` 时 `reader.js` 注入 `user-select: none` 样式（`html` / `body`），正文无法选中，表单控件仍可选择；该开关对 `tomato` 与 `pixel` 两个主题同时生效（由 `reader.js` 统一处理，不依赖 `tomato.js`）。
 - 仅当 `window.CAMUS_THEME === "tomato"` 时 `tomato.js` 才应用这些开关；tomato 模板将 `camus.js` 放在 `tomato.js` 之前加载。
 
 除 `default` 外的内置主题（`tomato` / `pixel` / `document` / `terminal`）支持 PWA（`html.pwa` 默认 `true`，为 `false` 时不生成）：模板 `<head>` 引入主题对应的 `manifest-<theme>.webmanifest`（构建时由 `emit_pwa()` **仅按当前主题**生成；`default` 或未知主题不生成）；`name` 为 `site.title - site.subtitle`（无副标题时仅标题，副标题中的 `<br />` 转为空格），`short_name` 取 `site.title`；图标优先取站点 `logo`（未设置回退 `cover`），未配置时所有主题共用 `imgs/pwa-icon.png`。`camus.js` 在存在 manifest 且主题非 `default` 时注册 `sw.js`（从自身脚本路径推导站点根与 `path_prefix`）。Service Worker 对页面导航采用网络优先、缓存回退，对同源静态资源采用 stale-while-revalidate。
@@ -71,7 +73,7 @@ window.CAMUS_TOMATO = {
 
 ### 5.1.1 共享阅读脚本（`reader.js`）
 
-`tomato` 与 `pixel` 主题的所有页面（`home.html` / `page.html` / `stats.html` / `friends.html` / `search.html`）在 `camus.js` 之后加载 `assets/js/reader.js`，提供共享的阅读增强能力：复制时追加来源、朗读（TTS）。脚本不依赖主题私有逻辑，配置全部来自 `camus.js` 写入的全局对象；配置缺失时使用脚本内置默认值。
+`tomato` 与 `pixel` 主题的所有页面（`home.html` / `page.html` / `stats.html` / `friends.html` / `search.html`）在 `camus.js` 之后加载 `assets/js/reader.js`，提供共享的阅读增强能力：复制时追加来源、朗读（TTS）、屏蔽用户选中。脚本不依赖主题私有逻辑，配置全部来自 `camus.js` 写入的全局对象；配置缺失时使用脚本内置默认值。
 
 **配置：`window.CAMUS_THEME_SETTINGS`**（`camus.js`）
 
@@ -121,6 +123,8 @@ window.CAMUS_THEME_SETTINGS = {
 - 点击按钮开始朗读，再次点击暂停，继续点击恢复，读完自动停止；按钮文案随状态切换（`朗读` / `暂停` / `继续`，tomato 走 `tts.read` / `tts.pause` / `tts.resume` i18n）。
 - 正文按块级元素（`p` / 标题 / `li` / `blockquote` / 表格单元格等）切分为「行」，逐行朗读：当前行加高亮类 `camus-tts-current`（样式由脚本注入，颜色等集中在 `--camus-tts-highlight-bg` / `--camus-tts-highlight-border` / `--camus-tts-highlight-radius`），并 `scrollIntoView({ behavior: "smooth", block: "center" })` 同步页面滚动；`TTS.skipCode=true` 时跳过 `<pre>` 代码块。
 - 浏览器不支持 `speechSynthesis` 时按钮置灰并提示「当前浏览器不支持朗读」；朗读状态与高亮均为页面内状态，刷新即丢失（不写 `localStorage`）。
+
+**屏蔽用户选中**：`window.CAMUS_TOMATO.selection.blocked=true` 时注入 `user-select: none` 样式（`html` / `body`，表单控件除外），正文无法选中；该开关由 `reader.js` 统一处理，对 `tomato` 与 `pixel` 主题同时生效。
 
 ## 5.2 Markdown 渲染
 

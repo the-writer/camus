@@ -19,6 +19,9 @@
         // persistent=false：隐藏折叠按钮，改由右侧目录按钮以模糊遮罩抽屉展开；
         // defaultVisible 仅在 persistent=true 时生效，表示首次访问是否显示目录。
         sidebar: { persistent: false, defaultVisible: true },
+        // selection.blocked=true 时屏蔽用户选中文本（user-select: none）；
+        // 开启后正文无法选中，复制时追加标题与链接的功能也随之失效。
+        selection: { blocked: false },
         font: {
             family: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, Georgia, "Times New Roman", serif',
             size: 15
