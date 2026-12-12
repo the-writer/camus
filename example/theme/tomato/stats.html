@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-camus-theme="{{ render.theme_name }}" data-page="stats" data-site-title="{{ site.title }}">
 <head>
     <meta charset="utf-8"/>
     <meta http-equiv="x-ua-compatible" content="ie=edge"/>
@@ -17,25 +17,11 @@
     {% endif %}
     <link rel="stylesheet" href="{{ with_prefix("/css/tomato.css") }}"/>
     <link rel="stylesheet" href="{{ with_prefix("/css/style.css") }}"/>
-    <script>
-        (function () {
-            try {
-                var mode = localStorage.getItem("tomato-theme");
-                if (mode !== "dark" && mode !== "light" && mode !== "auto") {
-                    mode = "auto";
-                }
-                var effective = mode === "auto"
-                    ? (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-                    : mode;
-                document.documentElement.setAttribute("data-theme", effective);
-                document.documentElement.setAttribute("data-theme-mode", mode);
-            } catch (e) {
-            }
-        })();
-    </script>
+    <script src="{{ with_prefix("/js/camus.js") }}"></script>
+    <script src="{{ with_prefix("/js/tomato-boot.js") }}"></script>
     {% if build.rss %}<link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ with_prefix("/feed.xml") }}"/>{% endif %}
 </head>
-<body class="tomato" data-camus-theme="{{ render.theme_name }}" data-page="stats" data-site-title="{{ site.title }}">
+<body class="tomato">
 
 <button id="tm-menu" class="tm-menu-btn" type="button" aria-label="Toggle chapter list" title="Toggle chapter list" data-i18n-aria-label="menu.toggle" data-i18n-title="menu.toggle">☰</button>
 
@@ -112,7 +98,7 @@
         <span id="tm-theme-icon" aria-hidden="true">◐</span>
         <span id="tm-theme-label" class="tm-tool-label">Auto</span>
     </button>
-    <button id="tm-toc" class="tm-tool" type="button" hidden aria-label="Toggle contents" title="Toggle contents" data-i18n-aria-label="toc.toggle" data-i18n-title="toc.toggle">
+    <button id="tm-toc" class="tm-tool" type="button" aria-label="Toggle contents" title="Toggle contents" data-i18n-aria-label="toc.toggle" data-i18n-title="toc.toggle">
         <span aria-hidden="true">☰</span>
         <span class="tm-tool-label" data-i18n="toc.button">TOC</span>
     </button>
@@ -213,7 +199,6 @@
     </div>
 </main>
 
-<script src="{{ with_prefix("/js/camus.js") }}"></script>
 <script src="{{ with_prefix("/js/reader.js") }}"></script>
 <script src="{{ with_prefix("/js/tomato.js") }}"></script>
 </body>

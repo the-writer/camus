@@ -2,202 +2,18 @@
     "use strict";
 
     var root = document.documentElement;
-    var body = document.body;
     var FONT_KEY = "tomato-font-size";
     var THEME_KEY = "tomato-theme";
     var LANG_KEY = "tomato-lang";
     var FONT_MIN = 14;
     var FONT_MAX = 40;
 
-    var I18N = {
-        en: {
-            "page.home": "Home",
-            "page.stats": "Stats",
-            "page.friends": "Friends",
-            "page.search": "Search",
-            "menu.toggle": "Toggle chapter list",
-            "toc.toggle": "Toggle contents",
-            "toc.button": "TOC",
-            "toc.close": "Close contents",
-            "home.back": "Back to home",
-            "toc.title": "Contents",
-            "filter.volume": "Volumes",
-            "filter.month": "Time",
-            "filter.tag": "Tags",
-            "filter.button": "Filter",
-            "filter.clear": "Clear filters",
-            "action.reverse": "Reverse",
-            "action.index": "Index",
-            "action.search": "Search",
-            "nav.chapters": "Chapters",
-            "footer.home": "Home",
-            "footer.stats": "Stats",
-            "footer.friends": "Friends",
-            "footer.search": "Search",
-            "tools.aria": "Reading settings",
-            "theme.title": "Switch theme (auto / light / dark)",
-            "theme.auto": "Auto",
-            "theme.light": "Light",
-            "theme.dark": "Dark",
-            "lang.title": "Switch language",
-            "lang.label": "EN",
-            "lang.auto": "Auto",
-            "font.increase": "Increase font size",
-            "font.decrease": "Decrease font size",
-            "font.size": "Font size",
-            "meta.wordsUnit": "words",
-            "meta.showTime": "Show time",
-            "meta.readLess": "less than 1 min",
-            "meta.readApprox": "~{n} min",
-            "copy.link": "Copy link",
-            "copy.copied": "Copied",
-            "copy.failed": "Copy failed",
-            "tts.read": "Read aloud",
-            "tts.pause": "Pause",
-            "tts.resume": "Resume",
-            "tts.title": "Read this article aloud",
-            "pager.prev": "Previous",
-            "pager.next": "Next",
-            "pager.aria": "Chapter navigation",
-            "menu.allVolumes": "All volumes",
-            "menu.noVolume": "No volume",
-            "menu.allTime": "All time",
-            "menu.allTags": "All tags",
-            "stats.totalWords": "Total words",
-            "stats.articles": "Articles",
-            "stats.days": "Days",
-            "stats.readTime": "Total reading time",
-            "unit.days": "days",
-            "unit.minutes": "min",
-            "stats.trend": "Yearly trend",
-            "stats.metricArticles": "Articles",
-            "stats.metricWords": "Words",
-            "stats.switchAria": "Switch metric",
-            "stats.chartAria": "Yearly article count line chart",
-            "stats.noData": "No data",
-            "stats.distribution": "Yearly distribution",
-            "table.year": "Year",
-            "table.count": "Count",
-            "table.words": "Words",
-            "table.share": "Share",
-            "chart.tooltipArticles": "{year}: {n} articles",
-            "chart.tooltipWords": "{year}: {n} words",
-            "search.heading": "Search",
-            "search.placeholder": "Enter keywords",
-            "search.regex": "Use regular expression",
-            "search.start": "Enter keywords to search",
-            "search.noResults": "No results",
-            "search.indexMissing": "Search index URL is missing",
-            "search.loading": "Loading search index...",
-            "search.loadFailed": "Failed to load search index: {msg}",
-            "search.found": "Found {n} results",
-            "search.foundLimited": "Found {n} results, showing first {m}",
-            "search.invalidRegex": "Please enter a valid regular expression",
-            "search.regexError": "Invalid regular expression: {msg}"
-        },
-        zh: {
-            "page.home": "首页",
-            "page.stats": "统计",
-            "page.friends": "友链",
-            "page.search": "搜索",
-            "menu.toggle": "切换章节目录",
-            "toc.toggle": "切换目录",
-            "toc.button": "目录",
-            "toc.close": "关闭目录",
-            "home.back": "返回首页",
-            "toc.title": "目录",
-            "filter.volume": "分卷",
-            "filter.month": "时间",
-            "filter.tag": "标签",
-            "filter.button": "筛选",
-            "filter.clear": "清除筛选",
-            "action.reverse": "倒序",
-            "action.index": "序号",
-            "action.search": "搜索",
-            "nav.chapters": "章节列表",
-            "footer.home": "首页",
-            "footer.stats": "统计",
-            "footer.friends": "友链",
-            "footer.search": "搜索",
-            "tools.aria": "阅读设置",
-            "theme.title": "切换主题（自动 / 白天 / 夜间）",
-            "theme.auto": "自动",
-            "theme.light": "白天",
-            "theme.dark": "夜间",
-            "lang.title": "切换语言",
-            "lang.label": "中",
-            "lang.auto": "自动",
-            "font.increase": "增大字号",
-            "font.decrease": "减小字号",
-            "font.size": "字号",
-            "meta.wordsUnit": "字",
-            "meta.showTime": "显示时间",
-            "meta.readLess": "小于1分钟",
-            "meta.readApprox": "约 {n} 分钟",
-            "copy.link": "复制链接",
-            "copy.copied": "已复制",
-            "copy.failed": "复制失败",
-            "tts.read": "朗读",
-            "tts.pause": "暂停",
-            "tts.resume": "继续",
-            "tts.title": "朗读本文",
-            "pager.prev": "上一章",
-            "pager.next": "下一章",
-            "pager.aria": "章节导航",
-            "menu.allVolumes": "全部分卷",
-            "menu.noVolume": "无分卷",
-            "menu.allTime": "全部时间",
-            "menu.allTags": "全部标签",
-            "stats.totalWords": "总字数",
-            "stats.articles": "章节数",
-            "stats.days": "总创作天数",
-            "stats.readTime": "总阅读时长",
-            "unit.days": "天",
-            "unit.minutes": "分钟",
-            "stats.trend": "年度趋势",
-            "stats.metricArticles": "章节数量",
-            "stats.metricWords": "文字数量",
-            "stats.switchAria": "切换统计指标",
-            "stats.chartAria": "年度章节数折线图",
-            "stats.noData": "暂无数据",
-            "stats.distribution": "年度分布",
-            "table.year": "年份",
-            "table.count": "篇数",
-            "table.words": "字数",
-            "table.share": "占比",
-            "chart.tooltipArticles": "{year} 年：{n} 篇",
-            "chart.tooltipWords": "{year} 年：{n} 字",
-            "search.heading": "搜索",
-            "search.placeholder": "输入关键词",
-            "search.regex": "使用正则表达式",
-            "search.start": "输入关键词开始搜索",
-            "search.noResults": "暂无搜索结果",
-            "search.indexMissing": "搜索索引地址缺失",
-            "search.loading": "正在加载搜索索引...",
-            "search.loadFailed": "搜索索引加载失败：{msg}",
-            "search.found": "找到 {n} 条",
-            "search.foundLimited": "找到 {n} 条，仅显示前 {m} 条",
-            "search.invalidRegex": "请输入有效的正则表达式",
-            "search.regexError": "正则表达式无效：{msg}"
-        }
+    // i18n 词表与语言状态由首屏引导脚本 assets/js/tomato-boot.js 提供；
+    // 缺失时保留服务端渲染的文案（不翻译），页面其余功能不受影响。
+    var i18n = window.CAMUS_I18N || null;
+    var translate = i18n ? i18n.t : function (key) {
+        return key;
     };
-
-    function translate(key, vars) {
-        var table = I18N[currentLanguage] || I18N.en;
-        var text = table[key];
-        if (typeof text !== "string") {
-            text = I18N.en[key];
-        }
-        if (typeof text !== "string") {
-            return key;
-        }
-        if (vars) {
-            Object.keys(vars).forEach(function (name) {
-                text = text.replace(new RegExp("\\{" + name + "\\}", "g"), String(vars[name]));
-            });
-        }
-        return text;
-    }
 
     // 仅 tomato 主题读取 camus.js 中的开关；其它主题保持原有行为。
     var tomatoOptions = window.CAMUS_THEME === "tomato" ? window.CAMUS_TOMATO : null;
@@ -229,10 +45,6 @@
 
     var languageOptions = tomatoOptions && tomatoOptions.language ? tomatoOptions.language : {};
     var languageEnabled = languageOptions.enabled !== false;
-    var defaultLanguageMode =
-        languageOptions.default === "zh" || languageOptions.default === "en" || languageOptions.default === "auto"
-            ? languageOptions.default
-            : "auto";
 
     function detectBrowserLanguage() {
         var nav = window.navigator || {};
@@ -245,10 +57,10 @@
         return mode === "auto" ? detectBrowserLanguage() : mode;
     }
 
-    var storedLanguage = read(LANG_KEY);
-    var currentLanguageMode =
-        storedLanguage === "zh" || storedLanguage === "en" || storedLanguage === "auto" ? storedLanguage : defaultLanguageMode;
-    var currentLanguage = resolveLanguage(currentLanguageMode);
+    // 语言状态（模式与生效语言）由首屏引导脚本解析：本地记录 → 配置 → 浏览器语言。
+    // 引导脚本缺失时回退到本地解析，保证主题仍可单独使用。
+    var currentLanguageMode = i18n ? i18n.mode() : root.getAttribute("data-lang-mode") || "auto";
+    var currentLanguage = i18n ? i18n.current() : resolveLanguage(currentLanguageMode);
 
     // ── 夜间模式 ──
     var themeBtn = document.getElementById("tm-theme");
@@ -278,7 +90,7 @@
         if (themeIcon) {
             themeIcon.textContent = mode === "dark" ? "☾" : mode === "auto" ? "◐" : "☀";
         }
-        if (themeLabel) {
+        if (themeLabel && i18n) {
             themeLabel.textContent =
                 mode === "dark" ? translate("theme.dark") : mode === "auto" ? translate("theme.auto") : translate("theme.light");
         }
@@ -357,10 +169,10 @@
     // 移动端字号图标：点击展开 / 收起上方的纵向拖动条，点击其它区域关闭。
     var fontToggle = document.getElementById("tm-font-toggle");
     function closeFontPanel() {
-        if (!body.classList.contains("tm-font-open")) {
+        if (!root.classList.contains("tm-font-open")) {
             return;
         }
-        body.classList.remove("tm-font-open");
+        root.classList.remove("tm-font-open");
         if (fontToggle) {
             fontToggle.setAttribute("aria-expanded", "false");
         }
@@ -369,13 +181,13 @@
     if (fontToggle) {
         fontToggle.addEventListener("click", function (e) {
             e.stopPropagation();
-            var open = body.classList.toggle("tm-font-open");
+            var open = root.classList.toggle("tm-font-open");
             fontToggle.setAttribute("aria-expanded", open ? "true" : "false");
         });
     }
 
     document.addEventListener("click", function (e) {
-        if (!body.classList.contains("tm-font-open")) {
+        if (!root.classList.contains("tm-font-open")) {
             return;
         }
         var fontPanel = document.querySelector(".tm-font");
@@ -394,60 +206,52 @@
     var SIDEBAR_KEY = "tomato-sidebar-collapsed";
     var sidebarOptions = tomatoOptions && tomatoOptions.sidebar ? tomatoOptions.sidebar : {};
     var sidebarPersistent = sidebarOptions.persistent !== false;
-    var sidebarDefaultVisible = sidebarOptions.defaultVisible !== false;
 
     function isMobile() {
         return media.matches;
     }
 
     function toggleDrawer() {
-        body.classList.toggle("tm-open");
+        root.classList.toggle("tm-open");
     }
 
     if (sidebarPersistent) {
-        // 持久显示：桌面端常驻目录，恢复上次折叠状态（无记录时用 defaultVisible）；
+        // 持久显示：桌面端常驻目录，折叠状态由首屏引导脚本在首帧前写入 <html>
+        // （tm-collapsed），此处直接沿用，避免布局二次跳变；
         // 移动端仍默认隐藏，通过折叠按钮以抽屉展开。
-        var storedSidebar = read(SIDEBAR_KEY);
-        var collapsed = storedSidebar === "1" || (storedSidebar !== "0" && !sidebarDefaultVisible);
-        body.classList.toggle("tm-collapsed", collapsed);
-
         if (menuBtn) {
             menuBtn.addEventListener("click", function () {
                 if (isMobile()) {
                     toggleDrawer();
                     return;
                 }
-                var next = body.classList.toggle("tm-collapsed");
+                var next = root.classList.toggle("tm-collapsed");
                 write(SIDEBAR_KEY, next ? "1" : "0");
             });
         }
     } else {
         // 非持久显示：隐藏折叠按钮，改由右侧目录按钮以模糊遮罩抽屉展开。
-        body.classList.add("tm-drawer-mode");
-        if (menuBtn) {
-            menuBtn.hidden = true;
-        }
+        // 按钮的显隐由样式表按 <html> 上的 tm-drawer-mode 决定（首帧即到位）。
+        root.classList.add("tm-drawer-mode");
         if (tocBtn) {
-            tocBtn.hidden = false;
             tocBtn.addEventListener("click", toggleDrawer);
         }
         if (drawerCloseBtn) {
-            drawerCloseBtn.hidden = false;
             drawerCloseBtn.addEventListener("click", function () {
-                body.classList.remove("tm-open");
+                root.classList.remove("tm-open");
             });
         }
     }
 
     if (overlay) {
         overlay.addEventListener("click", function () {
-            body.classList.remove("tm-open");
+            root.classList.remove("tm-open");
         });
     }
 
     if (media.addEventListener) {
         media.addEventListener("change", function () {
-            body.classList.remove("tm-open");
+            root.classList.remove("tm-open");
             closeFontPanel();
         });
     }
@@ -1589,38 +1393,41 @@
     var langIcon = document.getElementById("tm-lang-icon");
 
     function applyI18n() {
-        document.querySelectorAll("[data-i18n]").forEach(function (el) {
-            el.textContent = translate(el.getAttribute("data-i18n"));
-        });
-        document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
-            el.setAttribute("title", translate(el.getAttribute("data-i18n-title")));
-        });
-        document.querySelectorAll("[data-i18n-aria-label]").forEach(function (el) {
-            el.setAttribute("aria-label", translate(el.getAttribute("data-i18n-aria-label")));
-        });
-        document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
-            el.setAttribute("placeholder", translate(el.getAttribute("data-i18n-placeholder")));
-        });
-        document.querySelectorAll(".tm-readtime").forEach(function (el) {
-            var minutes = parseInt(el.getAttribute("data-read-min"), 10) || 0;
-            el.textContent = minutes < 1
-                ? translate("meta.readLess")
-                : translate("meta.readApprox", { n: minutes });
-        });
+        // 词表缺失（首屏引导脚本未加载）时保留服务端渲染的文案，避免界面出现 key。
+        if (i18n) {
+            document.querySelectorAll("[data-i18n]").forEach(function (el) {
+                el.textContent = translate(el.getAttribute("data-i18n"));
+            });
+            document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+                el.setAttribute("title", translate(el.getAttribute("data-i18n-title")));
+            });
+            document.querySelectorAll("[data-i18n-aria-label]").forEach(function (el) {
+                el.setAttribute("aria-label", translate(el.getAttribute("data-i18n-aria-label")));
+            });
+            document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+                el.setAttribute("placeholder", translate(el.getAttribute("data-i18n-placeholder")));
+            });
+            document.querySelectorAll(".tm-readtime").forEach(function (el) {
+                var minutes = parseInt(el.getAttribute("data-read-min"), 10) || 0;
+                el.textContent = minutes < 1
+                    ? translate("meta.readLess")
+                    : translate("meta.readApprox", { n: minutes });
+            });
 
-        var copyBtnEl = document.getElementById("tm-copy-link");
-        if (copyBtnEl && !copyBtnEl.classList.contains("is-copied")) {
-            copyBtnEl.textContent = translate("copy.link");
+            var copyBtnEl = document.getElementById("tm-copy-link");
+            if (copyBtnEl && !copyBtnEl.classList.contains("is-copied")) {
+                copyBtnEl.textContent = translate("copy.link");
+            }
         }
 
         if (typeof applyMode === "function") {
             applyMode(currentMode());
         }
 
-        var page = body ? body.getAttribute("data-page") : "";
-        var siteTitle = body ? body.getAttribute("data-site-title") : "";
+        var page = root.getAttribute("data-page") || "";
+        var siteTitle = root.getAttribute("data-site-title") || "";
         if (page && siteTitle) {
-            document.title = translate("page." + page) + (page === "home" ? " | " : " - ") + siteTitle;
+            document.title = translate("page." + page) + " | " + siteTitle;
         }
 
         if (closeAllMenus) {
@@ -1637,13 +1444,21 @@
     }
 
     function applyLanguage(mode, persist) {
-        currentLanguageMode = mode === "zh" || mode === "en" ? mode : "auto";
-        currentLanguage = resolveLanguage(currentLanguageMode);
+        var nextMode = mode === "zh" || mode === "en" ? mode : "auto";
+        if (i18n) {
+            i18n.setMode(nextMode);
+            currentLanguageMode = i18n.mode();
+            currentLanguage = i18n.current();
+        } else {
+            currentLanguageMode = nextMode;
+            currentLanguage = resolveLanguage(currentLanguageMode);
+        }
         if (persist) {
             write(LANG_KEY, currentLanguageMode);
         }
         root.setAttribute("lang", currentLanguage === "zh" ? "zh-CN" : "en");
-        if (langLabel) {
+        root.setAttribute("data-lang-mode", currentLanguageMode);
+        if (langLabel && i18n) {
             langLabel.textContent =
                 currentLanguageMode === "auto" ? translate("lang.auto") : translate("lang.label");
         }
@@ -1654,22 +1469,12 @@
                 langIcon.style.maskImage = "url('" + iconUrl + "')";
             }
         }
-        if (langBtn) {
+        if (langBtn && i18n) {
             langBtn.setAttribute("title", translate("lang.title"));
             langBtn.setAttribute("aria-label", translate("lang.title"));
         }
         applyI18n();
     }
-
-    window.CAMUS_I18N = {
-        current: function () {
-            return currentLanguage;
-        },
-        mode: function () {
-            return currentLanguageMode;
-        },
-        t: translate
-    };
 
     if (langBtn) {
         langBtn.hidden = !languageEnabled;
@@ -1680,4 +1485,10 @@
     }
 
     applyLanguage(currentLanguageMode, false);
+
+    // 文案翻译完成：解除首屏隐藏（首屏引导脚本留下的 tm-boot 标记）。
+    if (i18n) {
+        i18n.ready = true;
+    }
+    root.classList.remove("tm-boot");
 })();

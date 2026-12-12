@@ -39,6 +39,7 @@
 │   ├── css/style.css          # 公共样式入口，默认空文件
 │   ├── js/camus.js           # 公共脚本入口（主题名与开关配置、Service Worker 注册，详见 §5.1）
 │   ├── js/reader.js          # 共享阅读脚本（复制追加来源 / 朗读 / 屏蔽选中，详见 §5.1.1）
+│   ├── js/tomato-boot.js     # tomato 主题首屏引导脚本（i18n 词表与首帧状态，详见 §5.1.2）
 │   ├── js/watch.js           # 监听模式控制面板脚本（仅 -W 注入页面，详见 §7.4）
 │   └── fonts/                 # 站点与 PDF 共用的字体文件
 ├── posts/                     # 示例文章

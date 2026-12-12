@@ -78,6 +78,19 @@ body.tomato {
     transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* ── 首屏引导 ─────────────────────────────────────────────── */
+/* 首屏引导脚本（assets/js/tomato-boot.js）在 <head> 中给 <html> 加上 tm-boot，
+   表示「界面文案尚未按当前语言渲染」。此期间把待翻译文案与统计图表隐藏：
+   visibility 不改变元素占位，布局不会移动，首帧也不会出现错误语言的文案。
+   正文脚本（assets/js/tomato.js）完成翻译后移除 tm-boot。 */
+html.tm-boot [data-i18n],
+html.tm-boot [data-i18n-placeholder],
+html.tm-boot .tm-tool-label,
+html.tm-boot .tm-readtime,
+html.tm-boot .tm-chart {
+    visibility: hidden;
+}
+
 /* ── 侧边栏 ─────────────────────────────────────────────── */
 
 .tm-sidebar {
@@ -873,6 +886,20 @@ body.tomato {
 
 /* ── 管理布局的按钮与遮罩 ───────────────────────────────── */
 
+/* 抽屉模式：目录以覆盖式抽屉展开，左上角的折叠按钮不再使用 */
+html.tm-drawer-mode .tm-menu-btn {
+    display: none;
+}
+
+/* 目录按钮仅在抽屉模式下出现（首帧即到位，避免按钮闪现） */
+#tm-toc {
+    display: none;
+}
+
+html.tm-drawer-mode #tm-toc {
+    display: flex;
+}
+
 .tm-menu-btn {
     position: fixed;
     top: 18px;
@@ -933,7 +960,7 @@ body.tomato {
     display: none;
 }
 
-body.tm-drawer-mode .tm-book {
+html.tm-drawer-mode .tm-book {
     padding-right: 48px;
 }
 
@@ -1358,50 +1385,50 @@ a.tm-tool {
 /* ── 响应式 ─────────────────────────────────────────────── */
 
 @media (min-width: 901px) {
-    body.tm-collapsed .tm-sidebar {
+    html.tm-collapsed .tm-sidebar {
         transform: translateX(-100%);
     }
 
-    body.tm-collapsed .tm-main {
+    html.tm-collapsed .tm-main {
         margin-left: 0;
         height: 100vh;
     }
 
-    body.tm-collapsed .tm-reader {
+    html.tm-collapsed .tm-reader {
         background: var(--tm-panel);
     }
 
-    body.tm-collapsed .tm-menu-btn {
+    html.tm-collapsed .tm-menu-btn {
         left: 18px;
     }
 
     /* 非持久显示：目录以抽屉方式覆盖，正文不再让出侧栏宽度 */
-    body.tm-drawer-mode .tm-sidebar {
+    html.tm-drawer-mode .tm-sidebar {
         width: 500px;
         transform: translateX(-100%);
         box-shadow: var(--tm-shadow);
     }
 
-    body.tm-drawer-mode .tm-main {
+    html.tm-drawer-mode .tm-main {
         margin-left: 0;
         height: 100vh;
     }
 
-    body.tm-drawer-mode .tm-reader {
+    html.tm-drawer-mode .tm-reader {
         background: var(--tm-panel);
     }
 
-    body.tm-drawer-mode.tm-open .tm-sidebar {
+    html.tm-drawer-mode.tm-open .tm-sidebar {
         transform: translateX(0);
     }
 }
 
-body.tm-drawer-mode.tm-open .tm-overlay {
+html.tm-drawer-mode.tm-open .tm-overlay {
     opacity: 1;
     visibility: visible;
 }
 
-body.tm-drawer-mode .tm-overlay {
+html.tm-drawer-mode .tm-overlay {
     background: rgba(0, 0, 0, 0.18);
     -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
@@ -1418,7 +1445,7 @@ body.tm-drawer-mode .tm-overlay {
         box-shadow: var(--tm-shadow);
     }
 
-    body.tm-open .tm-sidebar {
+    html.tm-open .tm-sidebar {
         transform: translateX(0);
     }
 
@@ -1432,7 +1459,7 @@ body.tm-drawer-mode .tm-overlay {
         top: 14px;
     }
 
-    body.tm-open .tm-overlay {
+    html.tm-open .tm-overlay {
         opacity: 1;
         visibility: visible;
     }
@@ -1481,7 +1508,7 @@ body.tm-drawer-mode .tm-overlay {
         display: none;
     }
 
-    body.tm-font-open .tm-font {
+    html.tm-font-open .tm-font {
         display: flex;
         position: absolute;
         right: 0;
@@ -1492,11 +1519,11 @@ body.tm-drawer-mode .tm-overlay {
         border-radius: 12px;
     }
 
-    body.tm-font-open .tm-font-btn {
+    html.tm-font-open .tm-font-btn {
         display: none;
     }
 
-    body.tm-font-open .tm-font-range {
+    html.tm-font-open .tm-font-range {
         width: 24px;
         height: 96px;
         writing-mode: vertical-lr;

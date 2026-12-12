@@ -1,9 +1,14 @@
 (function () {
     "use strict";
 
-    // 当前主题名由模板写入 body 的 data-camus-theme，运行时自动读取。
+    // 当前主题名由模板写入 <html data-camus-theme>（旧模板写在 <body> 上），运行时自动读取。
+    // 读取 <html> 是为了支持脚本在 <head> 中加载：此时 body 尚未解析。
+    var docEl = document.documentElement;
     var body = document.body;
-    window.CAMUS_THEME = body ? (body.getAttribute("data-camus-theme") || "") : "";
+    window.CAMUS_THEME =
+        (docEl && docEl.getAttribute("data-camus-theme")) ||
+        (body && body.getAttribute("data-camus-theme")) ||
+        "";
 
     // tomato 主题开关：enabled=false 时直接隐藏对应按钮；
     // reverse / index 的 default 表示首次访问（无本地记录）时是否默认选中。
