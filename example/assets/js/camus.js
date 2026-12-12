@@ -19,9 +19,26 @@
         // persistent=false：隐藏折叠按钮，改由右侧目录按钮以模糊遮罩抽屉展开；
         // defaultVisible 仅在 persistent=true 时生效，表示首次访问是否显示目录。
         sidebar: { persistent: false, defaultVisible: true },
+        // selection.blocked=true 时屏蔽用户选中文本（user-select: none）；
+        // 开启后正文无法选中，复制时追加标题与链接的功能也随之失效。
+        selection: { blocked: false },
         font: {
             family: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, Georgia, "Times New Roman", serif',
             size: 15
+        }
+    };
+
+    // 主题级功能开关与参数：所有主题共用，主题脚本按需读取；缺失时使用脚本内置默认值。
+    window.CAMUS_THEME_SETTINGS = {
+        // ── 复制 ─────────────────────────────────────────────────────────
+        // 用户复制正文时，在选中文本之后自动追加「页面标题」与「原文链接」。
+        copy: {
+            // 总开关：false 时保持浏览器默认复制行为。
+            enabled: true,
+            // 是否追加页面标题（document.title）。
+            appendTitle: true,
+            // 是否追加原文链接（页面 <link rel="canonical">，缺省时用当前地址）。
+            appendUrl: true
         }
     };
 
