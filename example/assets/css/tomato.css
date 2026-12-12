@@ -846,6 +846,31 @@ body.tomato {
     cursor: pointer;
 }
 
+/* 朗读按钮：与「复制链接」同风格，朗读中 / 暂停时用主题色高亮 */
+.tm-tts {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.tm-tts:hover {
+    color: var(--tm-accent);
+}
+
+.tm-tts[data-state="playing"],
+.tm-tts[data-state="paused"] {
+    color: var(--tm-accent);
+}
+
+.tm-tts:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* ── 管理布局的按钮与遮罩 ───────────────────────────────── */
 
 .tm-menu-btn {

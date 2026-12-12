@@ -146,9 +146,10 @@
                 <button class="tm-meta-date" type="button" data-date="{{ format_date(lead.write_time) }}" data-datetime="{{ format_datetime(lead.write_time) }}" data-i18n-title="meta.showTime" data-i18n-aria-label="meta.showTime">{{ format_date(lead.write_time) }}</button>
                 {% if length(lead.tags) > 0 %}<span class="tm-meta-tags">{{ join(lead.tags, " · ") }}</span>{% endif %}
                 <button id="tm-copy-link" class="tm-copy-link" type="button" data-i18n="copy.link">Copy link</button>
+                <button id="tm-tts" class="tm-tts" type="button" data-tts-toggle aria-pressed="false" data-i18n="tts.read" data-i18n-title="tts.title">朗读</button>
             </div>
         </header>
-        <article class="tm-content">{{ lead.contents }}</article>
+        <article class="tm-content" data-tts-content>{{ lead.contents }}</article>
 
         <nav class="tm-pager" aria-label="Chapter navigation" data-i18n-aria-label="pager.aria">
             {% if lead.nav.chapter_prev_path != "" %}

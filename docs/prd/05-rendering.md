@@ -32,7 +32,7 @@
 
 `style.css` 在默认资源中为空文件（供站点自定义公共样式）；`camus.js` 提供主题名读取、开关配置与 Service Worker 注册。用户可在本地 `./assets` 下提供同名文件覆盖，不存在时构建不会报错。
 
-`tomato` 与 `pixel` 主题的所有页面额外引用共享阅读脚本 `{{ with_prefix("/js/reader.js") }}`（对应本地 `assets/js/reader.js`），提供「复制时追加来源」能力（详见 §5.1.1）。其余主题不引用该脚本。
+`tomato` 与 `pixel` 主题的所有页面额外引用共享阅读脚本 `{{ with_prefix("/js/reader.js") }}`（对应本地 `assets/js/reader.js`），提供「复制时追加来源」「朗读（TTS）」能力（详见 §5.1.1）。其余主题不引用该脚本。
 
 `camus.js` 运行时通过模板写入的 `<body data-camus-theme="{{ render.theme_name }}">` 自动读取主题名并写入 `window.CAMUS_THEME`，同时生成 tomato 开关配置 `window.CAMUS_TOMATO`：
 
@@ -63,20 +63,29 @@ window.CAMUS_TOMATO = {
 
 除 `default` 外的内置主题（`tomato` / `pixel` / `document` / `terminal`）支持 PWA（`html.pwa` 默认 `true`，为 `false` 时不生成）：模板 `<head>` 引入主题对应的 `manifest-<theme>.webmanifest`（构建时由 `emit_pwa()` **仅按当前主题**生成；`default` 或未知主题不生成）；`name` 为 `site.title - site.subtitle`（无副标题时仅标题，副标题中的 `<br />` 转为空格），`short_name` 取 `site.title`；图标优先取站点 `logo`（未设置回退 `cover`），未配置时所有主题共用 `imgs/pwa-icon.png`。`camus.js` 在存在 manifest 且主题非 `default` 时注册 `sw.js`（从自身脚本路径推导站点根与 `path_prefix`）。Service Worker 对页面导航采用网络优先、缓存回退，对同源静态资源采用 stale-while-revalidate。
 
-`pixel` 主题在 `assets/css/pixel-inja.css` 中设置 `html { font-size: 85%; }`，字体与基于 rem 的元素尺寸整体约缩小 15%。`pixel` 主题的页脚链接（`build.powered_by`）在「Friends」右侧额外提供「Search」入口，其余主题不显示搜索入口；首页/目录页的 `▶ INDEX ◀` 标题行最右侧另有一个仅作展示的假搜索框（`.toc-search`，`SEARCH...` 占位，用 `<a>` 实现、不可输入），点击直接跳转 `search.html`。
+`pixel` 主题在 `assets/css/pixel-inja.css` 中设置 `html { font-size: 85%; }`，字体与基于 rem 的元素尺寸整体约缩小 15%。`pixel` 主题的文章页字数统计行（`.chapter-meta`）末尾提供「朗读」按钮（`.chapter-meta .tts-button`），点击后由 `reader.js` 逐段朗读正文（详见 §5.1.1）。`pixel` 主题的页脚链接（`build.powered_by`）在「Friends」右侧额外提供「Search」入口，其余主题不显示搜索入口；首页/目录页的 `▶ INDEX ◀` 标题行最右侧另有一个仅作展示的假搜索框（`.toc-search`，`SEARCH...` 占位，用 `<a>` 实现、不可输入），点击直接跳转 `search.html`。
 
 `document` / `pixel` / `terminal` / `tomato` 的正文样式区分行内代码与围栏代码块：`pre` 内的 `code` 不再套用行内代码的边框、底色与内边距，代码块边框只由 `pre` 提供。四个主题均从 CDN 加载 highlight.js 进行语法高亮（`tomato` 同时覆盖首页正文），并在 `assets/js/highlight-init.js` 中把 `language-shell` 统一映射为 bash 语法后调用 `highlightAll()`，因此 `shell` / `ini` 等围栏代码会正常着色。
 
-`tomato` 是小说阅读主题：左侧为章节目录（桌面端可点击折叠，移动端默认隐藏并以遮罩抽屉展开），右侧为正文；目录收起 / 展开按钮（`#tm-menu`，`.tm-menu-btn`）在桌面端固定于目录右缘上方（折叠后回落到左上角），移动端（`max-width: 900px`）固定在屏幕右上角；当 `sidebar.persistent=false` 时不显示该折叠按钮，改在右侧阅读设置栏语言按钮上方显示目录按钮（`#tm-toc`，按钮文案 i18n `toc.button`，英文 `TOC` / 中文 `目录`；标题与 aria-label 为 `toc.toggle`），点击后目录以抽屉展开（桌面端宽度 `500px`）、其余区域显示全屏模糊遮罩（`backdrop-filter: blur(8px)`），点击遮罩或抽屉右上角关闭按钮（`#tm-drawer-close`，i18n `toc.close`）关闭目录；桌面端目录收起时（含 `sidebar.persistent=false` 的抽屉模式）`.tm-main` 高度为 `100vh`、`.tm-reader` 背景色为 `var(--tm-panel)`；上一章 / 下一章仅显示按钮文案，并按 `html.sort` 的顺序（默认更新时间降序、最新在前）取相邻文章（`nav.chapter_prev_*` / `nav.chapter_next_*`），与侧栏目录顺序一致。侧栏底部「友链」右侧提供「搜索」入口，目录栏「序号」右侧提供放大镜按钮，均跳转独立搜索页（`search.html`）；目录支持按分卷筛选（`分卷` 下拉，含「全部分卷」「无分卷」与各不重复分卷；下拉菜单默认宽 200px、最高 400px、右对齐且菜单项行高紧凑）、按时间筛选（`时间` 下拉，按文章 `write_time` 的 UTC 月份分组，已存在的月份显示为 `YYYY-MM`，含「全部时间」；每个时间项的右侧显示文章数量（含全部时间总数），与分卷筛选可叠加）、按标签筛选（`标签` 下拉，列出全部标签并按文章数降序、同数按名称升序，含「全部标签」；每项右侧显示文章数量，可与分卷 / 时间筛选叠加）、倒序（`倒序`）与数字序号（`序号`，右对齐，数字后带 `.`；列宽至少两位数字，并随全书章节数增长），分卷 / 时间 / 标签已选中筛选值以及倒序 / 序号启用时，按钮均使用主题色高亮，分卷标题在目录中以单独一行的小标题展示（分卷标题与「分卷」筛选下拉项均使用 `chapters[].volume` 的祖先链显示标题，二级及更深分卷显示为 `分卷名·二级分卷名[·…]`）；章节名过长时单行省略（`...`），副标题与章节名在内容被截断时，悬浮/聚焦会通过主题自绘的深色提示框（非系统原生 `title`）显示完整文本。提供字号调节（默认 `14px`，范围 `14–40px`；移动端阅读设置栏仅显示图标、不显示文字标签，字号收为一个 `Aa` 图标 `#tm-font-toggle`，点击后在图标上方显示纵向拖动条，点击图标或其它区域收起）、主题模式（自动 / 白天 / 夜间，自动模式跟随系统深浅色）与中英文切换（默认自动识别浏览器语言，语言按钮位于白天 / 夜间按钮下方），均通过 `localStorage` 持久化并在下次访问时自动恢复（键 `tomato-font-size`、`tomato-theme`（`auto` / `light` / `dark`）、`tomato-lang`（`auto` / `en` / `zh`）、`tomato-reverse`、`tomato-index`、`tomato-sidebar-collapsed`（仅 `sidebar.persistent=true` 时记录桌面端目录折叠状态，`1` / `0`；移动端与 `persistent=false` 时不写本地））；右侧阅读设置栏顶部为首页图标（`#tm-home`，`assets/icons/home.svg`，点击返回站点首页 `path_prefix` 根路径）。当分卷 / 时间 / 标签三个筛选**同时启用且都有数据**时，三个下拉收拢为单个 `Filter` 按钮（`#tm-filter-btn`，i18n `filter.button`），点击展开为**二级级联下拉**（`#tm-filter-menu`）：左侧一级分类（Volumes / Time / Tags，对应 `filter.volume` / `filter.month` / `filter.tag`），右侧显示当前分类的二级选项（分卷含「全部 / 无分卷」、时间 / 标签项带数量），选择后应用筛选、关闭菜单并让 Filter 按钮高亮；级联菜单固定高度 200px（切换分类不改变高度），左下角另有一键清空图标按钮（`assets/icons/filter-clear.svg`，i18n `filter.clear`），点击清空全部分卷 / 时间 / 标签筛选（无任何筛选时按钮置灰）。任一筛选未启用或无数据时仍分别显示原单独下拉。当根路由设置了非空 `logo`（未设置时回退 `cover`，兼容旧键 `cover_image`）时，目录顶部标题区分为左右两栏：标题区默认由内容与封面共同撑开，最高限制为 150px（`max-height`，含内边距）；左侧封面始终 70px 宽并按原图比例展示（不拉伸高度），且不会因标题/简介为空而被裁切；封面（LOGO）本身是链接，点击返回站点首页（`path_prefix` 根路径）；右侧显示标题与副标题，副标题超出可用高度时自动省略（`...`）。未设置封面时保持单栏。封面地址支持绝对 URL 原样使用，相对路径会去除 `assets/` 前缀并按输出根目录拼上 `path_prefix`（`assets/` 内容构建时提升到输出根目录），加载失败时回退为单栏。页面数据使用文章页的 `chapters` 扁平章节列表；目录页（首页）使用 `lead` 直接展示目录子树中按章节列表顺序的第一篇文章正文（含上一章/下一章），侧栏使用 `chapters` 渲染与文章页一致的目录（分卷/倒序/序号），结构与文章页相同；统计页与友链页的侧栏也使用同一 `chapters` 列表与控件，保持目录完整、可用；侧边栏底部右侧显示 `v{{ build.version }}` 版本链接（`<a>`），新窗口跳转该版本的 GitHub Release 页面（`{git.repo}/releases/tag/v{version}`），悬浮提示（`title`）显示完整纯文本 `build.powered_by_text`。正文表格使用低饱和度主题色配色：表头为暗调番茄色（亮色 `--tm-table-head-bg: #ad5642`、暗色 `#8a4d3f`）底，亮色主题下白字、暗色主题下浅色字；边框与奇偶行条纹使用同色系但降低饱和度的独立变量（`--tm-table-border`、`--tm-table-stripe`），不再直接取高饱和强调色，避免白天 / 夜间过亮。文章页与目录页（首页）的 Meta 信息行在末尾展示文章标签（`tags` / `lead.tags`，多个标签以 ` · ` 分隔），并提供「复制链接」按钮（无额外样式，随 Meta 文本），点击复制当前页面 URL（优先 `navigator.clipboard`，不可用时回退 `execCommand`），成功后按钮短暂显示「已复制」。Meta 行中的日期默认只显示 `YYYY-MM-DD`（`format_date`），点击后切换为完整 `YYYY-MM-DD HH:MM:SS`（`format_datetime`，再次点击恢复），按钮带 `meta.showTime` 的 title/aria-label 提示。根目录（`/`）页面 `<title>` 固定为 `首页 | 主标题`（`site.title`），子目录页面仍为 `目录名 - 主标题`。样式位于 `assets/css/tomato.css`，交互位于 `assets/js/tomato.js`。
+`tomato` 是小说阅读主题：左侧为章节目录（桌面端可点击折叠，移动端默认隐藏并以遮罩抽屉展开），右侧为正文；目录收起 / 展开按钮（`#tm-menu`，`.tm-menu-btn`）在桌面端固定于目录右缘上方（折叠后回落到左上角），移动端（`max-width: 900px`）固定在屏幕右上角；当 `sidebar.persistent=false` 时不显示该折叠按钮，改在右侧阅读设置栏语言按钮上方显示目录按钮（`#tm-toc`，按钮文案 i18n `toc.button`，英文 `TOC` / 中文 `目录`；标题与 aria-label 为 `toc.toggle`），点击后目录以抽屉展开（桌面端宽度 `500px`）、其余区域显示全屏模糊遮罩（`backdrop-filter: blur(8px)`），点击遮罩或抽屉右上角关闭按钮（`#tm-drawer-close`，i18n `toc.close`）关闭目录；桌面端目录收起时（含 `sidebar.persistent=false` 的抽屉模式）`.tm-main` 高度为 `100vh`、`.tm-reader` 背景色为 `var(--tm-panel)`；上一章 / 下一章仅显示按钮文案，并按 `html.sort` 的顺序（默认更新时间降序、最新在前）取相邻文章（`nav.chapter_prev_*` / `nav.chapter_next_*`），与侧栏目录顺序一致。侧栏底部「友链」右侧提供「搜索」入口，目录栏「序号」右侧提供放大镜按钮，均跳转独立搜索页（`search.html`）；目录支持按分卷筛选（`分卷` 下拉，含「全部分卷」「无分卷」与各不重复分卷；下拉菜单默认宽 200px、最高 400px、右对齐且菜单项行高紧凑）、按时间筛选（`时间` 下拉，按文章 `write_time` 的 UTC 月份分组，已存在的月份显示为 `YYYY-MM`，含「全部时间」；每个时间项的右侧显示文章数量（含全部时间总数），与分卷筛选可叠加）、按标签筛选（`标签` 下拉，列出全部标签并按文章数降序、同数按名称升序，含「全部标签」；每项右侧显示文章数量，可与分卷 / 时间筛选叠加）、倒序（`倒序`）与数字序号（`序号`，右对齐，数字后带 `.`；列宽至少两位数字，并随全书章节数增长），分卷 / 时间 / 标签已选中筛选值以及倒序 / 序号启用时，按钮均使用主题色高亮，分卷标题在目录中以单独一行的小标题展示（分卷标题与「分卷」筛选下拉项均使用 `chapters[].volume` 的祖先链显示标题，二级及更深分卷显示为 `分卷名·二级分卷名[·…]`）；章节名过长时单行省略（`...`），副标题与章节名在内容被截断时，悬浮/聚焦会通过主题自绘的深色提示框（非系统原生 `title`）显示完整文本。提供字号调节（默认 `14px`，范围 `14–40px`；移动端阅读设置栏仅显示图标、不显示文字标签，字号收为一个 `Aa` 图标 `#tm-font-toggle`，点击后在图标上方显示纵向拖动条，点击图标或其它区域收起）、主题模式（自动 / 白天 / 夜间，自动模式跟随系统深浅色）与中英文切换（默认自动识别浏览器语言，语言按钮位于白天 / 夜间按钮下方），均通过 `localStorage` 持久化并在下次访问时自动恢复（键 `tomato-font-size`、`tomato-theme`（`auto` / `light` / `dark`）、`tomato-lang`（`auto` / `en` / `zh`）、`tomato-reverse`、`tomato-index`、`tomato-sidebar-collapsed`（仅 `sidebar.persistent=true` 时记录桌面端目录折叠状态，`1` / `0`；移动端与 `persistent=false` 时不写本地））；右侧阅读设置栏顶部为首页图标（`#tm-home`，`assets/icons/home.svg`，点击返回站点首页 `path_prefix` 根路径）。当分卷 / 时间 / 标签三个筛选**同时启用且都有数据**时，三个下拉收拢为单个 `Filter` 按钮（`#tm-filter-btn`，i18n `filter.button`），点击展开为**二级级联下拉**（`#tm-filter-menu`）：左侧一级分类（Volumes / Time / Tags，对应 `filter.volume` / `filter.month` / `filter.tag`），右侧显示当前分类的二级选项（分卷含「全部 / 无分卷」、时间 / 标签项带数量），选择后应用筛选、关闭菜单并让 Filter 按钮高亮；级联菜单固定高度 200px（切换分类不改变高度），左下角另有一键清空图标按钮（`assets/icons/filter-clear.svg`，i18n `filter.clear`），点击清空全部分卷 / 时间 / 标签筛选（无任何筛选时按钮置灰）。任一筛选未启用或无数据时仍分别显示原单独下拉。当根路由设置了非空 `logo`（未设置时回退 `cover`，兼容旧键 `cover_image`）时，目录顶部标题区分为左右两栏：标题区默认由内容与封面共同撑开，最高限制为 150px（`max-height`，含内边距）；左侧封面始终 70px 宽并按原图比例展示（不拉伸高度），且不会因标题/简介为空而被裁切；封面（LOGO）本身是链接，点击返回站点首页（`path_prefix` 根路径）；右侧显示标题与副标题，副标题超出可用高度时自动省略（`...`）。未设置封面时保持单栏。封面地址支持绝对 URL 原样使用，相对路径会去除 `assets/` 前缀并按输出根目录拼上 `path_prefix`（`assets/` 内容构建时提升到输出根目录），加载失败时回退为单栏。页面数据使用文章页的 `chapters` 扁平章节列表；目录页（首页）使用 `lead` 直接展示目录子树中按章节列表顺序的第一篇文章正文（含上一章/下一章），侧栏使用 `chapters` 渲染与文章页一致的目录（分卷/倒序/序号），结构与文章页相同；统计页与友链页的侧栏也使用同一 `chapters` 列表与控件，保持目录完整、可用；侧边栏底部右侧显示 `v{{ build.version }}` 版本链接（`<a>`），新窗口跳转该版本的 GitHub Release 页面（`{git.repo}/releases/tag/v{version}`），悬浮提示（`title`）显示完整纯文本 `build.powered_by_text`。正文表格使用低饱和度主题色配色：表头为暗调番茄色（亮色 `--tm-table-head-bg: #ad5642`、暗色 `#8a4d3f`）底，亮色主题下白字、暗色主题下浅色字；边框与奇偶行条纹使用同色系但降低饱和度的独立变量（`--tm-table-border`、`--tm-table-stripe`），不再直接取高饱和强调色，避免白天 / 夜间过亮。文章页与目录页（首页）的 Meta 信息行在末尾展示文章标签（`tags` / `lead.tags`，多个标签以 ` · ` 分隔），并提供「复制链接」按钮（无额外样式，随 Meta 文本），点击复制当前页面 URL（优先 `navigator.clipboard`，不可用时回退 `execCommand`），成功后按钮短暂显示「已复制」。Meta 行末尾还有「朗读」按钮（`#tm-tts`，`.tm-tts`，i18n `tts.read`），点击后由 `reader.js` 逐段朗读正文（详见 §5.1.1）。Meta 行中的日期默认只显示 `YYYY-MM-DD`（`format_date`），点击后切换为完整 `YYYY-MM-DD HH:MM:SS`（`format_datetime`，再次点击恢复），按钮带 `meta.showTime` 的 title/aria-label 提示。根目录（`/`）页面 `<title>` 固定为 `首页 | 主标题`（`site.title`），子目录页面仍为 `目录名 - 主标题`。样式位于 `assets/css/tomato.css`，交互位于 `assets/js/tomato.js`。
 
 ### 5.1.1 共享阅读脚本（`reader.js`）
 
-`tomato` 与 `pixel` 主题的所有页面（`home.html` / `page.html` / `stats.html` / `friends.html` / `search.html`）在 `camus.js` 之后加载 `assets/js/reader.js`，提供共享的阅读增强能力。脚本不依赖主题私有逻辑，配置全部来自 `camus.js` 写入的全局对象；配置缺失时使用脚本内置默认值。
+`tomato` 与 `pixel` 主题的所有页面（`home.html` / `page.html` / `stats.html` / `friends.html` / `search.html`）在 `camus.js` 之后加载 `assets/js/reader.js`，提供共享的阅读增强能力：复制时追加来源、朗读（TTS）。脚本不依赖主题私有逻辑，配置全部来自 `camus.js` 写入的全局对象；配置缺失时使用脚本内置默认值。
 
 **配置：`window.CAMUS_THEME_SETTINGS`**（`camus.js`）
 
 ```js
 window.CAMUS_THEME_SETTINGS = {
+  TTS: {
+    enabled: true,
+    rate: 1.5,
+    pitch: 1,
+    volume: 1,
+    voice: "",
+    lang: "",
+    skipCode: true
+  },
   copy: {
     enabled: true,
     appendTitle: true,
@@ -87,11 +96,31 @@ window.CAMUS_THEME_SETTINGS = {
 
 | 字段 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
+| `TTS.enabled` | boolean | `true` | 朗读总开关；`false` 时隐藏朗读按钮且不初始化朗读逻辑 |
+| `TTS.rate` | number | `1.5` | 语速，取值范围 `0.1`–`10`（约 1.5 倍速）；超范围按边界截断 |
+| `TTS.pitch` | number | `1` | 音调，取值范围 `0`–`2` |
+| `TTS.volume` | number | `1` | 音量，取值范围 `0`–`1` |
+| `TTS.voice` | string | `""` | 音色名（`SpeechSynthesisVoice.name`）；留空表示使用系统默认音色 |
+| `TTS.lang` | string | `""` | 朗读语言，如 `zh-CN`、`en-US`；留空表示跟随页面 `<html lang>` |
+| `TTS.skipCode` | boolean | `true` | 是否跳过代码块（`<pre>`） |
 | `copy.enabled` | boolean | `true` | 复制追加总开关；`false` 时不拦截复制事件 |
 | `copy.appendTitle` | boolean | `true` | 是否追加页面标题（`document.title`） |
 | `copy.appendUrl` | boolean | `true` | 是否追加原文链接 |
 
+音色解析规则：先按 `TTS.voice` 精确匹配音色名，再退化为不区分大小写的包含匹配；**配置的音色在当前系统不可用时自动回退到默认音色**（优先取语言前缀匹配页面语言的本地音色 `localService`，其次同语言音色，最后系统首个音色）。可用音色随系统 / 浏览器而变，可在浏览器控制台执行 `speechSynthesis.getVoices()` 查看；常用音色见 `camus.js` 中的注释（macOS 的 `Alex` / `Ting-Ting` / `Meijia` 等，Windows 的 `Microsoft Huihui Desktop - Chinese (Simplified, PRC)` / `Microsoft Zira Desktop - English (United States)` 等）。
+
 **复制追加来源**：监听 `document` 的 `copy` 事件，当用户复制的是正文选区时，剪贴板内容变为「选中文本 + 空行 + 页面标题 + 换行 + 原文链接」；原文链接优先取页面 `<link rel="canonical">` 的地址（缺省时取当前地址 `location.href`）。同时写入 `text/plain` 与 `text/html` 两种剪贴板格式（HTML 追加到 `</body>` 之前）。
+
+**朗读（TTS）**：
+
+| 元素 | 约定 | 说明 |
+|---|---|---|
+| 按钮 | `[data-tts-toggle]` | `tomato` 为 `#tm-tts`（Meta 行末尾，`.tm-tts`），`pixel` 为 `.chapter-meta .tts-button`（字数统计行末尾） |
+| 正文容器 | `[data-tts-content]` | `tomato` 为 `.tm-content`，`pixel` 为 `.chapter-content`；缺省时回退 `.tm-content, .chapter-content` |
+
+- 点击按钮开始朗读，再次点击暂停，继续点击恢复，读完自动停止；按钮文案随状态切换（`朗读` / `暂停` / `继续`，tomato 走 `tts.read` / `tts.pause` / `tts.resume` i18n）。
+- 正文按块级元素（`p` / 标题 / `li` / `blockquote` / 表格单元格等）切分为「行」，逐行朗读：当前行加高亮类 `camus-tts-current`（样式由脚本注入，颜色等集中在 `--camus-tts-highlight-bg` / `--camus-tts-highlight-border` / `--camus-tts-highlight-radius`），并 `scrollIntoView({ behavior: "smooth", block: "center" })` 同步页面滚动；`TTS.skipCode=true` 时跳过 `<pre>` 代码块。
+- 浏览器不支持 `speechSynthesis` 时按钮置灰并提示「当前浏览器不支持朗读」；朗读状态与高亮均为页面内状态，刷新即丢失（不写 `localStorage`）。
 
 ## 5.2 Markdown 渲染
 

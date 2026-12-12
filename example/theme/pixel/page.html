@@ -54,6 +54,33 @@
 
         .chapter-meta span { margin: 0 0.5rem; }
 
+        .chapter-meta .tts-button {
+            margin: 0 0 0 0.8rem;
+            padding: 0.3rem 0.9rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            cursor: pointer;
+            box-shadow: inset -2px -2px 0 rgba(0,0,0,0.2), inset 2px 2px 0 rgba(255,255,255,0.05);
+            transition: all 0.1s;
+        }
+
+        .chapter-meta .tts-button:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .chapter-meta .tts-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .chapter-meta .tts-button[data-state="playing"],
+        .chapter-meta .tts-button[data-state="paused"] {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
         .chapter-content {
             font-size: 1.2rem;
             line-height: 2;
@@ -263,10 +290,11 @@
             <span>{{ stats.word_count }} words · {% if stats.read_min < 1 %}<1 min{% else %}~{{ stats.read_min }} min{% endif %}</span>
             <span>&#124;</span>
             <span>{{ format_datetime(page.write_time) }}</span>
+            <button class="tts-button" type="button" data-tts-toggle aria-pressed="false" title="朗读本文">朗读</button>
         </div>
     </header>
 
-    <article class="chapter-content">
+    <article class="chapter-content" data-tts-content>
         {{ page.contents }}
     </article>
 

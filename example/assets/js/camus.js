@@ -19,9 +19,6 @@
         // persistent=false：隐藏折叠按钮，改由右侧目录按钮以模糊遮罩抽屉展开；
         // defaultVisible 仅在 persistent=true 时生效，表示首次访问是否显示目录。
         sidebar: { persistent: false, defaultVisible: true },
-        // selection.blocked=true 时屏蔽用户选中文本（user-select: none）；
-        // 开启后正文无法选中，复制时追加标题与链接的功能也随之失效。
-        selection: { blocked: false },
         font: {
             family: '"Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, Georgia, "Times New Roman", serif',
             size: 15
@@ -30,6 +27,39 @@
 
     // 主题级功能开关与参数：所有主题共用，主题脚本按需读取；缺失时使用脚本内置默认值。
     window.CAMUS_THEME_SETTINGS = {
+        // ── 朗读（TTS）───────────────────────────────────────────────────
+        // 基于 SpeechSynthesisUtterance 逐段朗读正文，朗读时高亮当前段落并同步页面滚动；
+        // 点击按钮开始朗读，再次点击暂停，继续点击恢复，读完自动停止。
+        TTS: {
+            // 总开关：false 时不显示朗读按钮。
+            enabled: true,
+            // 语速：0.1 – 10，默认 1.5（约 1.5 倍速）。
+            rate: 1.5,
+            // 音调：0 – 2，默认 1。
+            pitch: 1,
+            // 音量：0 – 1，默认 1。
+            volume: 1,
+            // 音色名称（voice.name），留空表示使用系统默认音色；
+            // 配置的音色在当前系统不可用时自动回退到默认音色（页面语言匹配的本地音色优先）。
+            // 可用音色随系统 / 浏览器而变，常用示例：
+            //   macOS（Safari / Chrome）：Alex、Ava、Allison、Evan、Fred、Fiona、Karen、Moira、
+            //     Rishi、Samantha、Shelley、Tessa、Victoria、Ting-Ting（中文-普通话）、
+            //     Sin-ji（中文-香港）、Meijia（中文-台湾）、Li-mu、Yu-shu、
+            //     Google 普通话（中国大陆）等；
+            //   Windows（Edge / Chrome）：Microsoft Huihui Desktop - Chinese (Simplified, PRC)、
+            //     Microsoft Yaoyao Desktop - Chinese (Simplified, PRC)、
+            //     Microsoft Kangkang Desktop - Chinese (Simplified, PRC)、
+            //     Microsoft Yunxi Desktop - Chinese (Simplified, PRC)、
+            //     Microsoft Zira Desktop - English (United States)、
+            //     Microsoft David Desktop - English (United States)、
+            //     Microsoft Jenny Desktop、Microsoft Aria Desktop、Google US English 等。
+            //   可在浏览器控制台执行 speechSynthesis.getVoices() 查看当前系统可用音色。
+            voice: "",
+            // 语言：留空表示跟随页面 <html lang>；可显式指定，如 "zh-CN"、"en-US"。
+            lang: "",
+            // 是否跳过代码块（<pre>）：true 时只朗读正文文字，不朗读代码。
+            skipCode: true
+        },
         // ── 复制 ─────────────────────────────────────────────────────────
         // 用户复制正文时，在选中文本之后自动追加「页面标题」与「原文链接」。
         copy: {
