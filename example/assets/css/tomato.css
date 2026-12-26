@@ -1384,6 +1384,13 @@ a.tm-tool {
 
 /* ── 响应式 ─────────────────────────────────────────────── */
 
+/* 笔记本等较窄屏幕收紧左侧目录栏，大屏幕保持 400px */
+@media (max-width: 1600px) {
+    :root {
+        --tm-sidebar-width: 300px;
+    }
+}
+
 @media (min-width: 901px) {
     html.tm-collapsed .tm-sidebar {
         transform: translateX(-100%);
