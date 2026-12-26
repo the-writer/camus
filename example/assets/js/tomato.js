@@ -1208,7 +1208,7 @@
         img.src = src;
     });
 
-    // ── 统计页折线图：读取年度统计表并绘制 ──
+    // ── 统计页折线图：读取年度表格与月度统计数据并绘制 ──
     function initStatsChart() {
         var line = document.getElementById("tm-chart-line");
         if (!line || !line.ownerSVGElement) {
@@ -1216,11 +1216,36 @@
         }
 
         var svg = line.ownerSVGElement;
+        if (svg.__tmChart && typeof svg.__tmChart.redraw === "function") {
+            svg.__tmChart.redraw();
+            return;
+        }
+
         var grid = document.getElementById("tm-chart-grid");
         var area = document.getElementById("tm-chart-area");
         var dots = document.getElementById("tm-chart-dots");
         var axis = document.getElementById("tm-chart-axis");
         var empty = document.getElementById("tm-chart-empty");
+        var yearSelect = document.getElementById("tm-chart-year");
+        var monthlyNode = document.getElementById("tm-stats-monthly");
+
+        var monthly = {};
+        if (monthlyNode) {
+            try {
+                var parsed = JSON.parse(monthlyNode.textContent || "{}");
+                if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+                    monthly = parsed;
+                }
+            } catch (error) {
+                monthly = {};
+            }
+        }
+
+        var monthlyYears = Object.keys(monthly).filter(function (year) {
+            return /^\d{4}$/.test(year) && Array.isArray(monthly[year]);
+        }).sort(function (a, b) {
+            return Number(b) - Number(a);
+        });
 
         var data = [];
         document.querySelectorAll(".tm-stats-table tbody tr").forEach(function (row) {
@@ -1241,7 +1266,7 @@
             return Number(a.year) - Number(b.year);
         });
 
-        if (!data.length) {
+        if (!data.length && !monthlyYears.length) {
             svg.style.display = "none";
             if (empty) {
                 empty.hidden = false;
@@ -1286,27 +1311,83 @@
         var plotH = height - pad.top - pad.bottom;
         var baseY = pad.top + plotH;
 
-        var toggles = document.querySelectorAll(".tm-chart-toggle");
+        var metricToggles = document.querySelectorAll(".tm-chart-toggle[data-metric]");
+        var modeToggles = document.querySelectorAll(".tm-chart-toggle[data-mode]");
         var metric = "articles";
+        var mode = "month";
+        var selectedYear = monthlyYears.length ? monthlyYears[0] : "";
 
-        function metricValue(d) {
-            return metric === "words" ? d.words : d.articles;
+        if (yearSelect) {
+            yearSelect.innerHTML = "";
+            monthlyYears.forEach(function (year) {
+                var option = document.createElement("option");
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+            if (selectedYear) {
+                yearSelect.value = selectedYear;
+            }
         }
 
-        function xAt(i) {
-            return data.length === 1 ? pad.left + plotW / 2 : pad.left + (i * plotW) / (data.length - 1);
+        function metricValue(item) {
+            return metric === "words" ? item.words : item.articles;
+        }
+
+        function currentSeries() {
+            if (mode === "month") {
+                if (!selectedYear || !monthly[selectedYear]) {
+                    return [];
+                }
+                var months = monthly[selectedYear];
+                var result = [];
+                for (var m = 0; m < 12; m++) {
+                    var entry = months[m] || {};
+                    result.push({
+                        articles: Number(entry.articles) || 0,
+                        words: Number(entry.words) || 0,
+                        label: translate("chart.monthAxis", { m: m + 1 }),
+                        month: m + 1
+                    });
+                }
+                return result;
+            }
+
+            return data.map(function (item) {
+                return {
+                    articles: item.articles,
+                    words: item.words,
+                    label: item.year,
+                    year: item.year
+                };
+            });
         }
 
         function draw() {
-            var maxValue = Math.max.apply(
-                null,
-                data.map(metricValue).concat([1])
-            );
+            var items = currentSeries();
+            if (!items.length) {
+                svg.style.display = "none";
+                if (empty) {
+                    empty.hidden = false;
+                }
+                return;
+            }
+
+            svg.style.display = "";
+            if (empty) {
+                empty.hidden = true;
+            }
+
+            var maxValue = Math.max.apply(null, items.map(metricValue).concat([1]));
             var step = niceStep(maxValue / 4);
             var niceMax = step * 4;
 
             function yAt(value) {
                 return pad.top + plotH - (value / niceMax) * plotH;
+            }
+
+            function xAt(i) {
+                return items.length === 1 ? pad.left + plotW / 2 : pad.left + (i * plotW) / (items.length - 1);
             }
 
             grid.textContent = "";
@@ -1332,43 +1413,55 @@
                 axis.appendChild(label);
             }
 
-            var labelEvery = Math.ceil(data.length / 12);
+            var labelEvery = Math.ceil(items.length / 12);
             var points = [];
-            data.forEach(function (d, i) {
+            items.forEach(function (item, i) {
                 var x = xAt(i);
-                var y = yAt(metricValue(d));
+                var metricAmount = metricValue(item);
+                var y = yAt(metricAmount);
                 points.push(x + "," + y);
 
                 var dot = svgNode("circle", { cx: x, cy: y, r: 3.5, class: "tm-chart-dot" });
                 var title = svgNode("title", {});
-                title.textContent = translate(
-                    metric === "words" ? "chart.tooltipWords" : "chart.tooltipArticles",
-                    { year: d.year, n: metric === "words" ? d.words : d.articles }
-                );
+                if (mode === "month") {
+                    title.textContent = translate(
+                        metric === "words" ? "chart.tooltipMonthWords" : "chart.tooltipMonthArticles",
+                        { year: selectedYear, month: item.month, n: metricAmount }
+                    );
+                } else {
+                    title.textContent = translate(
+                        metric === "words" ? "chart.tooltipWords" : "chart.tooltipArticles",
+                        { year: item.year, n: metricAmount }
+                    );
+                }
                 dot.appendChild(title);
                 dots.appendChild(dot);
 
-                if (i % labelEvery === 0 || i === data.length - 1) {
-                    var yearLabel = svgNode("text", {
+                if (mode === "month" || i % labelEvery === 0 || i === items.length - 1) {
+                    var xLabel = svgNode("text", {
                         x: x,
                         y: baseY + 20,
                         "text-anchor": "middle"
                     });
-                    yearLabel.textContent = d.year;
-                    axis.appendChild(yearLabel);
+                    xLabel.textContent = item.label;
+                    axis.appendChild(xLabel);
                 }
             });
 
             line.setAttribute("points", points.join(" "));
             area.setAttribute(
                 "points",
-                [xAt(0) + "," + baseY].concat(points).concat([xAt(data.length - 1) + "," + baseY]).join(" ")
+                [xAt(0) + "," + baseY].concat(points).concat([xAt(items.length - 1) + "," + baseY]).join(" ")
+            );
+            svg.setAttribute(
+                "aria-label",
+                translate(mode === "month" ? "stats.chartAriaMonthly" : "stats.chartAriaYearly")
             );
         }
 
         function setMetric(next) {
             metric = next === "words" ? "words" : "articles";
-            toggles.forEach(function (btn) {
+            metricToggles.forEach(function (btn) {
                 var active = btn.getAttribute("data-metric") === metric;
                 btn.classList.toggle("is-active", active);
                 btn.setAttribute("aria-pressed", active ? "true" : "false");
@@ -1376,12 +1469,48 @@
             draw();
         }
 
-        toggles.forEach(function (btn) {
+        function setMode(next) {
+            mode = next === "year" ? "year" : "month";
+            modeToggles.forEach(function (btn) {
+                var active = btn.getAttribute("data-mode") === mode;
+                btn.classList.toggle("is-active", active);
+                btn.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            if (yearSelect) {
+                yearSelect.hidden = mode !== "month" || !monthlyYears.length;
+            }
+            draw();
+        }
+
+        metricToggles.forEach(function (btn) {
             btn.addEventListener("click", function () {
                 setMetric(btn.getAttribute("data-metric"));
             });
         });
 
+        modeToggles.forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                setMode(btn.getAttribute("data-mode"));
+            });
+        });
+
+        if (yearSelect) {
+            yearSelect.addEventListener("change", function () {
+                selectedYear = yearSelect.value;
+                draw();
+            });
+        }
+
+        svg.__tmChart = {
+            redraw: function () {
+                if (yearSelect) {
+                    yearSelect.hidden = mode !== "month" || !monthlyYears.length;
+                }
+                draw();
+            }
+        };
+
+        setMode("month");
         setMetric("articles");
     }
 

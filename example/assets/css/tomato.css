@@ -1218,12 +1218,40 @@ a.tm-tool {
     font-size: 1.05rem;
 }
 
+.tm-chart-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+}
+
 .tm-chart-switch {
     display: inline-flex;
     padding: 2px;
     border: 1px solid var(--tm-border);
     border-radius: 999px;
     background: var(--tm-panel-soft);
+}
+
+.tm-chart-year {
+    padding: 4px 10px;
+    border: 1px solid var(--tm-border);
+    border-radius: 999px;
+    background: var(--tm-panel-soft);
+    color: var(--tm-text);
+    font: inherit;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.tm-chart-year:focus-visible {
+    outline: 2px solid var(--tm-accent);
+    outline-offset: 1px;
+}
+
+.tm-chart-year[hidden] {
+    display: none;
 }
 
 .tm-chart-toggle {

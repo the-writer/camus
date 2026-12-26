@@ -148,15 +148,22 @@
 
         <div class="tm-panel tm-chart-panel">
             <div class="tm-chart-head">
-                <h2 data-i18n="stats.trend">Yearly trend</h2>
-                <div class="tm-chart-switch" role="group" aria-label="Switch metric" data-i18n-aria-label="stats.switchAria">
-                    <button type="button" class="tm-chart-toggle is-active" data-metric="articles" aria-pressed="true" data-i18n="stats.metricArticles">Articles</button>
-                    <button type="button" class="tm-chart-toggle" data-metric="words" aria-pressed="false" data-i18n="stats.metricWords">Words</button>
+                <h2 data-i18n="stats.trend">Trend</h2>
+                <div class="tm-chart-controls">
+                    <div class="tm-chart-switch" role="group" aria-label="Switch time range" data-i18n-aria-label="stats.switchModeAria">
+                        <button type="button" class="tm-chart-toggle is-active" data-mode="month" aria-pressed="true" data-i18n="stats.modeMonth">Monthly</button>
+                        <button type="button" class="tm-chart-toggle" data-mode="year" aria-pressed="false" data-i18n="stats.modeYear">Yearly</button>
+                    </div>
+                    <select id="tm-chart-year" class="tm-chart-year" aria-label="Select year" data-i18n-aria-label="stats.yearAria" hidden></select>
+                    <div class="tm-chart-switch" role="group" aria-label="Switch metric" data-i18n-aria-label="stats.switchAria">
+                        <button type="button" class="tm-chart-toggle is-active" data-metric="articles" aria-pressed="true" data-i18n="stats.metricArticles">Articles</button>
+                        <button type="button" class="tm-chart-toggle" data-metric="words" aria-pressed="false" data-i18n="stats.metricWords">Words</button>
+                    </div>
                 </div>
             </div>
             <div class="tm-chart">
                 <svg class="tm-chart-svg" viewBox="0 0 720 240" preserveAspectRatio="xMidYMid meet"
-                     role="img" aria-label="Yearly article count line chart" data-i18n-aria-label="stats.chartAria">
+                     role="img" aria-label="Trend line chart" data-i18n-aria-label="stats.chartAria">
                     <g class="tm-chart-grid" id="tm-chart-grid"></g>
                     <polyline class="tm-chart-area" id="tm-chart-area" points=""></polyline>
                     <polyline class="tm-chart-line" id="tm-chart-line" points=""></polyline>
@@ -196,9 +203,42 @@
                 </tbody>
             </table>
         </div>
+
+        <div class="tm-panel">
+            <h2 data-i18n="stats.tags">Tag statistics</h2>
+            {% if length(tag_stats) > 0 %}
+            <table class="tm-stats-table">
+                <thead>
+                <tr>
+                    <th data-i18n="table.tag">Tag</th>
+                    <th data-i18n="table.count">Count</th>
+                    <th data-i18n="table.words">Words</th>
+                    <th data-i18n="table.share">Share</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for item in tag_stats %}
+                <tr>
+                    <td>{{ item.tag }}</td>
+                    <td>{{ item.articles }}</td>
+                    <td>{{ item.words }}</td>
+                    <td>
+                        {% if stats.all.articles > 0 %}
+                        <div class="tm-bar"><i style="width: {{ round(item.articles / stats.all.articles * 100, 1) }}%"></i></div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="tm-chart-empty" data-i18n="stats.noData">No data</p>
+            {% endif %}
+        </div>
     </div>
 </main>
 
+<script type="application/json" id="tm-stats-monthly">{{ stats_monthly_json }}</script>
 <script src="{{ with_prefix("/js/reader.js") }}"></script>
 <script src="{{ with_prefix("/js/tomato.js") }}"></script>
 </body>

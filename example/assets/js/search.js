@@ -25,7 +25,7 @@
 
     var FALLBACK_I18N = {
         "search.indexMissing": "搜索索引地址缺失",
-        "search.loading": "正在加载搜索索引...",
+        "search.loading": "加载中",
         "search.loadFailed": "搜索索引加载失败：{msg}",
         "search.noResults": "暂无搜索结果",
         "search.found": "找到 {n} 条",

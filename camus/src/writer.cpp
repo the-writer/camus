@@ -2018,7 +2018,7 @@ namespace camus
 		all.read_mins += read_mins;
 		all.tags.insert(node.property.tags.begin(), node.property.tags.end());
 
-		if (uint16_t year = 1970 + node.property.write_time / (365 * 86400); year > 1996 && year < 2200) {
+		if (const int year = utc_year(node.property.write_time); year > 1996 && year < 2200) {
 			const std::string year_name = std::to_string(year);
 			auto &yr = stats[year_name];
 			if (yr.min_time == 0) {
@@ -2142,6 +2142,80 @@ namespace camus
 			days = (all.max_time - all.min_time) / (24 * 3600) + 1;
 		}
 
+		struct stat_bucket {
+			uint32_t articles = 0;
+			uint32_t words = 0;
+		};
+
+		std::map<std::string, std::vector<stat_bucket>> monthly;
+		std::map<std::string, stat_bucket> tag_buckets;
+
+		catalog::traverse_catalog_tree(catalog_, [&](const catalog::catalog_node &node, int) {
+			if (node.is_directory() || node.path.extension() != ".md" || node.property.visibility == catalog::hidden) {
+				return;
+			}
+
+			const uint32_t words = node.render_data_.stats.word_count;
+			for (const auto &tag : node.property.tags) {
+				if (tag.empty()) {
+					continue;
+				}
+
+				auto &bucket = tag_buckets[tag];
+				++bucket.articles;
+				bucket.words += words;
+			}
+
+			const int year = utc_year(node.property.write_time);
+			if (year <= 1996 || year >= 2200) {
+				return;
+			}
+
+			std::tm tm{};
+			const std::time_t write_time = node.property.write_time;
+			gmtime_r(&write_time, &tm);
+			if (tm.tm_mon < 0 || tm.tm_mon > 11) {
+				return;
+			}
+
+			auto &months = monthly[std::to_string(year)];
+			if (months.empty()) {
+				months.resize(12);
+			}
+
+			auto &bucket = months[static_cast<size_t>(tm.tm_mon)];
+			++bucket.articles;
+			bucket.words += words;
+		});
+
+		nlohmann::json stats_monthly = nlohmann::json::object();
+		for (const auto &[year, months] : monthly) {
+			nlohmann::json items = nlohmann::json::array();
+			for (const auto &bucket : months) {
+				items.push_back({{"articles", bucket.articles}, {"words", bucket.words}});
+			}
+
+			stats_monthly[year] = std::move(items);
+		}
+
+		std::vector<std::pair<std::string, stat_bucket>> tag_rows(tag_buckets.begin(), tag_buckets.end());
+		std::ranges::sort(tag_rows, [](const auto &a, const auto &b) {
+			if (a.second.articles != b.second.articles) {
+				return a.second.articles > b.second.articles;
+			}
+
+			if (a.second.words != b.second.words) {
+				return a.second.words > b.second.words;
+			}
+
+			return a.first < b.first;
+		});
+
+		nlohmann::json tag_stats = nlohmann::json::array();
+		for (const auto &[tag, bucket] : tag_rows) {
+			tag_stats.push_back({{"tag", tag}, {"articles", bucket.articles}, {"words", bucket.words}});
+		}
+
 		nlohmann::json j = conf_.json();
 		j["toc"] = toc_items;
 		j["stats"] = stats;
@@ -2152,6 +2226,9 @@ namespace camus
 			{"days", days},
 			{"read_mins", all.read_mins},
 		};
+		j["stats_monthly"] = stats_monthly;
+		j["stats_monthly_json"] = stats_monthly.dump();
+		j["tag_stats"] = std::move(tag_stats);
 
 		const std::string contents =
 			render::inja_render(inja_, conf_.camus().get_theme(config::CAMUS_THEME_TYPE_STATS), j);
