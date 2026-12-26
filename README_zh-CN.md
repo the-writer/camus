@@ -199,18 +199,21 @@ build:
 
 ## 文章
 
-Markdown 文件放在 `src/` 或 `posts/` 下。可选 Front Matter 位于 `---` 之间（文件首行必须为 `---` 才会启用）：
+Markdown 文件放在 `src/` 或 `posts/` 下。可选 YAML Front Matter 位于 `---` 之间（文件首行必须为 `---` 才会启用；支持注释、引号、`|` / `>` 多行文本与序列等标准 YAML 语法）：
 
 ```markdown
 ---
-title: My article
+title: |
+  My article
 create-time: 2026-01-01
-tags: [ "notes", "cpp" ]
+tags:
+  - notes
+  - cpp
 visibility: open
 ---
 ```
 
-支持 `title`、`short-path`、`create-time`、`visibility`（`open` / `hidden` / `hidden_in_toc`）与 `tags` 等字段。`hidden` 文章不渲染；`hidden_in_toc` 文章正常渲染，但不进入 TOC/导航列表。
+支持 `title`、`short-path`、`create-time`、`visibility`（`open` / `hidden` / `hidden_in_toc`）与 `tags`（YAML 序列，仍兼容旧的 JSON 数组字符串）等字段。`hidden` 文章不渲染；`hidden_in_toc` 文章正常渲染，但不进入 TOC/导航列表。
 
 ## 主题与模板函数
 

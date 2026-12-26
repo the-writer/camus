@@ -45,6 +45,7 @@
 #include "pdf.h"
 #include "stats.h"
 #include "update.h"
+#include "yaml-cpp/yaml.h"
 #include "yaml_config.h"
 
 namespace
@@ -105,6 +106,32 @@ namespace
 	constexpr const char *IMAGE_USER_AGENT =
 		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
 		"Chrome/131.0.0.0 Safari/537.36";
+
+	// 判断一行是否为 Front Matter 分隔符：不允许前导空白（避免把 YAML 块标量内容里的 `---` 误判为结束），允许行尾空白与
+	// \r。
+	bool is_front_matter_delimiter(const std::string &line)
+	{
+		return strings::trim_right(line, " \t\r") == "---";
+	}
+
+	// 将 Front Matter 文本解析为 YAML 映射；空内容视为无字段，语法错误抛异常。
+	YAML::Node parse_front_matter_yaml(const std::string &text)
+	{
+		if (strings::trim_space(text).empty()) {
+			return {};
+		}
+
+		const YAML::Node node = YAML::Load(text);
+		if (!node || node.IsNull()) {
+			return {};
+		}
+
+		if (!node.IsMap()) {
+			throw std::runtime_error("front matter must be a YAML mapping");
+		}
+
+		return node;
+	}
 
 	// 按 UTC 计算年份（用于 PDF 按年分卷，与统计口径一致）。
 	int utc_year(const std::time_t value)
@@ -1654,39 +1681,56 @@ namespace camus
 
 			node.path_prefix = conf_.camus().public_url.path_prefix;
 
-			std::map<std::string, std::string> params;
+			YAML::Node params;
 			if (!node.contents.empty() && strings::trim_space(node.contents.front()) == "---") {
-				bool closed = false;
+				size_t end = 0;
 				for (size_t i = 1; i < node.contents.size(); ++i) {
-					const std::string line = strings::trim_space(node.contents[i]);
-					if (line == "---") {
-						node.contents.assign(
-							node.contents.begin() + static_cast<std::ptrdiff_t>(i),
-							node.contents.end()
-						);
-						closed = true;
+					if (is_front_matter_delimiter(node.contents[i])) {
+						end = i;
 						break;
 					}
-
-					const auto [left, right] = strings::split_pair(line, ":", true);
-					if (left.empty() && right.empty()) {
-						logging::fatal("failed to parse params file={} line={}({})", node.path.string(), i, line);
-					}
-
-					params.emplace(left, right);
 				}
 
-				if (!closed) {
+				if (end == 0) {
 					logging::fatal("failed to find front matter end file={}", node.path.string());
 				}
 
-				// 丢弃作为分隔符的结尾 --- 行本身，避免在正文中多出一条水平线
-				if (!node.contents.empty() && strings::trim_space(node.contents.front()) == "---") {
-					node.contents.erase(node.contents.begin());
+				std::vector<std::string> front_lines;
+				front_lines.reserve(end - 1);
+				for (size_t i = 1; i < end; ++i) {
+					front_lines.emplace_back(strings::trim_right(node.contents[i], "\r"));
 				}
+
+				try {
+					params = parse_front_matter_yaml(strings::string_join(front_lines, "\n"));
+				} catch (const std::exception &e) {
+					logging::fatal("failed to parse front matter file={} error={}", node.path.string(), e.what());
+				}
+
+				// 丢弃开头到结尾分隔符（含）为止的整段，避免在正文中多出一条水平线
+				node.contents.assign(node.contents.begin() + static_cast<std::ptrdiff_t>(end + 1), node.contents.end());
 			}
 
-			if (params["visibility"] == "hidden") {
+			const auto read_scalar = [&params, &node](const char *key) -> std::string {
+				if (!params || !params.IsMap()) {
+					return "";
+				}
+
+				const YAML::Node value = params[key];
+				if (!value || value.IsNull()) {
+					return "";
+				}
+
+				if (!value.IsScalar()) {
+					logging::warn("front matter field is not a scalar file={} key={}", node.path.string(), key);
+					return "";
+				}
+
+				return strings::trim_space(value.as<std::string>());
+			};
+
+			const std::string visibility = read_scalar("visibility");
+			if (visibility == "hidden") {
 				node.property.visibility = catalog::hidden;
 				return;
 			}
@@ -1712,15 +1756,29 @@ namespace camus
 				}
 			}
 
-			if (params.contains("tags")) {
+			if (const YAML::Node tags = params && params.IsMap() ? params["tags"] : YAML::Node();
+				tags && !tags.IsNull()) {
 				try {
-					nlohmann::json::parse(params["tags"]).get_to(node.property.tags);
+					if (tags.IsSequence()) {
+						node.property.tags.clear();
+						for (const auto &item : tags) {
+							if (!item.IsScalar()) {
+								throw std::runtime_error("tag must be a scalar");
+							}
+							node.property.tags.emplace_back(strings::trim_space(item.as<std::string>()));
+						}
+					} else if (tags.IsScalar()) {
+						// 兼容旧写法：tags 值为 JSON 数组字符串。
+						nlohmann::json::parse(tags.as<std::string>()).get_to(node.property.tags);
+					} else {
+						throw std::runtime_error("tags must be a sequence");
+					}
 				} catch (const std::exception &e) {
 					logging::fatal("parse article tags failed name={} error={}", node.path.string(), e.what());
 				}
 			}
 
-			node.property.write_time = functions::datetime_to_unix(params["create-time"]);
+			node.property.write_time = functions::datetime_to_unix(read_scalar("create-time"));
 			if (node.property.write_time <= 0) {
 				node.property.write_time = 0;
 				struct stat fileStat{};
@@ -1731,9 +1789,9 @@ namespace camus
 				}
 			}
 
-			node.property.visibility = params["visibility"] == "hidden_in_toc" ? catalog::hidden_in_toc : catalog::open;
+			node.property.visibility = visibility == "hidden_in_toc" ? catalog::hidden_in_toc : catalog::open;
 
-			node.property.display_name = params["title"];
+			node.property.display_name = read_scalar("title");
 
 			if (node.property.display_name.empty()) {
 				node.property.display_name = node.path.stem();
@@ -1746,10 +1804,12 @@ namespace camus
 					{"\\", " "},
 					{"'", " "},
 					{"\"", " "},
+					{"\n", " "},
+					{"\r", " "},
 				}
 			);
 
-			if (const std::string alias = params["short-path"]; !alias.empty()) {
+			if (const std::string alias = read_scalar("short-path"); !alias.empty()) {
 				const uint64_t hash = strings::make_hash(node.path);
 
 				if (alias == "auto") {
@@ -3996,16 +4056,37 @@ namespace camus
 			}
 
 			info.has_block = true;
+			size_t end = lines.size();
 			for (size_t i = 1; i < lines.size(); ++i) {
-				const std::string line = strings::trim_space(strings::trim_right(lines[i], "\r"));
-				if (line == "---") {
+				if (is_front_matter_delimiter(lines[i])) {
+					end = i;
 					break;
 				}
+			}
 
-				const auto [left, right] = strings::split_pair(line, ":", true);
-				if (!left.empty() && !right.empty()) {
-					info.fields.emplace(strings::to_lower(left), right);
+			std::vector<std::string> front_lines;
+			front_lines.reserve(end > 1 ? end - 1 : 0);
+			for (size_t i = 1; i < end; ++i) {
+				front_lines.emplace_back(strings::trim_right(lines[i], "\r"));
+			}
+
+			try {
+				const YAML::Node node = parse_front_matter_yaml(strings::string_join(front_lines, "\n"));
+				if (node && node.IsMap()) {
+					for (const auto &entry : node) {
+						if (!entry.first.IsScalar() || !entry.second.IsScalar()) {
+							continue;
+						}
+
+						const std::string key = strings::to_lower(strings::trim_space(entry.first.as<std::string>()));
+						const std::string value = strings::trim_space(entry.second.as<std::string>());
+						if (!key.empty() && !value.empty()) {
+							info.fields.emplace(key, value);
+						}
+					}
 				}
+			} catch (const std::exception &) {
+				// 非法 YAML 视为无有效字段，交由后续缺失检查报告
 			}
 
 			return info;

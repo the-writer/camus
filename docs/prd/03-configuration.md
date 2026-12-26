@@ -349,7 +349,7 @@ PDF 模板在上述配置 JSON 之外额外接收 `pdf` 对象（封面、目录
 1. 将 `cmd_.dryrun` 置为 true，切到 `--workdir` 并 `reload()` 配置。
 2. 在日志抑制为 ERROR 的情况下执行一次干跑构建，验证完整渲染流水线且不写文件；干跑期间记录所有待写文件（含目录索引页），用于生成产物清单。
 3. 统计目录/文章/隐藏文章/字数，并校验资源目录、output/pdf 目录文件数保护、PDF 引擎、PDF 模板/样式/字体与 `cover`。
-4. 检查 Front Matter 与目录元信息：`Front Matter:` 表格（列 `File / Problem`）按完整相对路径（相对 workdir，如 `posts/xxx.md`）列出问题，不计入 `Issues`，不影响 `Result` 与正常构建；没有问题时仍输出 `Front Matter:` 标题与一行绿色 OK 提示（说明文章 `title` / `create-time` 与目录 `SUMMARY.md` 均正常）。
+4. 检查 Front Matter 与目录元信息：`Front Matter:` 表格（列 `File / Problem`）按完整相对路径（相对 workdir，如 `posts/xxx.md`）列出问题，不计入 `Issues`，不影响 `Result` 与正常构建；没有问题时仍输出 `Front Matter:` 标题与一行绿色 OK 提示（说明文章 `title` / `create-time` 与目录 `SUMMARY.md` 均正常）。文章与 `SUMMARY.md` 的 Front Matter 字段都按 YAML 映射读取（标量值 trim，键名小写；详见 §4.4）。
    - 文章：缺少整块或缺少 `title` / `create-time`；值存在但格式非法时同样列出并标注 `(invalid)`：`create-time` 仅接受 `YYYY-MM-DD` 或 `YYYY-MM-DD HH:MM:SS`（允许行尾 `#` 注释），`visibility` 仅接受 `open` / `hidden` / `hidden_in_toc`。
    - 目录：缺少 `SUMMARY.md` 时 `Problem` 为 `missing`；存在但缺少 `title` 时为 `title`。
 5. 以表格输出报告（单元格按显示宽度对齐，中文按 2 列计算）：

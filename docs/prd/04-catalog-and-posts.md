@@ -76,27 +76,29 @@ flowchart LR
 
 ## 4.4 Front Matter 解析
 
-`parse_article_frontmatter()`（`writer.cpp:109`）对每个 `.md` 节点执行：
+`parse_article_frontmatter()`（`writer.cpp`）对每个 `.md` 节点执行，Front Matter 文本由 yaml-cpp 按标准 YAML 映射解析（支持引号、行尾注释、块标量 `|` / `>`、YAML 序列等）：
 
 ```mermaid
 flowchart TD
     A[读取 contents] --> B{首行 trim == '---'?}
     B -->|否| Z[无 Front Matter，保留全部内容]
-    B -->|是| C[从第 1 行开始解析参数]
-    C --> D{行 trim == '---'?}
-    D -->|是| E[丢弃开头到该分隔符为止, 结束解析]
-    D -->|否| F[按 ':' 拆成左右两段, 去掉首尾空白]
-    F -->|左右均为空| X[fatal: failed to parse params]
-    F --> G[params.emplace 左侧, 右侧]
-    G --> C
-    C -->|没有关闭分隔符| Y[fatal: failed to find front matter end]
-    E --> H{visibility == hidden?}
+    B -->|是| C[查找结束分隔符行]
+    C -->|没有结束分隔符| Y[fatal: failed to find front matter end]
+    C -->|找到| D[丢弃开头到结束分隔符含为止的整段]
+    D --> E[YAML::Load 解析为映射]
+    E -->|语法错误或非映射| X[fatal: failed to parse front matter]
+    E -->|空内容| F[无字段]
+    E -->|映射| F
+    F --> H{visibility == hidden?}
     H -->|是| I[标记 hidden 并返回, 不设置 display_name]
     H -->|否| J[处理隐藏片段标记]
     J --> K{存在 tags?}
-    K -->|是| L[按 JSON 解析 tags, 失败 fatal]
-    K -->|否| M[解析 create-time]
-    L --> M
+    K -->|YAML 序列| L1[逐个取标量字符串]
+    K -->|标量| L2[按旧写法 JSON 数组解析, 失败 fatal]
+    K -->|其它类型| L3[fatal]
+    K -->|不存在| M[解析 create-time]
+    L1 --> M
+    L2 --> M
     M --> N{日期有效?}
     N -->|否| O[回退文件 st_mtime]
     N -->|是| P[使用解析值]
@@ -109,26 +111,42 @@ flowchart TD
 细节：
 
 - Front Matter **可选**：仅当首行 trim 后为 `---` 时才进入解析；否则全部内容原样保留（首行不会被丢弃）。
-- 关闭分隔符是后续任意一行 trim 后为 `---`（含紧邻首行的空 Front Matter `---\n---`）；解析阶段会丢弃「首行到关闭分隔符（含）」的整段，因此正文中真正的 Markdown 水平线不会被误删。
-- 若首行是 `---` 但直到文件末尾都没有关闭分隔符，致命退出。
-- 参数行按第一个 `:` 拆分为键值（`split_pair(..., 2)`），左右均 trim；空键空值会致命退出。
-- 重复键保留**第一次**出现的值（`map::emplace`）。
-- 标签必须是合法 JSON 数组字符串，例如 `[ "a", "b" ]`；解析失败致命退出。
-- 日期格式：无空格时按 `%Y-%m-%d`，有空格时按 `%Y-%m-%d %H:%M:%S`，按 **UTC**（`timegm`）解析；无效日期回退文件修改时间，`stat` 失败则 `write_time = 0`。
+- 结束分隔符是后续任意一行**行首无空白**、去掉行尾空白与 `\r` 后等于 `---` 的行（含紧邻首行的空 Front Matter `---\n---`）；缩进的 `  ---` 不会被误判为结束，可安全出现在 `|` 块标量里。解析阶段会丢弃「首行到结束分隔符（含）」的整段，因此正文中真正的 Markdown 水平线不会被误删。
+- 若首行是 `---` 但直到文件末尾都没有结束分隔符，致命退出。
+- Front Matter 是标准 YAML 映射（yaml-cpp `YAML::Load`）：空内容视为无字段；语法错误或顶层不是映射（如序列）会 `fatal: failed to parse front matter` 退出并打印 yaml-cpp 错误信息。
+- 标量字段读取后 `trim_space`；已知字段若写成非标量（如 `title: [a, b]`）打印 WARN 并按空值处理（`title` 回退文件名等默认值）。未知键静默忽略；重复键会被 yaml-cpp 拒绝并触发 `fatal: failed to parse front matter`（`map keys must be unique`）。
+- 标签支持两种写法：YAML 序列（流式 `tags: [a, b]` 或块序列 `- a`），每项取标量字符串并 trim；以及兼容旧写法的 JSON 数组字符串（整体加引号时，如 `tags: '["a", "b"]'`）。解析失败或元素非标量致命退出。
+- 日期格式：无空格时按 `%Y-%m-%d`，有空格时按 `%Y-%m-%d %H:%M:%S`，按 **UTC**（`timegm`）解析；YAML 行尾注释（`# ...`）会被自动剥离；无效日期回退文件修改时间，`stat` 失败则 `write_time = 0`。
 
 ## 4.5 Front Matter 字段
 
 | 字段 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `title` | 字符串 | 文件名词干 | 页面标题与输出文件名；会先做 inja 变量渲染，再把 `/`、`\`、`'`、`"` 替换为空格 |
+| `title` | 字符串 | 文件名词干 | 页面标题与输出文件名；会先做 inja 变量渲染，再把 `/`、`\`、`'`、`"` 及换行替换为空格；支持 YAML 多行文本（`|` / `>`） |
 | `short-path` | 字符串 | 空 | 为空则不启用短链；`auto` 用节点路径 hash 生成；否则原样使用 |
 | `create-time` | 字符串 | 文件 mtime | 发布/修改时间 |
 | `visibility` | 字符串 | `open` | `hidden`：不渲染、从树中移除；`hidden_in_toc`：见 §4.6 |
-| `tags` | JSON 数组字符串 | 空 | 文章标签，参与统计页 |
+| `tags` | YAML 字符串序列（兼容 JSON 数组字符串） | 空 | 文章标签，参与统计页 |
+
+示例：
+
+```markdown
+---
+title: |
+  多行标题第一行
+  第二行
+create-time: 2026-01-02 03:04:05 # 行尾注释
+visibility: open
+tags:
+  - 笔记
+  - "C++"
+short-path: auto
+---
+```
 
 `short-path: auto` 的生成规则（`writer.cpp:211-214`）：对节点相对路径做 FNV-1a 64 位 hash，再取 `hash % (UINT16_MAX * 2)`（即 `% 131070`），格式化为小写十六进制。短链固定输出到 `/s/<short_path>.html`。
 
-`--check` 会在 `Front Matter:` 表格（列 `File / Problem`）中按完整相对路径（相对 workdir）列出问题：文章缺少整块或缺少 `title` / `create-time`；目录缺少 `SUMMARY.md`（右侧 `missing`）或 `SUMMARY.md` 缺少 `title`（右侧 `title`）。值存在但格式非法时标注 `(invalid)`：`create-time` 须为 `YYYY-MM-DD` 或 `YYYY-MM-DD HH:MM:SS`（允许行尾 `#` 注释），`visibility` 须为 `open` / `hidden` / `hidden_in_toc`。不计入 `Issues`，不影响 `Result` 与正常构建；没有问题时仍输出 `Front Matter:` 标题与一行 OK 提示。`--check --fix` 会自动补全缺失的 `title` / `create-time`（标题取文件名词干并去掉数字前缀与两端空格，时间取文件创建时间）和缺失的 `SUMMARY.md`，但不会修改带格式错误（`(invalid)`）的文件；修复结果在 `Fixes:` 表格（列 `File / Action`）输出。
+`--check` 会在 `Front Matter:` 表格（列 `File / Problem`）中按完整相对路径（相对 workdir）列出问题：文章缺少整块或缺少 `title` / `create-time`；目录缺少 `SUMMARY.md`（右侧 `missing`）或 `SUMMARY.md` 缺少 `title`（右侧 `title`）。其字段读取同样使用 YAML 解析（标量值 trim 后按键名小写处理，非法 YAML 视为无有效字段交由缺失检查报告）。值存在但格式非法时标注 `(invalid)`：`create-time` 须为 `YYYY-MM-DD` 或 `YYYY-MM-DD HH:MM:SS`（YAML 行尾 `#` 注释会被视为注释），`visibility` 须为 `open` / `hidden` / `hidden_in_toc`。不计入 `Issues`，不影响 `Result` 与正常构建；没有问题时仍输出 `Front Matter:` 标题与一行 OK 提示。`--check --fix` 会自动补全缺失的 `title` / `create-time`（标题取文件名词干并去掉数字前缀与两端空格，时间取文件创建时间）和缺失的 `SUMMARY.md`，但不会修改带格式错误（`(invalid)`）的文件；修复结果在 `Fixes:` 表格（列 `File / Action`）输出。
 
 `build.filename_case` 只改输出路径（文章与目录页），`display_name`（标题、目录显示名、TOC / 导航 / PDF 标题）始终保持原标题，`short-path` 仍可另行启用。非 `keep` 时全部扁平化到输出根目录，不保留原始目录名：`uuid` 为相对源路径派生的确定性 UUID，`sha1` 为相对源路径 SHA1 的前 12 位，`seq` 为按 `html.sort` 排好后的序号（文章从 `1000` 起，目录页 `d1000..`）。UUID/SHA1 在路径不变时输出名稳定；固定长度用于避免路径过长。
 

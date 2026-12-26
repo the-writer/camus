@@ -199,18 +199,21 @@ Notes:
 
 ## Posts
 
-Markdown files live under `src/` or `posts/`. Optional front matter sits between `---` markers (the file must start with `---` to enable it):
+Markdown files live under `src/` or `posts/`. Optional YAML front matter sits between `---` markers (the file must start with `---` to enable it; standard YAML syntax such as comments, quotes, block scalars `|` / `>` and sequences is supported):
 
 ```markdown
 ---
-title: My article
+title: |
+  My article
 create-time: 2026-01-01
-tags: [ "notes", "cpp" ]
+tags:
+  - notes
+  - cpp
 visibility: open
 ---
 ```
 
-Supported fields include `title`, `short-path`, `create-time`, `visibility` (`open` / `hidden` / `hidden_in_toc`) and `tags`. `hidden` articles are not rendered; `hidden_in_toc` articles are rendered but omitted from TOC/navigation lists.
+Supported fields include `title`, `short-path`, `create-time`, `visibility` (`open` / `hidden` / `hidden_in_toc`) and `tags` (a YAML sequence; legacy JSON-array strings are still accepted). `hidden` articles are not rendered; `hidden_in_toc` articles are rendered but omitted from TOC/navigation lists.
 
 ## Themes and template helpers
 

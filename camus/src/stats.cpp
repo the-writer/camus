@@ -5,6 +5,7 @@
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <ranges>
 #include <sstream>
 
@@ -14,6 +15,7 @@
 #include "common/str/str.h"
 #include "common/table/table.h"
 #include "common/text/text.h"
+#include "yaml-cpp/yaml.h"
 #include "yaml_config.h"
 
 namespace camus::stats
@@ -186,24 +188,39 @@ namespace camus::stats
 			return pos == std::string::npos ? path : path.substr(pos + 1);
 		}
 
-		// 读取 Front Matter 的 title 字段；没有 Front Matter 或没有 title 时返回空串
+		// 读取 Front Matter 的 title 字段（YAML 映射）；没有 Front Matter、非法 YAML 或没有 title 时返回空串
 		std::string front_matter_title(const std::string &content)
 		{
 			const std::vector<std::string> lines = strings::split(content, "\n");
-			if (lines.empty() || strings::trim_space(lines.front()) != "---") {
+			if (lines.empty() || strings::trim_space(strings::trim_right(lines.front(), "\r")) != "---") {
 				return "";
 			}
 
+			std::vector<std::string> front_lines;
 			for (size_t i = 1; i < lines.size(); i++) {
-				const std::string line = strings::trim_space(lines[i]);
-				if (line == "---") {
+				if (strings::trim_right(lines[i], " \t\r") == "---") {
 					break;
 				}
 
-				const auto [left, right] = strings::split_pair(line, ":", true);
-				if (left == "title") {
-					return right;
+				front_lines.emplace_back(strings::trim_right(lines[i], "\r"));
+			}
+
+			if (strings::trim_space(strings::string_join(front_lines, "\n")).empty()) {
+				return "";
+			}
+
+			try {
+				const YAML::Node node = YAML::Load(strings::string_join(front_lines, "\n"));
+				if (node && node.IsMap()) {
+					if (const YAML::Node title = node["title"]; title && title.IsScalar()) {
+						const std::string value = strings::replace(
+							strings::trim_space(title.as<std::string>()),
+							std::map<std::string, std::string>{{"\n", " "}, {"\r", " "}}
+						);
+						return value;
+					}
 				}
+			} catch (const std::exception &) {
 			}
 
 			return "";
