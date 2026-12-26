@@ -5,6 +5,9 @@
 # tags: ["musical", "definition"] # 文章标签：YAML 序列（如 [ "a", "b" ] 或 - 项）；也兼容 JSON 数组字符串，默认空
 # private: | # 正文前引用说明：仅 build.with_private: true 时读取并按 Markdown 渲染（默认忽略）
 #   可写多行文本。
+private: |
+  This is a sample private note shown before the article body in the tomato and pixel themes.
+  It supports **Markdown** and is read only when `build.with_private` is enabled (forced on in debug mode).
 create-time: 2026-07-16 14:01:00 # 发布时间，默认使用文件修改时间
 ---
 

@@ -9,6 +9,7 @@ namespace logging
 	enum logging_level : uint8_t { DEBUG_LEVEL = 1, INFO_LEVEL = 2, WARN_LEVEL = 3, ERROR_LEVEL = 4, FATAL_LEVEL = 5 };
 
 	logging_level set_level(const logging_level level);
+	[[nodiscard]] bool is_debug();
 	void print_log(logging_level level, const std::string &content);
 	void print_log(logging_level level, const std::string &tag, const std::string &content);
 	void print_log_inline(logging_level level, const std::string &tag, const std::string &content);

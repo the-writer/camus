@@ -14,7 +14,7 @@ namespace
 	// 日志互斥量：故意常驻（进程退出时不销毁）。
 	//
 	// 退出阶段（std::exit / 静态对象析构）仍可能有后台线程在打印日志
-	//（自动更新、PDF 构建等）。若互斥量随静态对象被销毁，线程再去 lock
+	// （自动更新、PDF 构建等）。若互斥量随静态对象被销毁，线程再去 lock
 	// 会得到 EINVAL，libc++ 抛出 std::system_error("mutex lock failed: Invalid argument")
 	// 且无人捕获，直接终止进程。这里用泄漏的单例保证互斥量始终有效。
 	std::mutex &log_mutex()
@@ -64,6 +64,11 @@ namespace logging
 
 		debug("change logging level source={} dest={}", static_cast<uint8_t>(current), static_cast<uint8_t>(log_level));
 		return log_level;
+	}
+
+	bool is_debug()
+	{
+		return log_level <= DEBUG_LEVEL;
 	}
 
 	namespace

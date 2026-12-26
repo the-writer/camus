@@ -1186,6 +1186,11 @@ namespace camus::config
 			camus_.output.with_private = parse_bool_override(*value).value_or(camus_.output.with_private);
 		}
 
+		// 调试模式（-d 或 Debug 构建）强制开启 private 字段，便于预览。
+		if (logging::is_debug()) {
+			camus_.output.with_private = true;
+		}
+
 		if (transfer_data && transfer_data.IsSequence()) {
 			for (const auto &item : transfer_data) {
 				if (!item.IsMap() || !item["path"]) {

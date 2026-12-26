@@ -227,7 +227,7 @@ build:
 | `build.filename_case` | 字符串 | `keep` | 只影响输出路径，标题 / 目录显示名 / TOC / 导航 / PDF 标题始终保留原标题。`keep` 保持原目录结构与文件名；其余模式**全部扁平化到输出根目录**（不再包含原始目录名）：`uuid` 用相对源路径派生（SHA1）的确定性 UUID；`sha1` 用相对源路径的 SHA1 前 12 位十六进制；`seq` 用按 `html.sort` 排好后的序号（文章从 `1000` 起 `1000..`，目录页 `d1000..`，目录按排序后的深度优先顺序编号）。UUID/SHA1 由路径确定性生成，路径不变则输出名与链接不变；文件名长度分别固定为 36 / 12 字符以避免路径过长 |
 | `build.rss` | bool | `true` | 是否输出 `feed.xml`（RSS 2.0）；所有主题在 `<head>` 中通过 `build.rss` 条件输出自动发现 `<link rel="alternate" type="application/rss+xml" href="{path_prefix}/feed.xml">` |
 | `build.safe_clean_limit` | 整数 | `300` | 构建前安全清理阈值：`dist/html`、`dist/pdf` 递归条目数超过该值则拒绝自动删除并退出 127（详见 §6.1）；非法值输出 WARN 并保留默认 |
-| `build.with_private` | bool | `false` | 为 `true` 时才读取文章 Front Matter 的 `private` 字段（见 §4.5）；为 `false` 时忽略该字段（不读取、不暴露给模板）；`tomato` / `pixel` 主题在正文前以较小的引用块展示其内容（见 §5.1）；支持 `CAMUS_BUILD_WITH_PRIVATE` 覆盖，非法值输出 WARN 并保留默认 |
+| `build.with_private` | bool | `false` | 为 `true` 时才读取文章 Front Matter 的 `private` 字段（见 §4.5）；为 `false` 时忽略该字段（不读取、不暴露给模板）；`tomato` / `pixel` 主题在正文前以较小的引用块展示其内容（见 §5.1）；支持 `CAMUS_BUILD_WITH_PRIVATE` 覆盖，非法值输出 WARN 并保留默认；**调试模式**（`-d` / `--debug` 或 `WORK_ON_DEBUG` 构建）下强制设为 `true`（覆盖配置文件与环境变量） |
 
 兼容旧格式：顶层 `build` 直接为序列，或顶层键 `transfer`；优先级为 `build.transfer` > 顶层 `build` 序列 > 顶层 `transfer`。解析时仅处理序列形式：若 `transfer` / `build.transfer` 存在但不是序列（或旧格式无法解析为序列），直接忽略且不再打印 WARN。
 
