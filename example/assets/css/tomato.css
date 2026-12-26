@@ -657,6 +657,11 @@ html.tm-boot .tm-chart {
     background: var(--tm-panel-soft);
     color: var(--tm-text-secondary);
     border-radius: 0 8px 8px 0;
+    text-indent: 0;
+}
+
+.tm-content blockquote p {
+    text-indent: 0;
 }
 
 .tm-content blockquote p:last-child {
