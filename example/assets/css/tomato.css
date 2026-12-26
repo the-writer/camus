@@ -1218,11 +1218,15 @@ a.tm-tool {
     font-size: 1.05rem;
 }
 
-.tm-chart-controls {
+.tm-chart-head-left {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px 10px;
+}
+
+.tm-chart-head-left h2 {
+    margin: 0;
 }
 
 .tm-chart-switch {
@@ -1233,8 +1237,16 @@ a.tm-tool {
     background: var(--tm-panel-soft);
 }
 
-.tm-chart-year {
-    padding: 4px 10px;
+.tm-chart-year-wrap {
+    position: relative;
+    display: inline-flex;
+}
+
+.tm-chart-year-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
     border: 1px solid var(--tm-border);
     border-radius: 999px;
     background: var(--tm-panel-soft);
@@ -1243,15 +1255,42 @@ a.tm-tool {
     font-size: 0.78rem;
     line-height: 1.4;
     cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.tm-chart-year:focus-visible {
+.tm-chart-year-btn:hover:not(:disabled) {
+    color: var(--tm-accent);
+    border-color: var(--tm-accent);
+}
+
+.tm-chart-year-btn:focus-visible {
     outline: 2px solid var(--tm-accent);
     outline-offset: 1px;
 }
 
-.tm-chart-year[hidden] {
-    display: none;
+.tm-chart-year-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.tm-chart-year-menu {
+    top: calc(100% + 6px);
+    left: 0;
+    right: auto;
+    width: 120px;
+    max-height: 220px;
+}
+
+.tm-chart-year-menu .tm-volume-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: left;
+}
+
+.tm-chart-year-menu .tm-volume-item:hover {
+    background: var(--tm-panel-soft);
 }
 
 .tm-chart-toggle {
@@ -1311,6 +1350,21 @@ a.tm-tool {
     fill: var(--tm-panel);
     stroke: var(--tm-accent);
     stroke-width: 2;
+    transition: fill 0.15s ease;
+}
+
+.tm-chart-dot.is-hover {
+    fill: var(--tm-accent);
+}
+
+.tm-chart-hit {
+    fill: transparent;
+    stroke: none;
+    cursor: pointer;
+}
+
+.tm-chart-hit:focus {
+    outline: none;
 }
 
 .tm-chart-empty {

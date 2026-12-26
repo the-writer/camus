@@ -148,17 +148,23 @@
 
         <div class="tm-panel tm-chart-panel">
             <div class="tm-chart-head">
-                <h2 data-i18n="stats.trend">Trend</h2>
-                <div class="tm-chart-controls">
+                <div class="tm-chart-head-left">
+                    <h2 data-i18n="stats.trend">Trend</h2>
                     <div class="tm-chart-switch" role="group" aria-label="Switch time range" data-i18n-aria-label="stats.switchModeAria">
                         <button type="button" class="tm-chart-toggle is-active" data-mode="month" aria-pressed="true" data-i18n="stats.modeMonth">Monthly</button>
                         <button type="button" class="tm-chart-toggle" data-mode="year" aria-pressed="false" data-i18n="stats.modeYear">Yearly</button>
                     </div>
-                    <select id="tm-chart-year" class="tm-chart-year" aria-label="Select year" data-i18n-aria-label="stats.yearAria" hidden></select>
-                    <div class="tm-chart-switch" role="group" aria-label="Switch metric" data-i18n-aria-label="stats.switchAria">
-                        <button type="button" class="tm-chart-toggle is-active" data-metric="articles" aria-pressed="true" data-i18n="stats.metricArticles">Articles</button>
-                        <button type="button" class="tm-chart-toggle" data-metric="words" aria-pressed="false" data-i18n="stats.metricWords">Words</button>
+                    <div class="tm-chart-year-wrap" id="tm-chart-year">
+                        <button type="button" class="tm-chart-year-btn" id="tm-chart-year-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select year" data-i18n-aria-label="stats.yearAria">
+                            <span id="tm-chart-year-label"></span>
+                            <span class="tm-caret" aria-hidden="true">⌄</span>
+                        </button>
+                        <div class="tm-volume-menu tm-chart-year-menu" id="tm-chart-year-menu" role="listbox" hidden></div>
                     </div>
+                </div>
+                <div class="tm-chart-switch" role="group" aria-label="Switch metric" data-i18n-aria-label="stats.switchAria">
+                    <button type="button" class="tm-chart-toggle is-active" data-metric="articles" aria-pressed="true" data-i18n="stats.metricArticles">Articles</button>
+                    <button type="button" class="tm-chart-toggle" data-metric="words" aria-pressed="false" data-i18n="stats.metricWords">Words</button>
                 </div>
             </div>
             <div class="tm-chart">

@@ -1226,7 +1226,10 @@
         var dots = document.getElementById("tm-chart-dots");
         var axis = document.getElementById("tm-chart-axis");
         var empty = document.getElementById("tm-chart-empty");
-        var yearSelect = document.getElementById("tm-chart-year");
+        var yearWrap = document.getElementById("tm-chart-year");
+        var yearBtn = document.getElementById("tm-chart-year-btn");
+        var yearLabel = document.getElementById("tm-chart-year-label");
+        var yearMenu = document.getElementById("tm-chart-year-menu");
         var monthlyNode = document.getElementById("tm-stats-monthly");
 
         var monthly = {};
@@ -1317,17 +1320,85 @@
         var mode = "month";
         var selectedYear = monthlyYears.length ? monthlyYears[0] : "";
 
-        if (yearSelect) {
-            yearSelect.innerHTML = "";
-            monthlyYears.forEach(function (year) {
-                var option = document.createElement("option");
-                option.value = year;
-                option.textContent = year;
-                yearSelect.appendChild(option);
-            });
-            if (selectedYear) {
-                yearSelect.value = selectedYear;
+        function closeYearMenu() {
+            if (yearMenu) {
+                yearMenu.hidden = true;
             }
+            if (yearBtn) {
+                yearBtn.setAttribute("aria-expanded", "false");
+            }
+        }
+
+        function openYearMenu() {
+            if (!yearMenu || !yearBtn || yearBtn.disabled) {
+                return;
+            }
+            yearMenu.hidden = false;
+            yearBtn.setAttribute("aria-expanded", "true");
+        }
+
+        function updateYearControl() {
+            if (!yearBtn) {
+                return;
+            }
+            var disabled = mode !== "month" || !monthlyYears.length;
+            yearBtn.disabled = disabled;
+            if (disabled) {
+                closeYearMenu();
+            }
+            if (yearLabel) {
+                yearLabel.textContent = selectedYear || "—";
+            }
+        }
+
+        if (yearBtn && yearLabel && yearMenu) {
+            yearLabel.textContent = selectedYear || "—";
+            yearMenu.innerHTML = "";
+            monthlyYears.forEach(function (year) {
+                var item = document.createElement("button");
+                item.type = "button";
+                item.className = "tm-volume-item" + (year === selectedYear ? " is-active" : "");
+                item.setAttribute("role", "option");
+                item.setAttribute("aria-selected", year === selectedYear ? "true" : "false");
+                item.textContent = year;
+                item.addEventListener("click", function () {
+                    selectedYear = year;
+                    yearLabel.textContent = selectedYear;
+                    Array.prototype.forEach.call(yearMenu.children, function (child) {
+                        var active = child === item;
+                        child.classList.toggle("is-active", active);
+                        child.setAttribute("aria-selected", active ? "true" : "false");
+                    });
+                    closeYearMenu();
+                    draw();
+                });
+                yearMenu.appendChild(item);
+            });
+            yearBtn.addEventListener("click", function (event) {
+                event.stopPropagation();
+                if (yearBtn.disabled) {
+                    return;
+                }
+                if (yearMenu.hidden) {
+                    openYearMenu();
+                } else {
+                    closeYearMenu();
+                }
+            });
+            document.addEventListener("click", function (event) {
+                if (yearMenu.hidden) {
+                    return;
+                }
+                if (yearMenu.contains(event.target) || yearBtn.contains(event.target)) {
+                    return;
+                }
+                closeYearMenu();
+            });
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && !yearMenu.hidden) {
+                    closeYearMenu();
+                }
+            });
         }
 
         function metricValue(item) {
@@ -1364,6 +1435,7 @@
         }
 
         function draw() {
+            hideTip();
             var items = currentSeries();
             if (!items.length) {
                 svg.style.display = "none";
@@ -1422,20 +1494,39 @@
                 points.push(x + "," + y);
 
                 var dot = svgNode("circle", { cx: x, cy: y, r: 3.5, class: "tm-chart-dot" });
-                var title = svgNode("title", {});
-                if (mode === "month") {
-                    title.textContent = translate(
+                var tipText = mode === "month"
+                    ? translate(
                         metric === "words" ? "chart.tooltipMonthWords" : "chart.tooltipMonthArticles",
                         { year: selectedYear, month: item.month, n: metricAmount }
-                    );
-                } else {
-                    title.textContent = translate(
+                    )
+                    : translate(
                         metric === "words" ? "chart.tooltipWords" : "chart.tooltipArticles",
                         { year: item.year, n: metricAmount }
                     );
+                var hit = svgNode("circle", {
+                    cx: x,
+                    cy: y,
+                    r: 10,
+                    class: "tm-chart-hit",
+                    tabindex: "0",
+                    "aria-label": tipText
+                });
+                function enterPoint() {
+                    dot.setAttribute("r", "5.5");
+                    dot.classList.add("is-hover");
+                    showTip(hit, tipText);
                 }
-                dot.appendChild(title);
+                function leavePoint() {
+                    dot.setAttribute("r", "3.5");
+                    dot.classList.remove("is-hover");
+                    hideTip();
+                }
+                hit.addEventListener("mouseenter", enterPoint);
+                hit.addEventListener("mouseleave", leavePoint);
+                hit.addEventListener("focus", enterPoint);
+                hit.addEventListener("blur", leavePoint);
                 dots.appendChild(dot);
+                dots.appendChild(hit);
 
                 if (mode === "month" || i % labelEvery === 0 || i === items.length - 1) {
                     var xLabel = svgNode("text", {
@@ -1476,9 +1567,7 @@
                 btn.classList.toggle("is-active", active);
                 btn.setAttribute("aria-pressed", active ? "true" : "false");
             });
-            if (yearSelect) {
-                yearSelect.hidden = mode !== "month" || !monthlyYears.length;
-            }
+            updateYearControl();
             draw();
         }
 
@@ -1494,18 +1583,9 @@
             });
         });
 
-        if (yearSelect) {
-            yearSelect.addEventListener("change", function () {
-                selectedYear = yearSelect.value;
-                draw();
-            });
-        }
-
         svg.__tmChart = {
             redraw: function () {
-                if (yearSelect) {
-                    yearSelect.hidden = mode !== "month" || !monthlyYears.length;
-                }
+                updateYearControl();
                 draw();
             }
         };
