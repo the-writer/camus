@@ -29,7 +29,7 @@
   - HTML 输出固定为 `./dist/html`，PDF 输出固定为 `./dist/pdf`。
 - `html_engine` 固定为 `default`，`markdown_engine` 固定为 `cmark-gfm`，均不从配置读取。
 - 路径在解析后转为绝对路径供内部使用；模板 JSON 中保留解析后的值（见 §3.7）。
-- **环境变量注入**：所有标量配置项都可用环境变量覆盖，变量名为 `CAMUS_` + 配置路径（大写、层级与非法字符转为 `_`），例如 `pdf.page.size` → `CAMUS_PDF_PAGE_SIZE`、`pdf.engine` → `CAMUS_PDF_ENGINE`、`pdf.sort` → `CAMUS_PDF_SORT`、`pdf.auto_volume` → `CAMUS_PDF_AUTO_VOLUME`、`html.copy_pdf` → `CAMUS_HTML_COPY_PDF`、`html.download_logo` → `CAMUS_HTML_DOWNLOAD_LOGO`、`html.sort` → `CAMUS_HTML_SORT`、`html.pwa` → `CAMUS_HTML_PWA`、`theme` → `CAMUS_THEME`、`build.sitemap` → `CAMUS_BUILD_SITEMAP`、`build.filename_case` → `CAMUS_BUILD_FILENAME_CASE`、`build.rss` → `CAMUS_BUILD_RSS`、`build.safe_clean_limit` → `CAMUS_BUILD_SAFE_CLEAN_LIMIT`、`build.with_private` → `CAMUS_BUILD_WITH_PRIVATE`。环境变量优先于 `camus.yaml` 中的值；即使配置文件中没有该键，也可注入已知标量项（`build.sitemap`、`build.filename_case`、`build.rss`、`build.safe_clean_limit`、`build.with_private`、`auto_check_update`、`public_url`、`theme`、`pdf.engine`、`pdf.page.size`、`pdf.page.margin`、`pdf.page.font_size`、`pdf.sort`、`pdf.auto_volume`、`html.copy_pdf`、`html.download_logo`、`html.sort`、`html.pwa`）。为兼容旧配置，仍接受 `CAMUS_PDF_ENGINE`（对应旧 `pdf_engine`，与 `pdf.engine` 同名）与 `CAMUS_PDF_OPTIONS_PAGE_SIZE` / `CAMUS_PDF_OPTIONS_PAGE_MARGIN`（旧 `pdf_options.page.*`），新键优先。数组 / 列表字段（`html.build`、`pdf.build`、`friends`、`build.transfer` / `transfer` 及其元素字段）**不支持**注入；例外是 `pdf.sort` / `html.sort`，`CAMUS_PDF_SORT` / `CAMUS_HTML_SORT` 用逗号分隔多个键（如 `mixed,time_desc`）。`-W` 监听模式仍会清空 `public_url`。
+- **环境变量注入**：所有标量配置项都可用环境变量覆盖，变量名为 `CAMUS_` + 配置路径（大写、层级与非法字符转为 `_`），例如 `pdf.page.size` → `CAMUS_PDF_PAGE_SIZE`、`pdf.engine` → `CAMUS_PDF_ENGINE`、`pdf.sort` → `CAMUS_PDF_SORT`、`pdf.auto_volume` → `CAMUS_PDF_AUTO_VOLUME`、`html.copy_pdf` → `CAMUS_HTML_COPY_PDF`、`html.download_logo` → `CAMUS_HTML_DOWNLOAD_LOGO`、`html.sort` → `CAMUS_HTML_SORT`、`html.pwa` → `CAMUS_HTML_PWA`、`theme` → `CAMUS_THEME`、`build.sitemap` → `CAMUS_BUILD_SITEMAP`、`build.filename_case` → `CAMUS_BUILD_FILENAME_CASE`、`build.rss` → `CAMUS_BUILD_RSS`、`build.safe_clean_limit` → `CAMUS_BUILD_SAFE_CLEAN_LIMIT`、`build.with_remark` → `CAMUS_BUILD_WITH_REMARK`。环境变量优先于 `camus.yaml` 中的值；即使配置文件中没有该键，也可注入已知标量项（`build.sitemap`、`build.filename_case`、`build.rss`、`build.safe_clean_limit`、`build.with_remark`、`auto_check_update`、`public_url`、`theme`、`pdf.engine`、`pdf.page.size`、`pdf.page.margin`、`pdf.page.font_size`、`pdf.sort`、`pdf.auto_volume`、`html.copy_pdf`、`html.download_logo`、`html.sort`、`html.pwa`）。为兼容旧配置，仍接受 `CAMUS_PDF_ENGINE`（对应旧 `pdf_engine`，与 `pdf.engine` 同名）与 `CAMUS_PDF_OPTIONS_PAGE_SIZE` / `CAMUS_PDF_OPTIONS_PAGE_MARGIN`（旧 `pdf_options.page.*`），新键优先。数组 / 列表字段（`html.build`、`pdf.build`、`friends`、`build.transfer` / `transfer` 及其元素字段）**不支持**注入；例外是 `pdf.sort` / `html.sort`，`CAMUS_PDF_SORT` / `CAMUS_HTML_SORT` 用逗号分隔多个键（如 `mixed,time_desc`）。`-W` 监听模式仍会清空 `public_url`。
 
 ## 3.3 顶层配置字段
 
@@ -227,7 +227,7 @@ build:
 | `build.filename_case` | 字符串 | `keep` | 只影响输出路径，标题 / 目录显示名 / TOC / 导航 / PDF 标题始终保留原标题。`keep` 保持原目录结构与文件名；其余模式**全部扁平化到输出根目录**（不再包含原始目录名）：`uuid` 用相对源路径派生（SHA1）的确定性 UUID；`sha1` 用相对源路径的 SHA1 前 12 位十六进制；`seq` 用按 `html.sort` 排好后的序号（文章从 `1000` 起 `1000..`，目录页 `d1000..`，目录按排序后的深度优先顺序编号）。UUID/SHA1 由路径确定性生成，路径不变则输出名与链接不变；文件名长度分别固定为 36 / 12 字符以避免路径过长 |
 | `build.rss` | bool | `true` | 是否输出 `feed.xml`（RSS 2.0）；所有主题在 `<head>` 中通过 `build.rss` 条件输出自动发现 `<link rel="alternate" type="application/rss+xml" href="{path_prefix}/feed.xml">` |
 | `build.safe_clean_limit` | 整数 | `300` | 构建前安全清理阈值：`dist/html`、`dist/pdf` 递归条目数超过该值则拒绝自动删除并退出 127（详见 §6.1）；非法值输出 WARN 并保留默认 |
-| `build.with_private` | bool | `false` | 为 `true` 时才读取文章 Front Matter 的 `private` 字段（见 §4.5）；为 `false` 时忽略该字段（不读取、不暴露给模板）；`tomato` / `pixel` 主题在正文前以较小的引用块展示其内容（见 §5.1）；支持 `CAMUS_BUILD_WITH_PRIVATE` 覆盖，非法值输出 WARN 并保留默认；**调试模式**（`-d` / `--debug` 或 `WORK_ON_DEBUG` 构建）下强制设为 `true`（覆盖配置文件与环境变量） |
+| `build.with_remark` | bool | `false` | 为 `true` 时才读取文章 Front Matter 的 `remark` 字段（见 §4.5）；为 `false` 时忽略该字段（不读取、不暴露给模板）；`tomato` / `pixel` 主题在正文前以较小的引用块展示其内容（见 §5.1）；支持 `CAMUS_BUILD_WITH_REMARK` 覆盖，非法值输出 WARN 并保留默认；**调试模式**（`-d` / `--debug` 或 `WORK_ON_DEBUG` 构建）下强制设为 `true`（覆盖配置文件与环境变量） |
 
 兼容旧格式：顶层 `build` 直接为序列，或顶层键 `transfer`；优先级为 `build.transfer` > 顶层 `build` 序列 > 顶层 `transfer`。解析时仅处理序列形式：若 `transfer` / `build.transfer` 存在但不是序列（或旧格式无法解析为序列），直接忽略且不再打印 WARN。
 
@@ -289,13 +289,13 @@ build:
 
 | 顶层键 | 结构 | 说明 |
 |---|---|---|
-| `camus` | 对象 | 兼容保留的聚合对象：`source_dir`、`assets_dir`、`site`、`sitemap`、`filename_case`、`with_private`、`rss`、`safe_clean_limit`、`auto_check_update`、`public_url`、`protocol`、`domain_name`、`path_prefix`、`render`、`html`（`build` / `copy_pdf` / `download_logo` / `pwa` / `sort`）、`pdf`、`friends`；`render.options` 为选项展示串 |
+| `camus` | 对象 | 兼容保留的聚合对象：`source_dir`、`assets_dir`、`site`、`sitemap`、`filename_case`、`with_remark`、`rss`、`safe_clean_limit`、`auto_check_update`、`public_url`、`protocol`、`domain_name`、`path_prefix`、`render`、`html`（`build` / `copy_pdf` / `download_logo` / `pwa` / `sort`）、`pdf`、`friends`；`render.options` 为选项展示串 |
 | `source_dir` | 字符串 | 解析后的源目录绝对路径（`src`→`posts` 探测） |
 | `assets_dir` | 字符串 | 解析后的资源目录绝对路径 |
 | `sitemap` | bool | 是否输出 `sitemap.xml`（顶层兼容别名，同步 `build.sitemap`） |
 | `filename_case` | 字符串 | 输出文件名策略（`keep` / `uuid`；顶层兼容别名） |
-| `with_private` | bool | 是否读取文章 Front Matter 的 `private` 字段（顶层兼容别名，同步 `build.with_private`） |
-| `build.sitemap` / `build.filename_case` / `build.rss` / `build.safe_clean_limit` / `build.with_private` | bool / 字符串 / bool / 整数 / bool | 输出开关、文件名策略、安全清理阈值与 `private` 字段开关；`build.feed_url` 为 `feed.xml` 的带前缀路径 |
+| `with_remark` | bool | 是否读取文章 Front Matter 的 `remark` 字段（顶层兼容别名，同步 `build.with_remark`） |
+| `build.sitemap` / `build.filename_case` / `build.rss` / `build.safe_clean_limit` / `build.with_remark` | bool / 字符串 / bool / 整数 / bool | 输出开关、文件名策略、安全清理阈值与 `remark` 字段开关；`build.feed_url` 为 `feed.xml` 的带前缀路径 |
 | `public_url` | 字符串 | 归一化后的站点对外地址 |
 | `protocol` | 字符串 | `public_url` 的协议部分（`https://`） |
 | `domain_name` | 字符串 | `public_url` 的域名部分 |

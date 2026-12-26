@@ -3,7 +3,7 @@
 # short-path: auto # 短链标识：auto 自动生成，自定义则原样使用，留空不启用（默认留空）
 # visibility: open # 可见性：open / hidden / hidden_in_toc（默认 open）
 # tags: ["musical", "opera"] # 文章标签：YAML 序列（如 [ "a", "b" ] 或 - 项）；也兼容 JSON 数组字符串，默认空
-# private: | # 正文前引用说明：仅 build.with_private: true 时读取并按 Markdown 渲染（默认忽略）
+# remark: | # 正文前引用说明：仅 build.with_remark: true 时读取并按 Markdown 渲染（默认忽略）
 #   可写多行文本。
 create-time: 2026-07-16 14:00:00 # 发布时间，默认使用文件修改时间
 ---

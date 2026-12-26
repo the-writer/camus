@@ -136,8 +136,8 @@
             </div>
         </header>
         <article class="tm-content" data-tts-content>
-            {% if length(lead.private) > 0 %}
-            <blockquote class="tm-private-note">{{ lead.private }}</blockquote>
+            {% if length(lead.remark) > 0 %}
+            <blockquote class="tm-remark-note">{{ lead.remark }}</blockquote>
             {% endif %}
             {{ lead.contents }}
         </article>

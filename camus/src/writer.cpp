@@ -1791,8 +1791,8 @@ namespace camus
 
 			node.property.visibility = visibility == "hidden_in_toc" ? catalog::hidden_in_toc : catalog::open;
 
-			// private 字段默认忽略；仅在 build.with_private 为 true 时读取。
-			node.property.private_text = conf_.camus().output.with_private ? read_scalar("private") : "";
+			// remark 字段默认忽略；仅在 build.with_remark 为 true 时读取。
+			node.property.remark_text = conf_.camus().output.with_remark ? read_scalar("remark") : "";
 
 			node.property.display_name = read_scalar("title");
 
@@ -2073,12 +2073,12 @@ namespace camus
 		node.render_data_.stats.read_min = read_mins;
 		node.render_data_.page.contents = html;
 
-		node.property.private_html.clear();
-		if (!node.property.private_text.empty()) {
-			node.property.private_html = render::inja_render(
+		node.property.remark_html.clear();
+		if (!node.property.remark_text.empty()) {
+			node.property.remark_html = render::inja_render(
 				inja_,
 				render::render_markdown(
-					node.property.private_text.data(),
+					node.property.remark_text.data(),
 					conf_.camus().render.markdown_engine,
 					conf_.camus().render.markdown_options
 				),
@@ -2093,7 +2093,7 @@ namespace camus
 		j["page"]["title"] = node.property.display_name;
 		j["page"]["write_time"] = node.property.write_time;
 		j["page"]["description"] = "";
-		j["page"]["private"] = node.property.private_html;
+		j["page"]["remark"] = node.property.remark_html;
 		j["page"]["contents"] = html;
 		j["stats"]["word_count"] = word_count;
 		j["stats"]["read_min"] = read_mins;
@@ -2400,7 +2400,7 @@ namespace camus
 					{"path", lead_path},
 					{"write_time", lead->property.write_time},
 					{"contents", lead->render_data_.page.contents},
-					{"private", lead->property.private_html},
+					{"remark", lead->property.remark_html},
 					{"word_count", lead->render_data_.stats.word_count},
 					{"read_min", lead->render_data_.stats.read_min},
 					{"tags", lead->property.tags},
@@ -3068,11 +3068,11 @@ namespace camus
 				insert_pos += meta_html.size();
 			}
 
-			// 与 HTML 主题一致：开启 with_private 时在正文前以引用块展示 private 字段。
-			if (insert_pos > 0 && !node.property.private_html.empty()) {
+			// 与 HTML 主题一致：开启 with_remark 时在正文前以引用块展示 remark 字段。
+			if (insert_pos > 0 && !node.property.remark_html.empty()) {
 				article_html.insert(
 					insert_pos,
-					std::format("<blockquote class=\"pdf-private-note\">{}</blockquote>", node.property.private_html)
+					std::format("<blockquote class=\"pdf-remark-note\">{}</blockquote>", node.property.remark_html)
 				);
 			}
 

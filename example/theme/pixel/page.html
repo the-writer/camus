@@ -114,14 +114,14 @@
         }
 
         .chapter-content blockquote p { text-indent: 0; margin-bottom: 0.5rem; }
-        .chapter-content blockquote.chapter-private-note {
+        .chapter-content blockquote.chapter-remark-note {
             font-size: 0.85em;
             line-height: 1.8;
             margin-top: 0;
             margin-bottom: 1.5rem;
             text-indent: 0;
         }
-        .chapter-content blockquote.chapter-private-note p { text-indent: 0; }
+        .chapter-content blockquote.chapter-remark-note p { text-indent: 0; }
         .chapter-content ul, .chapter-content ol { text-indent: 0; margin: 1rem 0 1rem 2rem; }
         .chapter-content li { margin-bottom: 0.3rem; }
 
@@ -303,8 +303,8 @@
     </header>
 
     <article class="chapter-content" data-tts-content>
-        {% if length(page.private) > 0 %}
-        <blockquote class="chapter-private-note">{{ page.private }}</blockquote>
+        {% if length(page.remark) > 0 %}
+        <blockquote class="chapter-remark-note">{{ page.remark }}</blockquote>
         {% endif %}
         {{ page.contents }}
     </article>

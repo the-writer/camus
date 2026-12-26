@@ -3,11 +3,11 @@
 # short-path: auto # 短链标识：auto 自动生成，自定义则原样使用，留空不启用（默认留空）
 # visibility: open # 可见性：open / hidden / hidden_in_toc（默认 open）
 # tags: ["musical", "definition"] # 文章标签：YAML 序列（如 [ "a", "b" ] 或 - 项）；也兼容 JSON 数组字符串，默认空
-# private: | # 正文前引用说明：仅 build.with_private: true 时读取并按 Markdown 渲染（默认忽略）
+# remark: | # 正文前引用说明：仅 build.with_remark: true 时读取并按 Markdown 渲染（默认忽略）
 #   可写多行文本。
-private: |
-  This is a sample private note shown before the article body in the tomato and pixel themes.
-  It supports **Markdown** and is read only when `build.with_private` is enabled (forced on in debug mode).
+remark: |
+  This is a sample remark note shown before the article body in the tomato and pixel themes.
+  It supports **Markdown** and is read only when `build.with_remark` is enabled (forced on in debug mode).
 create-time: 2026-07-16 14:01:00 # 发布时间，默认使用文件修改时间
 ---
 

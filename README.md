@@ -213,7 +213,7 @@ visibility: open
 ---
 ```
 
-Supported fields include `title`, `short-path`, `create-time`, `visibility` (`open` / `hidden` / `hidden_in_toc`), `tags` (a YAML sequence; legacy JSON-array strings are still accepted) and `private` (a string ignored by default; read when `build.with_private: true` and shown as a smaller quote block before the article body in the `tomato` and `pixel` themes). `hidden` articles are not rendered; `hidden_in_toc` articles are rendered but omitted from TOC/navigation lists.
+Supported fields include `title`, `short-path`, `create-time`, `visibility` (`open` / `hidden` / `hidden_in_toc`), `tags` (a YAML sequence; legacy JSON-array strings are still accepted) and `remark` (a string ignored by default; read when `build.with_remark: true` and shown as a smaller quote block before the article body in the `tomato` and `pixel` themes). `hidden` articles are not rendered; `hidden_in_toc` articles are rendered but omitted from TOC/navigation lists.
 
 ## Themes and template helpers
 

@@ -22,7 +22,7 @@ camus [选项] [--workdir <目录>]
 |  | `--theme` | 可选值：主题名 | 仅与 `--copy` 搭配：无值时复制整个 `theme/`，有值时只复制 `theme/<name>/` 到 `<workdir>/theme`；同时复制最小 assets（`style.css`、`camus.js`）并创建空 `fonts/`，不补齐示例文件，也不执行 `--full` | `main.cpp` |
 |  | `--full` | 无 | 与 `--copy` 搭配时复制平台数据目录的完整资源树到 `.camus` | `main.cpp` |
 | `-f` | `--force` | 无 | `--copy` 时覆盖目标（`assets` 或 `--full` 的 `.camus`）中已存在的同名资源；安装 AI 助手目录时覆盖项目根 `AGENTS.md` 与 `.agents/` 中内容不同的文件（见 §11.4.2） | `main.cpp` |
-| `-d` | `--debug` | 无 | 开启调试日志，并强制 `build.with_private` 为 `true` | `main.cpp:11` |
+| `-d` | `--debug` | 无 | 开启调试日志，并强制 `build.with_remark` 为 `true` | `main.cpp:11` |
 | `-W` | `--watch` | 无 | 监听文件变化并自动重建，同时启动本地服务与控制面板（隐含 `--build`） | `main.cpp:11` |
 | `-D` | `--dryrun` | 无 | 干跑：不写任何输出文件 | `main.cpp:12` |
 | `-C` | `--check` | 无 | 校验配置、资源与 PDF 设置，并执行一次干跑构建后以表格输出检查报告（汇总 / 渲染后的目录结构与文章（含相对 URL）/ Front Matter / Fixes / Issues）；不写文件 | `main.cpp` |
