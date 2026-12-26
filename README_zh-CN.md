@@ -213,7 +213,7 @@ visibility: open
 ---
 ```
 
-支持 `title`、`short-path`、`create-time`、`visibility`（`open` / `hidden` / `hidden_in_toc`）与 `tags`（YAML 序列，仍兼容旧的 JSON 数组字符串）等字段。`hidden` 文章不渲染；`hidden_in_toc` 文章正常渲染，但不进入 TOC/导航列表。
+支持 `title`、`short-path`、`create-time`、`visibility`（`open` / `hidden` / `hidden_in_toc`）、`tags`（YAML 序列，仍兼容旧的 JSON 数组字符串）与 `private`（字符串，默认忽略；`build.with_private: true` 时读取，并在 `tomato` / `pixel` 主题中于正文前以较小的引用块展示）等字段。`hidden` 文章不渲染；`hidden_in_toc` 文章正常渲染，但不进入 TOC/导航列表。
 
 ## 主题与模板函数
 

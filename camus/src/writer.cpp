@@ -1791,6 +1791,9 @@ namespace camus
 
 			node.property.visibility = visibility == "hidden_in_toc" ? catalog::hidden_in_toc : catalog::open;
 
+			// private 字段默认忽略；仅在 build.with_private 为 true 时读取。
+			node.property.private_text = conf_.camus().output.with_private ? read_scalar("private") : "";
+
 			node.property.display_name = read_scalar("title");
 
 			if (node.property.display_name.empty()) {
@@ -2070,6 +2073,19 @@ namespace camus
 		node.render_data_.stats.read_min = read_mins;
 		node.render_data_.page.contents = html;
 
+		node.property.private_html.clear();
+		if (!node.property.private_text.empty()) {
+			node.property.private_html = render::inja_render(
+				inja_,
+				render::render_markdown(
+					node.property.private_text.data(),
+					conf_.camus().render.markdown_engine,
+					conf_.camus().render.markdown_options
+				),
+				conf_.json()
+			);
+		}
+
 		nlohmann::json j = conf_.json();
 		j.update(nlohmann::json(node));
 		j["toc"] = toc_items;
@@ -2077,6 +2093,7 @@ namespace camus
 		j["page"]["title"] = node.property.display_name;
 		j["page"]["write_time"] = node.property.write_time;
 		j["page"]["description"] = "";
+		j["page"]["private"] = node.property.private_html;
 		j["page"]["contents"] = html;
 		j["stats"]["word_count"] = word_count;
 		j["stats"]["read_min"] = read_mins;
@@ -2383,6 +2400,7 @@ namespace camus
 					{"path", lead_path},
 					{"write_time", lead->property.write_time},
 					{"contents", lead->render_data_.page.contents},
+					{"private", lead->property.private_html},
 					{"word_count", lead->render_data_.stats.word_count},
 					{"read_min", lead->render_data_.stats.read_min},
 					{"tags", lead->property.tags},

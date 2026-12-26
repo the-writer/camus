@@ -136,6 +136,9 @@
         </header>
 
         <article class="tm-content" data-tts-content>
+            {% if length(page.private) > 0 %}
+            <blockquote class="tm-private-note">{{ page.private }}</blockquote>
+            {% endif %}
             {{ page.contents }}
         </article>
 

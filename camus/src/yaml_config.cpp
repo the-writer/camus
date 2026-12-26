@@ -422,6 +422,7 @@ namespace camus::config
 		public_config_["assets_dir"] = camus_.assets_dir;
 		public_config_["sitemap"] = camus_.output.sitemap;
 		public_config_["filename_case"] = camus_.output.filename_case;
+		public_config_["with_private"] = camus_.output.with_private;
 		public_config_["public_url"] = camus_.public_url.url;
 		public_config_["protocol"] = camus_.public_url.protocol;
 		public_config_["domain_name"] = camus_.public_url.domain_name;
@@ -502,6 +503,7 @@ namespace camus::config
 		public_config_["build"]["filename_case"] = camus_.output.filename_case;
 		public_config_["build"]["rss"] = camus_.output.rss;
 		public_config_["build"]["safe_clean_limit"] = camus_.output.safe_clean_limit;
+		public_config_["build"]["with_private"] = camus_.output.with_private;
 		public_config_["build"]["feed_url"] = filesystem::clean_path("/feed.xml", camus_.public_url.path_prefix);
 	}
 
@@ -1143,6 +1145,14 @@ namespace camus::config
 						logging::warn("invalid build.safe_clean_limit value={}", raw);
 					}
 				}
+				if (const YAML::Node with_private = build["with_private"]; with_private && with_private.IsScalar()) {
+					const std::string raw = with_private.as<std::string>();
+					if (const auto parsed = parse_bool_override(strings::trim_space(raw)); parsed.has_value()) {
+						camus_.output.with_private = *parsed;
+					} else {
+						logging::warn("invalid build.with_private value={}", raw);
+					}
+				}
 				if (build["transfer"]) {
 					transfer_data = build["transfer"];
 				}
@@ -1170,6 +1180,10 @@ namespace camus::config
 			} else {
 				logging::warn("invalid build.safe_clean_limit env value={}", *value);
 			}
+		}
+
+		if (const auto value = env_override("build.with_private"); value.has_value()) {
+			camus_.output.with_private = parse_bool_override(*value).value_or(camus_.output.with_private);
 		}
 
 		if (transfer_data && transfer_data.IsSequence()) {
@@ -1283,6 +1297,7 @@ namespace camus::config
 		camus_json["filename_case"] = camus_.output.filename_case;
 		camus_json["rss"] = camus_.output.rss;
 		camus_json["safe_clean_limit"] = camus_.output.safe_clean_limit;
+		camus_json["with_private"] = camus_.output.with_private;
 		camus_json["auto_check_update"] = camus_.auto_check_update;
 		camus_json["public_url"] = camus_.public_url.url;
 		camus_json["protocol"] = camus_.public_url.protocol;

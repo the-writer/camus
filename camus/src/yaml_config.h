@@ -183,8 +183,12 @@ namespace camus::config
 		std::filesystem::path dest_dir = "dist/html";
 		// 构建前安全清理阈值：输出目录条目数超过该值则拒绝自动删除（build.safe_clean_limit）。
 		uint32_t safe_clean_limit = 300;
+		// 是否读取文章 Front Matter 的 private 字段（build.with_private）。
+		bool with_private = false;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(output_conf, sitemap, filename_case, rss, dest_dir, safe_clean_limit);
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE(
+			output_conf, sitemap, filename_case, rss, dest_dir, safe_clean_limit, with_private
+		);
 	};
 
 	struct public_url_conf {

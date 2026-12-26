@@ -663,6 +663,11 @@ html.tm-boot .tm-chart {
     margin-bottom: 0;
 }
 
+.tm-content blockquote.tm-private-note {
+    font-size: 0.86em;
+    line-height: 1.8;
+}
+
 .tm-content ul,
 .tm-content ol {
     margin: 1em 0;

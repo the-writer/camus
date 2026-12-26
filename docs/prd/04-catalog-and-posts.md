@@ -116,6 +116,7 @@ flowchart TD
 - Front Matter 是标准 YAML 映射（yaml-cpp `YAML::Load`）：空内容视为无字段；语法错误或顶层不是映射（如序列）会 `fatal: failed to parse front matter` 退出并打印 yaml-cpp 错误信息。
 - 标量字段读取后 `trim_space`；已知字段若写成非标量（如 `title: [a, b]`）打印 WARN 并按空值处理（`title` 回退文件名等默认值）。未知键静默忽略；重复键会被 yaml-cpp 拒绝并触发 `fatal: failed to parse front matter`（`map keys must be unique`）。
 - 标签支持两种写法：YAML 序列（流式 `tags: [a, b]` 或块序列 `- a`），每项取标量字符串并 trim；以及兼容旧写法的 JSON 数组字符串（整体加引号时，如 `tags: '["a", "b"]'`）。解析失败或元素非标量致命退出。
+- `private` 字段默认忽略：仅当 `camus.yaml` 的 `build.with_private` 为 `true` 时才读取（标量值 trim；非标量按其他标量字段规则打印 WARN 并视为空）；未开启时完全不读取该字段（即使写了非法类型也不告警），模板中的 `page.private` / `lead.private` 为空串。
 - 日期格式：无空格时按 `%Y-%m-%d`，有空格时按 `%Y-%m-%d %H:%M:%S`，按 **UTC**（`timegm`）解析；YAML 行尾注释（`# ...`）会被自动剥离；无效日期回退文件修改时间，`stat` 失败则 `write_time = 0`。
 
 ## 4.5 Front Matter 字段
@@ -127,6 +128,7 @@ flowchart TD
 | `create-time` | 字符串 | 文件 mtime | 发布/修改时间 |
 | `visibility` | 字符串 | `open` | `hidden`：不渲染、从树中移除；`hidden_in_toc`：见 §4.6 |
 | `tags` | YAML 字符串序列（兼容 JSON 数组字符串） | 空 | 文章标签，参与统计页 |
+| `private` | 字符串（支持 YAML 多行文本 `|` / `>`） | 空 | 默认忽略；仅 `build.with_private: true` 时读取，经 Markdown 与 inja 变量渲染为 HTML 后暴露给模板 `page.private`（目录页首篇为 `lead.private`），供 `tomato` / `pixel` 主题在正文前以较小的引用块展示 |
 
 示例：
 

@@ -33,6 +33,10 @@ namespace camus::catalog
 		std::string description;
 		// 标签
 		std::vector<std::string> tags;
+		// Front Matter 的 private 字段（仅 build.with_private 为 true 时读取）
+		std::string private_text;
+		// private 字段按 Markdown 渲染后的 HTML（供模板展示）
+		std::string private_html;
 
 		[[nodiscard]] bool invalid() const
 		{

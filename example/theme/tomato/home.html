@@ -135,7 +135,12 @@
                 <button id="tm-tts" class="tm-tts" type="button" data-tts-toggle aria-pressed="false" data-i18n="tts.read" data-i18n-title="tts.title">朗读</button>
             </div>
         </header>
-        <article class="tm-content" data-tts-content>{{ lead.contents }}</article>
+        <article class="tm-content" data-tts-content>
+            {% if length(lead.private) > 0 %}
+            <blockquote class="tm-private-note">{{ lead.private }}</blockquote>
+            {% endif %}
+            {{ lead.contents }}
+        </article>
 
         <nav class="tm-pager" aria-label="Chapter navigation" data-i18n-aria-label="pager.aria">
             {% if lead.nav.chapter_prev_path != "" %}

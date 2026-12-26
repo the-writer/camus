@@ -67,6 +67,7 @@ build:
     filename_case: keep                       # 输出路径：keep 保留目录结构 / uuid、sha1、seq 全部扁平化到根目录（标题始终不变）
     rss: true                                 # 自动生成 feed.xml
     safe_clean_limit: 300                     # 构建前安全清理阈值：输出目录条目数超过该值则拒绝自动删除
+    with_private: false                       # 是否读取文章 Front Matter 的 private 字段（tomato / pixel 在正文前以引用展示）
     transfer:
         -   path: /introduction                       # 指定源目录
             transfers:
