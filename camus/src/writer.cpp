@@ -2510,6 +2510,17 @@ namespace camus
 		}
 	}
 
+	void writer::emit_not_found()
+	{
+		const auto camus = conf_.camus();
+		const auto theme = camus.render.theme.find(config::CAMUS_THEME_TYPE_NOT_FOUND);
+		if (theme == camus.render.theme.end() || theme->second.empty()) {
+			return;
+		}
+
+		add_write(conf_.camus().dest_dir() / "404.html", render::inja_render(inja_, theme->second, conf_.json()));
+	}
+
 	void writer::emit_sitemap()
 	{
 		if (!conf_.camus().output.sitemap) {
@@ -3948,6 +3959,10 @@ namespace camus
 					return "search";
 				}
 
+				if (name == "404.html") {
+					return "404";
+				}
+
 				return "page";
 			}
 
@@ -4682,6 +4697,7 @@ namespace camus
 		emit_toc();
 		emit_friends();
 		emit_search();
+		emit_not_found();
 		emit_sitemap();
 		emit_feed();
 		emit_assets();

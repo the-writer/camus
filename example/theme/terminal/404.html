@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#33ff33">
+    <title>404 | {{ site.title }}</title>
+    <link rel="icon" href="{{ with_prefix("/favicon.ico") }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ with_prefix("/css/terminal-inja.css") }}">
+    <link rel="stylesheet" href="{{ with_prefix("/css/ark-pixel-font.css") }}">
+    <style>
+        body { font-size: 1.8rem; }
+        .screen-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.2rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .notfound-code {
+            font-size: 4.2rem;
+            color: var(--accent);
+            line-height: 1.2;
+            text-shadow: 0 0 30px var(--accent-dim);
+        }
+        .notfound-desc {
+            margin: 0.8rem 0 1.2rem;
+            color: var(--text-secondary);
+        }
+        .notfound-link {
+            color: var(--accent);
+            text-decoration: none;
+            text-shadow: 0 0 8px var(--accent-dim);
+        }
+        .notfound-link:hover {
+            color: var(--accent-glow);
+            text-shadow: 0 0 12px var(--accent-glow);
+        }
+        .page-footer { margin-top: auto; padding-top: 1rem; }
+        @media (max-width: 768px) {
+            html { overflow: auto; height: auto; }
+            body { overflow: auto !important; height: auto; }
+            .terminal { height: auto; min-height: 100vh; }
+            .screen-content { flex: none; overflow: visible; }
+        }
+    </style>
+    <link rel="stylesheet" href="{{ with_prefix("/css/style.css") }}">
+</head>
+<body data-camus-theme="{{ render.theme_name }}">
+<div class="terminal">
+    <div class="screen">
+        <div class="crt-distort"></div>
+        <div class="screen-vignette"></div>
+        <div class="screen-glare"></div>
+        <div class="screen-phosphor"></div>
+        <div class="screen-scanlines"></div>
+        <div class="screen-content">
+            <div class="term-bar">
+                <span>[ {{ site.title }}@host ~ ]</span>
+                <span>tty1</span>
+            </div>
+            <header class="page-header">
+                <h1 class="page-title notfound-code">404</h1>
+                <p class="cover-subtitle">Page not found / 页面不存在</p>
+            </header>
+            <p class="notfound-desc">The page you are looking for does not exist.</p>
+            <p><a class="notfound-link" href="{{ with_prefix("/") }}">$ cd ~  # Back to home / 返回首页</a></p>
+            <footer class="page-footer">{{ build.powered_by }}</footer>
+        </div>
+    </div>
+</div>
+<script src="{{ with_prefix("/js/ark-pixel-font.js") }}"></script>
+<script src="{{ with_prefix("/js/camus.js") }}"></script>
+</body>
+</html>

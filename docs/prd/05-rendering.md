@@ -4,7 +4,7 @@
 
 ## 5.1 主题解析
 
-主题由四个模板组成，类型枚举 `camus_theme_type`（`yaml_config.h:51`）：
+主题由多个模板组成，类型枚举 `camus_theme_type`（`yaml_config.h`）：
 
 | 类型 | 文件 | 用途 |
 |---|---|---|
@@ -13,6 +13,9 @@
 | `CAMUS_THEME_TYPE_STATS` | `stats.html` | 统计页 |
 | `CAMUS_THEME_TYPE_FRIENDS` | `friends.html` | 友链页 |
 | `CAMUS_THEME_TYPE_SEARCH` | `search.html` | 搜索页（可选；仅 tomato / pixel 提供） |
+| `CAMUS_THEME_TYPE_NOT_FOUND` | `404.html` | 404 页面（可选；内置 5 个主题均提供） |
+
+`404.html` 为可选主题类型：主题目录存在该文件时在输出根目录渲染 `404.html`（使用配置 JSON `conf_.json()` 作为模板数据，包含 `site` / `render` / `path_prefix` / `build` 等），缺失时跳过（不会 fatal）；各内置主题的 404 页面保持简洁并沿用对应主题的配色与排版，包含 `404`、未找到提示与返回首页链接（`{{ with_prefix("/") }}`）。
 
 `search.html` 为可选主题类型：主题目录存在该文件时才生成搜索页与索引，缺失时跳过（不会 fatal）。构建时若有搜索页，会把所有 `visibility != hidden` 的文章打包为文件名不显眼的索引文件（`CAMUS_SEARCH_INDEX_NAME`，当前为 `9f3a7c1e.bin`，模板通过 `build.search_url` 注入 `window.CAMUS_SEARCH_URL`）：内容为 `标题\t链接\t时间\t标签\t正文` 的逐行文本（时间为 `YYYY-MM-DD`，标签以逗号分隔，制表符/换行已替换为空格），先 gzip 压缩再对每个字节 XOR `0x5A`，避免下载后直接按普通 gzip 解出整站文本。压缩后的字节流按 `CAMUS_SEARCH_PART_SIZE`（32KB）切分为多个分片（每片使用较长的随机 `*.bin` 文件名，不在文件名中体现序号），并以 `CAMUS_SEARCH_INDEX_NAME` 写一个 JSON manifest（含 `version` / `encoding` / `part_size` / `parts` 顺序）。运行时 `assets/js/search.js` 先读取 `window.CAMUS_SEARCH_URL` 指向的 manifest，再按 `parts` 顺序并发下载分片（并发上限 6），拼接后 XOR 还原并用 `DecompressionStream("gzip")` 解压；若响应不是 manifest（旧版单文件索引）则直接按单文件处理，按 `indexOf`（默认）或用户开启的正则表达式（`RegExp(..., "i")`）匹配标题与正文，最多渲染 100 条结果链接；每条结果第一行为标题链接，第二行显示发布时间与标签列表（`search-result-meta`），不再显示 URL。搜索关键词与正则开关会实时同步到 URL 的 `q` 与 `re=1` 查询参数（`history.replaceState`，输入为空 / 关闭正则时移除对应参数），带 `?q=关键词`、`?re=1` 的链接打开后会自动恢复输入内容与正则状态，并在索引加载完成后执行搜索。`tomato` 启用「序号」时，搜索结果标题会带上对应章节序号（`window.CAMUS_CHAPTER_INDEX`，切换序号后即时刷新）。`tomato` 的搜索结果区包在 `.tm-panel`（`.tm-search-panel`，最小高度 240px）内：输入框为空（默认）时显示「Enter keywords to search / 输入关键词开始搜索」空状态，无匹配时显示「No results / 暂无搜索结果」，文案跟随 tomato 当前语言（通过 `window.CAMUS_I18N`，切换语言后重新渲染）；始终渲染空状态而非隐藏结果区；搜索输入框字号略小（`0.9rem`），正则开关为输入框内部最右侧的图标按钮（`assets/icons/regex.svg`，通过 CSS mask 跟随文字颜色，激活时高亮）。搜索页复用完整左侧章节目录与控件，入口使用主题色 SVG 放大镜（`assets/icons/search.svg`，通过 CSS mask 跟随文字颜色）；`pixel` 的搜索页复用像素风格容器，并由 `.cover` 限定内容最大宽度 1100px（移动端按断点收窄内边距）。搜索索引加载中的状态文案在 `tomato` / `pixel` 与 `search.js` 中统一为「加载中」（静态占位与 i18n `search.loading` 均为该文案）。
 

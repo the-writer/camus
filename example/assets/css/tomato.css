@@ -1278,6 +1278,8 @@ a.tm-tool {
     left: 0;
     right: auto;
     width: 120px;
+    min-width: 96px;
+    max-width: none;
     max-height: 220px;
 }
 

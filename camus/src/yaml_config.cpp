@@ -1000,6 +1000,7 @@ namespace camus::config
 		camus_.render.theme[CAMUS_THEME_TYPE_STATS] = read_theme(camus_.render.theme_name, "stats");
 		camus_.render.theme[CAMUS_THEME_TYPE_FRIENDS] = read_theme(camus_.render.theme_name, "friends");
 		camus_.render.theme[CAMUS_THEME_TYPE_SEARCH] = read_theme(camus_.render.theme_name, "search", false);
+		camus_.render.theme[CAMUS_THEME_TYPE_NOT_FOUND] = read_theme(camus_.render.theme_name, "404", false);
 
 		// 目录元信息来自各目录下的 SUMMARY.md，路由路径本身不再需要入口配置
 		auto find_route = [&](const std::string &path) -> route_conf * {

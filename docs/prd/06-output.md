@@ -43,6 +43,7 @@ dist/
 │   ├── stats.html
 │   ├── friends.html
 │   ├── search.html                 # 主题提供 search.html 时（tomato / pixel）
+│   ├── 404.html                    # 主题提供 404.html 时（内置 5 个主题均提供）
 │   ├── 9f3a7c1e.bin                # 搜索索引 manifest（JSON，记录分片顺序）
 │   ├── <随机名>.bin                # 搜索索引分片（XOR + gzip 后按 32KB 切分，顺序由 manifest 记录）
 │   ├── manifest-<theme>.webmanifest # PWA manifest（仅当前主题；name=标题 - 副标题，icon=logo）
@@ -71,6 +72,7 @@ dist/
 | `stats.html` | 始终（除非 dryrun） | `writer.cpp:408` |
 | `friends.html` | 始终（除非 dryrun） | `writer.cpp:461` |
 | `search.html` / `CAMUS_SEARCH_INDEX_NAME`（`9f3a7c1e.bin` manifest）/ 随机名 `*.bin`（分片，顺序由 manifest 记录） | 主题存在 `search.html`（tomato / pixel）且非 dryrun | `writer.cpp` `emit_search()` |
+| `404.html` | 主题存在 `404.html`（内置 5 个主题均提供）且非 dryrun | `writer.cpp` `emit_not_found()` |
 | `sitemap.xml` | `build.sitemap: true` | `writer.cpp` `emit_sitemap()` |
 | `feed.xml` | `build.rss: true` | `writer.cpp` `emit_feed()` |
 | 静态资源 | 数据目录 `assets/` 或本地 `./assets` 非空 | `writer.cpp` `emit_assets()` |

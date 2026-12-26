@@ -198,6 +198,7 @@ namespace camus
 		void emit_article();
 		void emit_friends();
 		void emit_search();
+		void emit_not_found();
 		void emit_toc();
 		void emit_sitemap();
 		void emit_feed();

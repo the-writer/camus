@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>404 | {{ site.title }}</title>
+    <link rel="icon" href="{{ with_prefix("/favicon.ico") }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ with_prefix("/css/document.css") }}">
+    <style>
+        .notfound-main {
+            margin-left: 0;
+            flex: 1;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        .notfound-card {
+            width: 100%;
+            max-width: 560px;
+            padding: 2.5rem 2rem;
+            border-left: 4px solid var(--blue-60);
+            background: var(--gray-10);
+        }
+        .notfound-code {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 3.5rem;
+            line-height: 1;
+            color: var(--blue-60);
+            margin-bottom: 1rem;
+        }
+        .notfound-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-90);
+            margin-bottom: 0.5rem;
+        }
+        .notfound-desc {
+            color: var(--gray-70);
+            margin-bottom: 1.5rem;
+        }
+        .notfound-link {
+            color: var(--blue-60);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .notfound-link:hover { text-decoration: underline; color: var(--blue-70); }
+    </style>
+    <link rel="stylesheet" href="{{ with_prefix("/css/style.css") }}">
+</head>
+<body data-camus-theme="{{ render.theme_name }}">
+<main class="main notfound-main">
+    <div class="notfound-card">
+        <div class="notfound-code">404</div>
+        <h1 class="notfound-title">Page not found / 页面不存在</h1>
+        <p class="notfound-desc">The page you are looking for does not exist.</p>
+        <a class="notfound-link" href="{{ with_prefix("/") }}">&#8592; Back to home / 返回首页</a>
+    </div>
+</main>
+<script src="{{ with_prefix("/js/camus.js") }}"></script>
+</body>
+</html>

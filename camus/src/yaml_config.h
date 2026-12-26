@@ -147,6 +147,7 @@ namespace camus::config
 		CAMUS_THEME_TYPE_STATS,
 		CAMUS_THEME_TYPE_FRIENDS,
 		CAMUS_THEME_TYPE_SEARCH,
+		CAMUS_THEME_TYPE_NOT_FOUND,
 	};
 
 	struct html_conf {

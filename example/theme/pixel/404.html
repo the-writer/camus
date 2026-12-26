@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="theme-color" content="#ff6b35">
+    <title>404 | {{ site.title }}</title>
+    <link rel="icon" href="{{ with_prefix("/favicon.ico") }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ with_prefix("/css/pixel-inja.css") }}">
+    <link rel="stylesheet" href="{{ with_prefix("/css/ark-pixel-font.css") }}">
+    <style>
+        .notfound-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .notfound-card {
+            width: 100%;
+            max-width: 520px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            background: var(--card-bg);
+            border: 4px solid var(--accent);
+            box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--accent);
+        }
+        .notfound-code {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 3rem;
+            line-height: 1.2;
+            color: var(--accent);
+            text-shadow: 3px 3px 0 var(--bg), 5px 5px 0 var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        .notfound-title {
+            font-size: 1.2rem;
+            color: var(--accent-glow);
+            margin-bottom: 0.75rem;
+        }
+        .notfound-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+        .notfound-link {
+            display: inline-block;
+            padding: 0.6rem 1.4rem;
+            color: var(--accent);
+            background: var(--card-bg);
+            border: 2px solid var(--accent);
+            box-shadow: 4px 4px 0 var(--border);
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        .notfound-link:hover {
+            color: var(--accent-glow);
+            border-color: var(--accent-glow);
+        }
+    </style>
+    <link rel="stylesheet" href="{{ with_prefix("/css/style.css") }}">
+</head>
+<body data-camus-theme="{{ render.theme_name }}">
+<div class="pixel-stars"></div>
+<div class="scanlines"></div>
+<div class="notfound-wrap">
+    <div class="notfound-card">
+        <div class="notfound-code">404</div>
+        <h1 class="notfound-title">Page not found / 页面不存在</h1>
+        <p class="notfound-desc">The page you are looking for does not exist.</p>
+        <a class="notfound-link" href="{{ with_prefix("/") }}">Back to home / 返回首页</a>
+    </div>
+</div>
+<script src="{{ with_prefix("/js/ark-pixel-font.js") }}"></script>
+<script src="{{ with_prefix("/js/camus.js") }}"></script>
+</body>
+</html>
