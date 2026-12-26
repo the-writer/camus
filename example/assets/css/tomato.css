@@ -1245,7 +1245,9 @@ a.tm-tool {
 .tm-chart-year-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
     gap: 4px;
+    width: 80px;
     padding: 4px 12px;
     border: 1px solid var(--tm-border);
     border-radius: 999px;
@@ -1277,18 +1279,20 @@ a.tm-tool {
     top: calc(100% + 6px);
     left: 0;
     right: auto;
-    width: 120px;
-    min-width: 96px;
+    width: 80px;
+    min-width: 80px;
     max-width: none;
     max-height: 220px;
+    padding: 4px 0;
 }
 
 .tm-chart-year-menu .tm-volume-item {
     width: 100%;
+    padding: 6px 0;
     border: 0;
     background: transparent;
     font-family: inherit;
-    text-align: left;
+    text-align: center;
 }
 
 .tm-chart-year-menu .tm-volume-item:hover {
