@@ -3057,10 +3057,23 @@ namespace camus
 				ctx.conf.render.markdown_options
 			);
 
-			if (const std::string meta = article_meta(node); !meta.empty()) {
-				if (const auto heading_end = article_html.find("</h2>"); heading_end != std::string::npos) {
-					article_html.insert(heading_end + 5, std::format("<p class=\"pdf-article__meta\">{}</p>", meta));
-				}
+			size_t insert_pos = 0;
+			if (const auto heading_end = article_html.find("</h2>"); heading_end != std::string::npos) {
+				insert_pos = heading_end + 5;
+			}
+
+			if (const std::string meta = article_meta(node); !meta.empty() && insert_pos > 0) {
+				const std::string meta_html = std::format("<p class=\"pdf-article__meta\">{}</p>", meta);
+				article_html.insert(insert_pos, meta_html);
+				insert_pos += meta_html.size();
+			}
+
+			// 与 HTML 主题一致：开启 with_private 时在正文前以引用块展示 private 字段。
+			if (insert_pos > 0 && !node.property.private_html.empty()) {
+				article_html.insert(
+					insert_pos,
+					std::format("<blockquote class=\"pdf-private-note\">{}</blockquote>", node.property.private_html)
+				);
 			}
 
 			if (cache_remote_images) {

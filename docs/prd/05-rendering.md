@@ -204,7 +204,7 @@ flowchart TD
 | `page.title` | 字符串 | 同 `display_name` |
 | `page.write_time` | 数字 | 同上 |
 | `page.description` | 字符串 | 固定为空串 |
-| `page.private` | 字符串 | `build.with_private: true` 时 Front Matter `private` 字段经 Markdown + inja 渲染后的 HTML；未开启或字段为空时为空串 |
+| `page.private` | 字符串 | `build.with_private: true`（或调试模式）时 Front Matter `private` 字段经 Markdown + inja 渲染后的 HTML；未开启或字段为空时为空串；PDF 中同样以 `<blockquote class="pdf-private-note">` 展示（见 §6.10） |
 | `page.contents` | 字符串 | 已渲染的正文 HTML |
 | `stats.word_count` | 数字 | 有效字数 |
 | `stats.read_min` | 数字 | 阅读分钟数（整数；`<1` 时主题显示「小于1分钟」） |

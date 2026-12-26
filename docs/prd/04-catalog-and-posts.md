@@ -128,7 +128,7 @@ flowchart TD
 | `create-time` | 字符串 | 文件 mtime | 发布/修改时间 |
 | `visibility` | 字符串 | `open` | `hidden`：不渲染、从树中移除；`hidden_in_toc`：见 §4.6 |
 | `tags` | YAML 字符串序列（兼容 JSON 数组字符串） | 空 | 文章标签，参与统计页 |
-| `private` | 字符串（支持 YAML 多行文本 `|` / `>`） | 空 | 默认忽略；仅 `build.with_private: true` 时读取，经 Markdown 与 inja 变量渲染为 HTML 后暴露给模板 `page.private`（目录页首篇为 `lead.private`），供 `tomato` / `pixel` 主题在正文前以较小的引用块展示 |
+| `private` | 字符串（支持 YAML 多行文本 `|` / `>`） | 空 | 默认忽略；仅 `build.with_private: true`（或调试模式）时读取，经 Markdown 与 inja 变量渲染为 HTML 后暴露给模板 `page.private`（目录页首篇为 `lead.private`），供 `tomato` / `pixel` 主题及 PDF 在正文前以较小的引用块展示 |
 
 示例：
 
